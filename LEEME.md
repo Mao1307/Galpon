@@ -117,8 +117,8 @@ Aunque uses la nube, puedes descargar un **respaldo** (archivo `.json`) desde Pr
 Incluye tus proyectos y el avance de los cursos. Se recupera con **Restaurar respaldo**.
 
 ## 6. Próximas actualizaciones
-Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v2'`
-a `v3`, `v4`, etc. **No reemplaces `firebase-config.js`** si ya lo llenaste.
+Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v5'`
+a `v6`, `v7`, etc. **No reemplaces `firebase-config.js`** si ya lo llenaste.
 
 ---
 Los valores de crecimiento, alimento, postura, vacunas y precios son referenciales (guías de Aviagen,

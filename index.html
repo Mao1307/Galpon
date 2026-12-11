@@ -139,6 +139,9 @@ th:first-child,td:first-child{text-align:left}
 th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2);font-weight:700}
 tr:last-child td{border-bottom:0}
 tr.cur td{background:var(--yolk-soft)}
+.compact th,.compact td{padding:7px 6px}
+.compact th{letter-spacing:.02em;white-space:normal;line-height:1.2}
+.compact td:first-child{white-space:normal}
 .list{display:flex;flex-direction:column}
 .li{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .li:last-child{border-bottom:0}
@@ -206,7 +209,9 @@ const LINES={
     w:{0:42,7:190,14:510,21:1010,28:1640,35:2330,42:2990,49:3580,56:4100},f:{1:12,7:34,14:78,21:122,28:162,35:192,42:212,49:222,56:229}},
   lohmann:{type:'layer',name:'Lohmann Brown Classic',company:'Lohmann Breeders',desc:'Postura persistente y huevo marrón de buen tamaño. Sirve para piso y jaula.',bwF:1.04,feedLay:116,peak:94,decl:.21,eggF:1.01},
   hyline:{type:'layer',name:'Hy-Line Brown',company:'Hy-Line International',desc:'Pico de postura alto y buena eficiencia de alimento.',bwF:1,feedLay:112,peak:95,decl:.25,eggF:1},
-  isa:{type:'layer',name:'ISA Brown',company:'Hendrix Genetics',desc:'Muy difundida en Perú. Se adapta bien a distintos climas.',bwF:1.02,feedLay:113,peak:95,decl:.26,eggF:1}
+  isa:{type:'layer',name:'ISA Brown',company:'Hendrix Genetics',desc:'Muy difundida en Perú. Se adapta bien a distintos climas.',bwF:1.02,feedLay:113,peak:95,decl:.26,eggF:1},
+  criolla:{type:'layer',rustic:true,name:'Gallina criolla',company:'Criolla de traspatio',desc:'Rústica y resistente. Pone menos y por rachas, se pone clueca y cría sus pollitos.',bwF:.95,rf:.9,feedLay:95,layStart:22,peak:30,eggF:.82,endWeek:156},
+  jalakunka:{type:'layer',rustic:true,name:'Jalakunka',company:'Criolla de cuello pelado',desc:'Criolla con el cuello sin plumas. Aguanta muy bien el calor, es buena madre y da buena carne.',bwF:1,rf:.92,feedLay:100,layStart:22,peak:34,eggF:.85,endWeek:156}
 };
 const REAR_BW=[70,120,190,280,370,460,550,640,730,820,900,980,1060,1140,1220,1300,1380,1470];
 const REAR_FEED=[14,19,24,28,35,39,42,46,51,54,60,64,69,72,76,80,83,87];
@@ -214,10 +219,9 @@ const LAY_BW={18:1470,19:1550,22:1750,26:1850,30:1900,50:1950,80:2000};
 const EGG_W={19:46,20:48,22:53,24:56,26:58,30:60,40:62,60:64,80:65};
 
 const BROILER_STAGES=[
-  {k:'preinicio',n:'Preinicio',from:1,to:10,prot:'22–23 %',extra:'2,950–3,000 kcal/kg'},
+  {k:'preinicio',n:'Preinicio',from:1,to:10,prot:'22–23 %',extra:'2,950–3,000 kcal/kg · en migaja'},
   {k:'inicio',n:'Inicio',from:11,to:21,prot:'21–22 %',extra:'3,000–3,050 kcal/kg'},
-  {k:'crecimiento',n:'Crecimiento',from:22,to:35,prot:'19–20 %',extra:'3,100 kcal/kg'},
-  {k:'acabado',n:'Acabado',from:36,to:9999,prot:'18 %',extra:'3,125–3,200 kcal/kg'}];
+  {k:'engorde',n:'Engorde',from:22,to:9999,prot:'18–20 %',extra:'3,100–3,200 kcal/kg · hasta la venta'}];
 const LAYER_STAGES=[
   {k:'inicio',n:'Inicio',from:1,to:42,prot:'19–20 %',extra:'Semanas 1 a 6'},
   {k:'crecimiento',n:'Crecimiento',from:43,to:70,prot:'17–18 %',extra:'Semanas 7 a 10'},
@@ -301,19 +305,22 @@ function defaultVaccines(type){
 
 /* ================= modelo del lote ================= */
 const L=p=>LINES[p.line];
-const maxAge=p=>p.type==='broiler'?(p.saleDay||42):(p.endWeek||80)*7;
+const maxAge=p=>isMix(p)?mixMax(p):p.type==='broiler'?(p.saleDay||42):(p.endWeek||L(p).endWeek||80)*7;
 const ageOn=(p,d)=>p.startAge+diffDays(p.startDate,d);
 const dateOfAge=(p,a)=>addDays(p.startDate,a-p.startAge);
 const weekOf=a=>Math.max(1,Math.ceil(a/7));
 const zoneOf=p=>ZONES.find(z=>z.id===p.zone)||ZONES[0];
 function feedG(p,a){
+  if(isMix(p))return mixWeighted(p,a,feedG);
   const l=L(p);if(a<1)return 0;
   if(l.type==='broiler')return interp(l.f,a);
   const w=weekOf(a);
+  if(l.rustic){const rf=l.rf||.9,s0=l.layStart||22;if(w<=18)return REAR_FEED[w-1]*rf;return interp({18:REAR_FEED[17]*rf,[s0]:l.feedLay-8,[s0+4]:l.feedLay,400:l.feedLay},w);}
   if(w<=18)return REAR_FEED[w-1];
   const fl=l.feedLay;return interp({19:92,20:98,21:103,22:107,23:110,24:fl-2,30:fl,50:fl+2,80:fl+3,100:fl+3},w);
 }
 function targetW(p,a){
+  if(isMix(p))return mixWeighted(p,a,targetW);
   const l=L(p);
   if(l.type==='broiler')return interp(l.w,a);
   const w=a/7;
@@ -321,18 +328,22 @@ function targetW(p,a){
   return interp(LAY_BW,w)*l.bwF;
 }
 function layPct(p,a){
+  if(isMix(p))return mixWeighted(p,a,layPct);
   const l=L(p);if(l.type!=='layer')return 0;const w=weekOf(a);
+  if(l.rustic){const s0=l.layStart||22;if(w<s0)return 0;if(w<=s0+4)return interp({[s0]:5,[s0+2]:l.peak*.6,[s0+4]:l.peak},w);if(w<=52)return l.peak;return Math.max(l.peak*.6,l.peak-(w-52)*l.peak*.3/104);}
   if(w<19)return 0;
   if(w<=25)return interp({19:8,20:30,21:60,22:82,23:90,24:93,25:l.peak-.5},w);
   if(w<=30)return l.peak;
   return Math.max(60,l.peak-l.decl*(w-30));
 }
-const eggW=(p,a)=>interp(EGG_W,weekOf(a))*L(p).eggF;
+const eggW=(p,a)=>isMix(p)?mixWeighted(p,a,eggW,x=>x.w*layPct(x.v,x.ga)):interp(EGG_W,weekOf(a)-(L(p).rustic?(L(p).layStart||22)-19:0))*L(p).eggF;
 const stages=p=>p.type==='broiler'?BROILER_STAGES:LAYER_STAGES;
-const stageAt=(p,a)=>stages(p).find(s=>a>=s.from&&a<=s.to)||stages(p)[0];
-function tempRange(p,a){const w=weekOf(a);const t=[[32,34],[29,31],[26,28],[23,25]];if(w<=4)return t[w-1];return p.type==='broiler'?[20,23]:[18,24];}
+const stageAt=(p,a)=>{if(isMix(p)){const x=mixDominant(p,a);return stageAt(x.v,x.ga);}return stages(p).find(s=>a>=s.from&&a<=s.to)||stages(p)[0];};
+function tempRange(p,a){if(isMix(p)){const x=mixYoungest(p,a);return tempRange(x.v,x.ga);}const w=weekOf(a);const t=[[32,34],[29,31],[26,28],[23,25]];if(w<=4)return t[w-1];return p.type==='broiler'?[20,23]:[18,24];}
 function lightH(p,a){
+  if(isMix(p)){const x=mixDominant(p,a);return lightH(x.v,x.ga);}
   const w=weekOf(a);
+  if(p.type==='layer'&&L(p).rustic){if(w<=6)return[22,20,18,16,14,12][w-1];return 13;}
   if(p.type==='broiler'){if(a<=3)return 23;return[23,20,18,18][w-1]??20;}
   if(w<=6)return[22,20,18,16,14,12][w-1];
   if(w<=15)return 12;
@@ -340,7 +351,9 @@ function lightH(p,a){
   return 16;
 }
 function lightNote(p,a){
+  if(isMix(p)){const x=mixDominant(p,a);return lightNote(x.v,x.ga)+(p.groups.length>1?' Si tienes pollitas y gallinas juntas, manda la etapa de la mayoría.':'');}
   const w=weekOf(a);
+  if(p.type==='layer'&&L(p).rustic&&w>6)return'Luz natural (11–13 h en Lima). Si quieres que pongan un poco más, completa hasta 14–15 h con un foco al amanecer.';
   if(p.type==='broiler')return a<=3?'Casi todo el día con luz para que encuentren agua y comida.':'Deja horas de oscuridad para que descansen; ayuda a las patas y al corazón.';
   if(w<=6)return'Baja la luz poco a poco cada semana.';
   if(w<=15)return'Solo luz natural (en Lima son unas 11–13 h). No aumentes la luz en esta etapa o empezarán a poner antes de tiempo.';
@@ -352,14 +365,101 @@ function expMort(p,a){ // fracción acumulada esperada a la edad a (desde el dí
   if(a<=126)return .04*a/126;
   return .04+.0008*(a-126)/7;
 }
-function expAlive(p,a){const m0=expMort(p,p.startAge),m=expMort(p,a);return p.qty*(1-m)/(1-m0);}
+function expAlive(p,a){if(isMix(p))return sum(mixWeights(p,a),x=>x.w);const m0=expMort(p,p.startAge),m=expMort(p,a);return p.qty*(1-m)/(1-m0);}
 function lossesBefore(p,d){ // muertes+descartes+aves vendidas antes del día d
   let n=0;for(const [k,r] of Object.entries(p.records||{}))if(k<d)n+=(r.dead||0)+(r.cull||0);
   for(const s of p.sales||[])if(s.date<d)n+=(s.birds||0);return n;}
-function aliveStart(p,d){return Math.max(0,p.qty-lossesBefore(p,d));}
-function aliveEnd(p,d){const r=(p.records||{})[d]||{};let n=aliveStart(p,d)-(r.dead||0)-(r.cull||0);for(const s of p.sales||[])if(s.date===d)n-=(s.birds||0);return Math.max(0,n);}
-function planKg(p,d){const a=ageOn(p,d);if(a<1||a>maxAge(p))return 0;return aliveStart(p,d)*feedG(p,a)/1000;}
-function futurePlanKg(p,d,baseAlive,baseAge){const a=ageOn(p,d);if(a<1||a>maxAge(p))return 0;const m0=expMort(p,baseAge),m=expMort(p,a);return baseAlive*(1-m)/(1-m0)*feedG(p,a)/1000;}
+function aliveStart(p,d){if(isMix(p))return sum(gList(p),v=>d>=v.startDate?aliveStart(v,d):0);return Math.max(0,p.qty-lossesBefore(p,d));}
+function aliveEnd(p,d){if(isMix(p))return sum(gList(p),v=>d>=v.startDate?aliveEnd(v,d):0);const r=(p.records||{})[d]||{};let n=aliveStart(p,d)-(r.dead||0)-(r.cull||0);for(const s of p.sales||[])if(s.date===d)n-=(s.birds||0);return Math.max(0,n);}
+function planKg(p,d){if(d<p.startDate)return 0;if(isMix(p))return sum(gList(p),v=>planKg(v,d));const a=ageOn(p,d);if(a<1||a>maxAge(p))return 0;return aliveStart(p,d)*feedG(p,a)/1000;}
+function futurePlanKg(p,d,baseAlive,baseAge){if(d<p.startDate)return 0;
+  if(isMix(p)){const T=todayStr(),y=addDays(T,-1);return sum(gList(p),v=>{if(d<v.startDate)return 0;const base=T>v.startDate?aliveEnd(v,y):v.qty;return futurePlanKg(v,d,base,Math.max(v.startAge,ageOn(v,T)));});}
+  const a=ageOn(p,d);if(a<1||a>maxAge(p))return 0;const m0=expMort(p,baseAge),m=expMort(p,a);return baseAlive*(1-m)/(1-m0)*feedG(p,a)/1000;}
+
+/* ---------- precio de cada alimento ---------- */
+function stagePrice(p,s){
+  const buys=(p.purchases||[]).filter(x=>x.cat==='alimento'&&x.feedType===s.n&&x.kg>0);
+  if(buys.length)return sum(buys,x=>x.total||0)/sum(buys,x=>x.kg);
+  return (p.feedPrices&&num(p.feedPrices[s.k]))||p.feedPrice||0;
+}
+const priceSrc=(p,s)=>(p.purchases||[]).some(x=>x.cat==='alimento'&&x.feedType===s.n&&x.kg>0)?'promedio de tus compras':'precio que pusiste';
+const feedCost=(p,fp)=>sum(fp,s=>s.kg*stagePrice(p,s));
+function wizStages(w){
+  if(w.type==='broiler')return BROILER_STAGES;
+  const a1=w.ageUnit==='dia'?Math.max(1,parseInt(w.ageVal)||1):Math.max(0,parseInt(w.ageVal)||0)*7+1;
+  const ages=[a1].concat((w.extra||[]).map(x=>Math.max(0,parseInt(x.ageW)||0)*7+1));
+  const end=Math.max(...[w.line].concat((w.extra||[]).map(x=>x.line)).map(k=>(LINES[k].endWeek||80)*7));
+  const lo=Math.min(...ages);
+  return LAYER_STAGES.filter(s=>s.to>=lo&&s.from<=end);
+}
+
+/* ---------- grupos de un corral mixto ---------- */
+const isMix=p=>!!(p&&p.groups&&p.groups.length);
+const GV=new Map();
+function gv(p,g){
+  const key=p.id+'|'+(p.updatedAt||0)+'|'+g.id+'|'+g.qty+'|'+g.startAge+'|'+(g.startDate||'')+'|'+Object.keys(p.records||{}).length+'|'+(p.sales||[]).length;
+  let v=GV.get(key);if(v)return v;if(GV.size>300)GV.clear();
+  const recs={};for(const [k,r] of Object.entries(p.records||{})){const dd=((r.deadBy||{})[g.id])||0,cc=((r.cullBy||{})[g.id])||0;if(dd||cc)recs[k]={dead:dd,cull:cc};}
+  v=Object.assign({},p,{groups:null,_g:g,_gid:g.id,type:'layer',line:g.line,qty:g.qty,startAge:g.startAge,startDate:g.startDate||p.startDate,endWeek:g.endWeek||LINES[g.line].endWeek||80,
+    records:recs,sales:(p.sales||[]).filter(x=>x.group===g.id),weights:((p.weightsBy||{})[g.id])||{},vaccines:g.vaccines||[]});
+  GV.set(key,v);return v;
+}
+const groupName=g=>LINES[g.line]?LINES[g.line].name:'Grupo';
+const gList=p=>p.groups.map(g=>gv(p,g));
+function mixMax(p){let m=1;for(const v of gList(p))m=Math.max(m,diffDays(p.startDate,dateOfAge(v,maxAge(v)))+1);return m;}
+function mixWeights(p,a){const d=dateOfAge(p,a),out=[];for(const v of gList(p)){if(d<v.startDate)continue;const ga=ageOn(v,d);if(ga<1||ga>maxAge(v))continue;out.push({v,ga,w:expAlive(v,ga)});}return out;}
+function mixWeighted(p,a,f,wf){let s=0,t=0;for(const x of mixWeights(p,a)){const w=wf?wf(x):x.w;s+=w*f(x.v,x.ga);t+=w;}return t?s/t:0;}
+function mixDominant(p,a){const ws=mixWeights(p,a);if(!ws.length){const v=gList(p)[0];return{v,ga:Math.max(1,ageOn(v,dateOfAge(p,a)))};}return ws.reduce((m,x)=>x.w>m.w?x:m);}
+function mixYoungest(p,a){const ws=mixWeights(p,a);if(!ws.length)return mixDominant(p,a);return ws.reduce((m,x)=>x.ga<m.ga?x:m);}
+function lineLabel(p,short){if(!isMix(p))return L(p).name;if(p.groups.length===1)return groupName(p.groups[0]);return short?'Corral mixto':p.groups.map(g=>g.qty+' '+groupName(g).toLowerCase()).join(' + ');}
+function kindLabel(p){if(p.type==='broiler')return'Engorde';if(isMix(p)&&p.groups.length>1)return'Corral mixto';if(L(p).rustic)return'Gallinas '+(p.system==='jaula'?'en jaula':'en piso');return'Ponedoras '+(p.system==='jaula'?'en jaula':'en piso');}
+function toMixed(p){
+  if(isMix(p))return;
+  const g={id:'g1',line:p.line,qty:p.qty,startAge:p.startAge,startDate:p.startDate,endWeek:p.endWeek||L(p).endWeek||80,vaccines:p.vaccines||[]};
+  p.groups=[g];p.weightsBy={g1:p.weights||{}};p.weights={};
+  for(const r of Object.values(p.records||{})){if(r.dead)r.deadBy={g1:r.dead};if(r.cull)r.cullBy={g1:r.cull};}
+  for(const x of p.sales||[])if(x.birds)x.group='g1';
+  const td=p.tasksDone||{};for(const k of Object.keys(td))td[k]=td[k].map(id=>/^(vac-|peso|stage-|llegada|nidos|traslado|luz|primer|descarte|despique|calor|papel|cerco|bandejas|cluecas)/.test(id)?'g1:'+id:id);
+  p.vaccines=[];p.startAge=1;
+}
+function vaccinesFor(type,line,startAge,endWeek){
+  let v=defaultVaccines(type).filter(x=>x.age>=startAge||(x.age===1&&startAge<=1));
+  if(type==='layer'){
+    const end=(endWeek||80)*7,l=LINES[line]||{};
+    if(startAge>126)v.push({id:uid(),age:startAge+7,name:'Newcastle (refuerzo al llegar)',how:'Si no sabes qué vacunas tienen, pregunta a tu veterinario por un refuerzo.'});
+    for(let a=246;a<=end;a+=120)if(a>=startAge+14)v.push({id:uid(),age:a,name:'Newcastle (refuerzo en postura)',how:'En el agua de bebida. Pregunta a tu veterinario cada cuánto repetirla en tu zona.'});
+    if(l.rustic)for(let a=60;a<=end;a+=120)if(a>=startAge)v.push({id:uid(),age:a,name:'Desparasitación',how:'Antiparasitario en el agua o el alimento, según la etiqueta. Las criollas que salen al campo lo necesitan más.'});
+  }
+  return v.sort((a,b)=>a.age-b.age);
+}
+function mixTasks(p,d){
+  const vs=gList(p);
+  if(d<p.startDate)return tasksFor(vs.reduce((m,v)=>v.startDate<m.startDate?v:m),d);
+  const ev=[],rt=[],seen=new Set(),act=[];
+  for(const v of vs){
+    if(d<v.startDate||ageOn(v,d)>maxAge(v))continue;act.push(v);
+    for(const t of tasksFor(v,d)){
+      if(t.k==='r'){if(t.id==='alimento'||seen.has(t.id))continue;seen.add(t.id);rt.push(t);}
+      else ev.push(Object.assign({},t,{id:v._gid+':'+t.id,t:(vs.length>1?groupName(v._g)+' · ':'')+t.t}));
+    }
+  }
+  if(!act.length)return[];
+  const kg=planKg(p,d),stg=new Set(act.map(v=>stageAt(v,ageOn(v,d)).n));
+  const parts=act.map(v=>{const al=aliveStart(v,d),g=feedG(v,ageOn(v,d));return groupName(v._g)+' ('+al+'): '+nf(al*g/1000,2)+' kg';});
+  rt.unshift({id:'alimento',t:'Dar '+nf(kg,kg<10?2:1)+' kg de alimento de '+[...stg].join(' / ').toLowerCase(),d:parts.join(' · ')+(stg.size>1?'. Están en etapas distintas: si comen juntas, usa el alimento de las más jóvenes y da conchuela aparte a las que ponen.':'. Dos raciones: mañana y tarde.'),k:'r'});
+  return ev.concat(rt);
+}
+function corralCard(p,d){
+  const vs=gList(p);let rows='';
+  for(const v of vs){const started=d>=v.startDate,ga=ageOn(v,d),act=started&&ga<=maxAge(v);const al=started?aliveStart(v,d):0,g=act?feedG(v,ga):0,lp=act?layPct(v,ga):0;
+    rows+='<tr><td><b>'+esc(groupName(v._g))+'</b><br><span class="tiny muted">'+(started?(ga>maxAge(v)?'Ciclo terminado':'Semana '+weekOf(ga)+' de vida'):'Llegan '+fDate(v.startDate))+'</span></td><td>'+al+'</td><td>'+(act?nf(g,0):'–')+'</td><td>'+(act?nf(al*g/1000,2):'–')+'</td><td>'+(lp?nf(al*lp/100,1):'–')+'</td></tr>';}
+  return '<div class="card stack" style="gap:8px"><div class="row"><h2 class="grow">Tu corral</h2><span class="pill">'+vs.length+' '+plural(vs.length,'grupo','grupos')+'</span></div><div class="tbl"><table class="compact"><thead><tr><th>Grupo</th><th>Vivas</th><th>g/ave</th><th>kg</th><th>Huevos al día</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Huevos por día en promedio. Las criollas y jalakunkas ponen por rachas: habrá semanas sin huevos, sobre todo cuando se ponen cluecas.</p></div>';
+}
+function projEggs(p){
+  const vs=isMix(p)?gList(p):[p];let n=0,kg=0;
+  for(const v of vs)for(let a=v.startAge;a<=maxAge(v);a++){const e=expAlive(v,a)*layPct(v,a)/100;n+=e;kg+=e*eggW(v,a)/1000;}
+  return{n,kg};
+}
 
 /* ---------- galpón, equipos y materiales ---------- */
 function design(p){
@@ -380,7 +480,7 @@ function design(p){
   const brood=p.type==='layer'&&p.system==='jaula'?out.rearArea:out.area;
   out.wall=z.kind==='sierra'?2.2:2.4;
   // equipos de cría (primeras semanas)
-  const chickStart=p.startAge<=14;
+  const chickStart=isMix(p)?p.groups.some(g=>g.startAge<=14):p.startAge<=14;
   if(chickStart){
     out.eq.push({n:'Bandejas para pollitos',q:Math.ceil(N/80),d:'Comederos bajitos para los primeros 7–10 días. Una por cada 80 pollitos.',ph:'Primeras semanas'});
     out.eq.push({n:'Bebederos de galón (4 L)',q:Math.ceil(N/60),d:'Para la primera semana, mientras aprenden a tomar agua. Uno por cada 60 pollitos.',ph:'Primeras semanas'});
@@ -428,8 +528,9 @@ function design(p){
 
 /* ---------- alimento por etapas (plan) ---------- */
 function feedPlan(p){
+  if(isMix(p)){const m={};for(const v of gList(p))for(const s of feedPlan(v)){if(!m[s.k])m[s.k]=Object.assign({},s,{kg:0,days:0});const o=m[s.k];o.kg+=s.kg;o.days+=s.days;if(!o.d0||s.d0<o.d0)o.d0=s.d0;if(!o.d1||s.d1>o.d1)o.d1=s.d1;}return stages(p).filter(s=>m[s.k]).map(s=>m[s.k]);}
   const st=stages(p).map(s=>({...s,kg:0,days:0}));
-  for(let a=p.startAge;a<=maxAge(p);a++){const s=st.find(x=>a>=x.from&&a<=x.to);if(s){s.kg+=expAlive(p,a)*feedG(p,a)/1000;s.days++;}}
+  for(let a=p.startAge;a<=maxAge(p);a++){const s=st.find(x=>a>=x.from&&a<=x.to);if(s){s.kg+=expAlive(p,a)*feedG(p,a)/1000;s.days++;const dd=dateOfAge(p,a);if(!s.d0)s.d0=dd;s.d1=dd;}}
   return st.filter(s=>s.days>0);
 }
 
@@ -438,6 +539,7 @@ function weighAges(p){const r=[];for(let a=Math.max(7,Math.ceil(p.startAge/7)*7)
 
 /* ---------- tareas del día ---------- */
 function tasksFor(p,d){
+  if(isMix(p))return mixTasks(p,d);
   const a=ageOn(p,d),T=[],z=zoneOf(p),hd=heatDays(z.kind,seasonOf(p.startDate),p.type);
   if(a<p.startAge){
     const left=p.startAge-a;
@@ -469,10 +571,11 @@ function tasksFor(p,d){
     if(a===sd-1)T.push({id:'ayuno-prep',t:'Coordinar la venta de mañana',d:'Confirma comprador, hora, jabas y balanza.',k:'ev'});
     if(a===sd)T.push({id:'venta',t:'Día de venta',d:'Retira el alimento 8–10 horas antes de cargar (el agua no se quita). Pesa y registra la venta.',k:'ev'});
   }else{
-    if(a===8&&p.startAge<=8)T.push({id:'despique',t:'Despique (entre el día 7 y 10)',d:'Hazlo con alguien con experiencia. Da vitaminas en el agua antes y después.',k:'ev'});
+    if(a===8&&p.startAge<=8&&!L(p).rustic)T.push({id:'despique',t:'Despique (entre el día 7 y 10)',d:'Hazlo con alguien con experiencia. Da vitaminas en el agua antes y después.',k:'ev'});
     if(a===112)T.push({id:p.system==='jaula'?'traslado':'nidos',t:p.system==='jaula'?'Pasar las pollitas a las jaulas':'Colocar los nidos',d:p.system==='jaula'?'Hazlo en horas frescas y con calma. Da vitaminas en el agua 3 días.':'Un nido por cada 5 gallinas, en zona oscura. Cierra las esquinas para que no pongan en el piso.',k:'ev'});
-    if(a===113)T.push({id:'luz',t:'Empezar a subir la luz',d:'Media hora más cada semana hasta llegar a 16 horas. Hazlo solo si las pollitas tienen el peso objetivo.',k:'ev'});
-    if(a===130)T.push({id:'primer-huevo',t:'Atento a los primeros huevos',d:'Al llegar al 2–5 % de postura cambia a alimento de postura.',k:'ev'});
+    if(a===113&&!L(p).rustic)T.push({id:'luz',t:'Empezar a subir la luz',d:'Media hora más cada semana hasta llegar a 16 horas. Hazlo solo si las pollitas tienen el peso objetivo.',k:'ev'});
+    if(L(p).rustic&&layPct(p,a)>0&&a%7===0)T.push({id:'cluecas',t:'Revisar gallinas cluecas',d:'Si una gallina no sale del nido y se esponja, está clueca. Si quieres pollitos, déjala con 10–12 huevos fértiles (necesitas gallo). Si no, sácala del nido unos días para que vuelva a poner.',k:'ev'});
+    if(a===(L(p).rustic?((L(p).layStart||22)-1)*7:130))T.push({id:'primer-huevo',t:'Atento a los primeros huevos',d:'Al llegar al 2–5 % de postura cambia a alimento de postura.',k:'ev'});
     if(a===maxAge(p))T.push({id:'descarte',t:'Fin del ciclo: venta de gallinas de descarte',d:'Registra la venta en Ventas. Después, limpieza y vacío sanitario.',k:'ev'});
   }
   // rutina
@@ -481,7 +584,7 @@ function tasksFor(p,d){
   T.push({id:'muertas',t:'Retirar y anotar aves muertas',d:'Entiérralas en fosa con cal o compóstalas. Nunca a la basura.',k:'r'});
   if(weekOf(a)<=4)T.push({id:'temp',t:'Controlar temperatura: '+tr[0]+'–'+tr[1]+' °C',d:'Mídela a la altura de las aves. Si se amontonan tienen frío; si jadean y se alejan del calor, tienen calor.',k:'r'});
   if(p.type==='layer'&&layPct(p,a)>0){
-    T.push({id:'huevos',t:'Recoger huevos 3–4 veces',d:'Por ejemplo 8, 11, 14 y 17 h. Separa enteros, rotos y sucios y guárdalos en lugar fresco.',k:'r'});
+    T.push({id:'huevos',t:L(p).rustic?'Recoger huevos 2 veces al día':'Recoger huevos 3–4 veces',d:(L(p).rustic?'Revisa también rincones y matorrales: las criollas esconden el nido.':'Por ejemplo 8, 11, 14 y 17 h.')+' Separa enteros, rotos y sucios y guárdalos en lugar fresco.',k:'r'});
     T.push({id:'calcio',t:'Conchuela o calcio grueso por la tarde',d:'Unos 3–4 g por gallina, sobre el alimento de la tarde.',k:'r'});
   }
   if(!(p.type==='layer'&&p.system==='jaula'&&a>=112))T.push({id:'cama',t:'Revisar la cama',d:'Remueve zonas húmedas o apelmazadas, sobre todo debajo de los bebederos.',k:'r'});
@@ -499,9 +602,11 @@ function alertsFor(p,d){
   if(low===2)A.push({k:'y',t:'Están comiendo menos de lo esperado',d:'Los últimos 2 días consumieron menos del 85 % del plan. Comer menos suele ser la primera señal de calor, frío o enfermedad.'});
   const wa=Object.keys(p.weights||{}).map(Number).filter(x=>x<=a).sort((x,z)=>z-x)[0];
   if(wa){const w=p.weights[wa],t=targetW(p,wa);if(w.avg&&w.avg<t*.9)A.push({k:'y',t:'Peso por debajo del objetivo',d:'Último pesaje (día '+wa+'): '+nf(w.avg,0)+' g vs '+nf(t,0)+' g objetivo. Revisa cantidad de comederos, alimento y espacio.'});}
-  if(ry&&(ry.tmin||ry.tmax)){const tr=tempRange(p,a-1);if(weekOf(a-1)<=4&&ry.tmin&&ry.tmin<tr[0]-3)A.push({k:'y',t:'Temperatura baja ayer',d:'Mínima '+ry.tmin+' °C y lo ideal es '+tr[0]+'–'+tr[1]+' °C. Revisa la calefacción de noche.'});
-    if(ry.tmax&&ry.tmax>(weekOf(a-1)<=4?tr[1]+3:30))A.push({k:'y',t:'Calor fuerte ayer',d:'Máxima '+ry.tmax+' °C. Abre cortinas en las horas de calor y asegura agua fresca.'});}
-  if(p.type==='layer'&&ry&&ry.eggs!=null&&alive>0){const exp=layPct(p,a-1);if(exp>30){const real=((ry.eggs||0)+(ry.broken||0)+(ry.dirty||0))/alive*100;if(real<exp-8)A.push({k:'y',t:'Postura baja ayer',d:nf(real,1)+' % contra '+nf(exp,0)+' % esperado. Revisa luz, agua, alimento y estrés.'});}}
+  if(isMix(p))for(const v of gList(p)){if(d<v.startDate)continue;const ga=ageOn(v,d),wk=Object.keys(v.weights||{}).map(Number).filter(x=>x<=ga).sort((x,z)=>z-x)[0];if(wk){const w=v.weights[wk],t=targetW(v,wk);if(w.avg&&w.avg<t*.9)A.push({k:'y',t:groupName(v._g)+': peso bajo',d:'Último pesaje: '+nf(w.avg,0)+' g vs '+nf(t,0)+' g objetivo.'});}}
+  const aT=isMix(p)?mixYoungest(p,a-1).ga:a-1;
+  if(ry&&(ry.tmin||ry.tmax)){const tr=tempRange(p,a-1);if(weekOf(aT)<=4&&ry.tmin&&ry.tmin<tr[0]-3)A.push({k:'y',t:'Temperatura baja ayer',d:'Mínima '+ry.tmin+' °C y lo ideal es '+tr[0]+'–'+tr[1]+' °C. Revisa la calefacción de noche.'});
+    if(ry.tmax&&ry.tmax>(weekOf(aT)<=4?tr[1]+3:30))A.push({k:'y',t:'Calor fuerte ayer',d:'Máxima '+ry.tmax+' °C. Abre cortinas en las horas de calor y asegura agua fresca.'});}
+  if(p.type==='layer'&&ry&&ry.eggs!=null&&alive>0){const exp=layPct(p,a-1);if(exp>30){const real=((ry.eggs||0)+(ry.broken||0)+(ry.dirty||0))/alive*100;if(real<exp-((isMix(p)||L(p).rustic)?15:8))A.push({k:'y',t:'Postura baja ayer',d:nf(real,1)+' % contra '+nf(exp,0)+' % esperado. Revisa luz, agua, alimento y estrés.'});}}
   const fs=feedStock(p);if(fs.bought>0&&fs.daysLeft!==null&&fs.daysLeft<3)A.push({k:'r',t:'Te queda poco alimento',d:'Stock de '+nf(fs.stock,1)+' kg, alcanza para '+fs.daysLeft+' '+plural(fs.daysLeft,'día','días')+'. Compra pronto.'});
   return A;
 }
@@ -619,7 +724,7 @@ document.addEventListener('focusout',()=>{if(needRender){needRender=false;setTim
 
 /* ================= estado de la vista ================= */
 const st={view:'home',pid:null,tab:'hoy',day:todayStr(),confirm:null,saleProduct:null,buyCat:'alimento',wiz:null,regView:'diario'};
-function newWiz(){return{step:1,zone:'lima-met',startDate:todayStr(),type:'broiler',system:'piso',line:'ross308',qty:100,ageUnit:'dia',ageVal:1,name:'',feedPrice:3.2,chickPrice:'',sacoKg:40,saleDay:42};}
+function newWiz(){return{extra:[],step:1,zone:'lima-met',startDate:todayStr(),type:'broiler',system:'piso',line:'ross308',qty:100,ageUnit:'dia',ageVal:1,name:'',feedPrice:3.2,chickPrice:'',sacoKg:40,saleDay:42};}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200);}
 const cur=()=>S.projects[st.pid];
 
@@ -651,8 +756,8 @@ function projectHead(p){
   const l=L(p),d=todayStr(),a=ageOn(p,d);
   let status;if(a<p.startAge)status='<span class="pill y">Llegan en '+(p.startAge-a)+' '+plural(p.startAge-a,'día','días')+'</span>';
   else if(a>maxAge(p))status='<span class="pill">Ciclo terminado</span>';
-  else status='<span class="pill g">Día '+a+' · Semana '+weekOf(a)+'</span>';
-  return '<div class="stack" style="padding-top:16px;margin-bottom:14px"><div class="row" style="align-items:flex-start"><div class="grow"><div class="eyebrow">'+esc(l.name)+(p.type==='layer'?' · '+(p.system==='jaula'?'Jaula':'Piso'):'')+' · '+esc(zoneOf(p).name)+'</div><h1>'+esc(p.name)+'</h1></div></div><div class="row">'+status+'<span class="pill">'+aliveEnd(p,d<p.startDate?p.startDate:d>dateOfAge(p,maxAge(p))?dateOfAge(p,maxAge(p)):d)+' aves vivas</span></div></div>';
+  else status='<span class="pill g">'+(isMix(p)?'Día '+a+' del lote':'Día '+a+' · Semana '+weekOf(a))+'</span>';
+  return '<div class="stack" style="padding-top:16px;margin-bottom:14px"><div class="row" style="align-items:flex-start"><div class="grow"><div class="eyebrow">'+esc(lineLabel(p))+(p.type==='layer'?' · '+(p.system==='jaula'?'Jaula':'Piso'):'')+' · '+esc(zoneOf(p).name)+'</div><h1>'+esc(p.name)+'</h1></div></div><div class="row">'+status+'<span class="pill">'+aliveEnd(p,d<p.startDate?p.startDate:d>dateOfAge(p,maxAge(p))?dateOfAge(p,maxAge(p)):d)+' aves vivas</span></div></div>';
 }
 
 /* ---------- inicio ---------- */
@@ -661,14 +766,14 @@ function viewHome(){
   let h='<div class="stack" style="padding-top:20px">';
   h+='<div><div class="eyebrow">Tus crianzas</div><h1>Proyectos</h1></div>';
   if(!list.length){
-    h+='<div class="card hero-empty stack"><h2>Arma tu primer lote</h2><p class="muted">Elige pollos de engorde o gallinas ponedoras, la línea genética, cuántas aves y tu zona de Lima. Te armo el galpón, la lista de compras y lo que debes hacer cada día, con el alimento exacto según las aves vivas.</p><div class="row"><button class="btn primary" data-act="new">Nuevo proyecto</button><button class="btn" data-act="example">Ver un ejemplo</button></div><p class="note">El ejemplo crea un lote de muestra con datos inventados para que veas cómo funciona. Lo puedes borrar después.</p></div>';
+    h+='<div class="card hero-empty stack"><h2>Arma tu primer lote</h2><p class="muted">Elige pollos de engorde, gallinas ponedoras, criollas o jalakunkas (también juntas en un mismo corral), cuántas aves y tu zona de Lima. Te armo el galpón, la lista de compras y lo que debes hacer cada día, con el alimento exacto según las aves vivas.</p><div class="row"><button class="btn primary" data-act="new">Nuevo proyecto</button><button class="btn" data-act="example">Ver un ejemplo</button></div><p class="note">El ejemplo crea un lote de muestra con datos inventados para que veas cómo funciona. Lo puedes borrar después.</p></div>';
   }else{
     h+='<button class="btn primary block" data-act="new">+ Nuevo proyecto</button>';
     for(const p of list){
       const d=todayStr(),a=ageOn(p,d),l=L(p),inCycle=a>=p.startAge&&a<=maxAge(p);
       const tk=inCycle?tasksFor(p,d):[],done=((p.tasksDone||{})[d]||[]).length;
       const pct=Math.min(100,Math.max(0,(a-p.startAge)/(maxAge(p)-p.startAge)*100));
-      h+='<button class="card pcard" data-act="open" data-id="'+p.id+'"><div class="row"><div class="grow"><div class="eyebrow">'+esc(l.name)+' · '+(p.type==='broiler'?'Engorde':'Ponedoras '+(p.system==='jaula'?'en jaula':'en piso'))+'</div><h2>'+esc(p.name)+'</h2></div>'+
+      h+='<button class="card pcard" data-act="open" data-id="'+p.id+'"><div class="row"><div class="grow"><div class="eyebrow">'+esc(lineLabel(p,true))+' · '+kindLabel(p)+'</div><h2>'+esc(p.name)+'</h2></div>'+
       (a<p.startAge?'<span class="pill y">Llegan '+fDate(p.startDate)+'</span>':a>maxAge(p)?'<span class="pill">Terminado</span>':'<span class="pill g">Día '+a+'</span>')+'</div>'+
       '<div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
       '<div class="row small muted"><span class="num">'+aliveEnd(p,inCycle?d:p.startDate)+' aves</span>'+(inCycle?'<span>·</span><span class="num">Tareas de hoy: '+Math.min(done,tk.length)+'/'+tk.length+'</span><span>·</span><span class="num">Alimento hoy: '+nf(planKg(p,d),1)+' kg</span>':'')+'</div></button>';
@@ -753,17 +858,10 @@ function viewWizard(){
   const w=st.wiz;let h='<div style="padding-top:16px"><button class="btn ghost sm" data-act="'+(w.step>1?'wback':'home')+'">← '+(w.step>1?'Atrás':'Cancelar')+'</button></div>';
   h+='<div class="steps">'+[1,2,3].map(i=>'<span class="'+(i<=w.step?'on':'')+'"></span>').join('')+'</div><div class="stack">';
   if(w.step===1){
-    h+='<div><div class="eyebrow">Paso 1 de 3</div><h1>¿Dónde está tu galpón?</h1><p class="muted" style="margin-top:6px">La zona y la estación cambian la calefacción, la cama, la ventilación y cuántas aves caben por m².</p></div>';
-    h+='<div class="stack" style="gap:8px">'+ZONES.map(z=>'<button class="choice '+(w.zone===z.id?'on':'')+'" data-act="wset" data-k="zone" data-v="'+z.id+'"><span class="dot"></span><span><span class="t">'+z.name+'</span><br><span class="d">'+z.sub+' · '+z.alt+'</span></span></button>').join('')+'</div>';
-    h+='<label class="f">¿Qué día llegan las aves?<input type="date" id="w-start" data-wiz="startDate" value="'+w.startDate+'"></label>';
-    const z=ZONES.find(x=>x.id===w.zone),s=seasonOf(w.startDate),c=CLIMA[z.kind][s];
-    h+='<div class="card flat"><div class="eyebrow">Clima esperado al llegar · '+SEASONS[s]+'</div><p style="margin-top:4px"><b>'+c[0]+'</b> · humedad '+c[1]+'</p></div>';
-    h+='<button class="btn primary block" data-act="wnext">Siguiente →</button>';
-  }else if(w.step===2){
-    h+='<div><div class="eyebrow">Paso 2 de 3</div><h1>¿Qué aves vas a criar?</h1></div>';
+    h+='<div><div class="eyebrow">Paso 1 de 3</div><h1>¿Qué aves vas a criar?</h1></div>';
     h+='<div class="stack" style="gap:8px">'+
       '<button class="choice '+(w.type==='broiler'?'on':'')+'" data-act="wset" data-k="type" data-v="broiler"><span class="dot"></span><span><span class="t">Pollos de engorde</span><br><span class="d">Siempre en galpón · venta entre los 35 y 49 días</span></span></button>'+
-      '<button class="choice '+(w.type==='layer'?'on':'')+'" data-act="wset" data-k="type" data-v="layer"><span class="dot"></span><span><span class="t">Gallinas ponedoras</span><br><span class="d">Recría y postura hasta la semana 80</span></span></button></div>';
+      '<button class="choice '+(w.type==='layer'?'on':'')+'" data-act="wset" data-k="type" data-v="layer"><span class="dot"></span><span><span class="t">Gallinas para huevos</span><br><span class="d">Ponedoras comerciales, criollas o jalakunkas. Puedes juntar varios tipos en un mismo corral.</span></span></button></div>';
     if(w.type==='layer'){
       h+='<div class="eyebrow" style="margin-top:6px">Alojamiento</div><div class="stack" style="gap:8px">'+
       '<button class="choice '+(w.system==='piso'?'on':'')+'" data-act="wset" data-k="system" data-v="piso"><span class="dot"></span><span><span class="t">Piso con nidos</span><br><span class="d">Galpón con cama, nidos, perchas, líneas de alimento y agua.</span></span></button>'+
@@ -771,18 +869,35 @@ function viewWizard(){
     }
     h+='<div class="eyebrow" style="margin-top:6px">Línea genética</div><div class="stack" style="gap:8px">'+
       Object.entries(LINES).filter(([,l])=>l.type===w.type).map(([k,l])=>'<button class="choice '+(w.line===k?'on':'')+'" data-act="wset" data-k="line" data-v="'+k+'"><span class="dot"></span><span><span class="t">'+l.name+'</span><br><span class="co">'+l.company+'</span><br><span class="d">'+l.desc+'</span></span></button>').join('')+'</div>';
-    h+='<label class="f">¿Cuántas aves?<input type="number" inputmode="numeric" min="1" id="w-qty" data-wiz="qty" value="'+w.qty+'"></label>';
+    h+='<label class="f">¿Cuántas aves'+(w.type==='layer'?' de este tipo':'')+'?<input type="number" inputmode="numeric" min="1" id="w-qty" data-wiz="qty" value="'+w.qty+'"></label>';
     h+='<div class="chips">'+[20,50,100,200,500,1000].map(n=>'<button class="chip '+(+w.qty===n?'on':'')+'" data-act="wset" data-k="qty" data-v="'+n+'">'+n.toLocaleString('es-PE')+'</button>').join('')+'</div>';
     h+='<div class="eyebrow" style="margin-top:6px">¿Con qué edad llegan?</div><div class="seg"><button class="'+(w.ageUnit==='dia'?'on':'')+'" data-act="wset" data-k="ageUnit" data-v="dia">Días de vida</button><button class="'+(w.ageUnit==='sem'?'on':'')+'" data-act="wset" data-k="ageUnit" data-v="sem">Semanas cumplidas</button></div>';
     h+='<label class="f">'+(w.ageUnit==='dia'?'Día de vida al llegar (1 = pollito BB)':'Semanas cumplidas al llegar (ej. 16 para pollita recriada)')+'<input type="number" inputmode="numeric" min="'+(w.ageUnit==='dia'?1:0)+'" id="w-age" data-wiz="ageVal" value="'+w.ageVal+'"></label>';
+    if(w.type==='layer'){
+      const opts=sel=>Object.entries(LINES).filter(([,l])=>l.type==='layer').map(([k,l])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+l.name+'</option>').join('');
+      h+='<div class="card flat stack" style="gap:10px"><div><h3>¿Tienes otros tipos de gallina en el mismo corral?</h3><p class="small muted">Por ejemplo 2 ponedoras, 2 criollas y 2 jalakunkas juntas. Agrega cada tipo con su cantidad y su edad.</p></div>'+
+        (w.extra||[]).map((x,i)=>'<div class="stack" style="gap:6px;padding-top:8px;border-top:1px solid var(--line)"><div class="grid3" style="align-items:end"><label class="f">Tipo<select id="wx-'+i+'-line" data-wizx="'+i+':line">'+opts(x.line)+'</select></label><label class="f">Cantidad<input type="number" min="1" inputmode="numeric" id="wx-'+i+'-qty" data-wizx="'+i+':qty" value="'+esc(x.qty)+'"></label><label class="f">Edad (semanas)<input type="number" min="0" inputmode="numeric" id="wx-'+i+'-age" data-wizx="'+i+':ageW" value="'+esc(x.ageW)+'"></label></div><button class="btn sm ghost danger" style="align-self:flex-start" data-act="wxdel" data-v="'+i+'">Quitar este grupo</button></div>').join('')+
+        '<button class="btn sm" style="align-self:flex-start" data-act="wxadd">+ Agregar otro tipo de gallina</button><p class="note">Si no sabes la edad exacta: una gallina que ya pone tiene al menos 20–24 semanas.</p></div>';
+    }
     if(w.type==='broiler')h+='<label class="f">Día de venta planificado<input type="number" inputmode="numeric" min="28" max="56" id="w-sale" data-wiz="saleDay" value="'+w.saleDay+'"></label>';
     h+='<button class="btn primary block" data-act="wnext">Siguiente →</button>';
+  }else if(w.step===2){
+    h+='<div><div class="eyebrow">Paso 2 de 3</div><h1>Precio del alimento</h1><p class="muted" style="margin-top:6px">Define desde el inicio cuánto pagas por cada alimento. Con esto el plan calcula el costo del lote.</p></div>';
+    w.prices=w.prices||{};
+    h+='<div class="card flat stack" style="gap:10px"><div class="eyebrow">Soles por kg de cada alimento</div><div class="grid2">'+
+      wizStages(w).map(s=>'<label class="f">'+s.n+'<input type="number" step="0.01" min="0" inputmode="decimal" id="w-p-'+s.k+'" data-wizp="'+s.k+'" value="'+esc(w.prices[s.k]!=null?w.prices[s.k]:w.feedPrice)+'"></label>').join('')+'</div></div>';
+    h+='<label class="f">Peso del saco (kg)<input type="number" inputmode="numeric" id="w-saco" data-wiz="sacoKg" value="'+w.sacoKg+'"></label>';
+    if(!(w.type==='layer'&&(w.extra||[]).length))h+='<label class="f">Precio por '+(w.type==='broiler'?'pollito':'pollita')+' (S/), opcional<input type="number" step="0.01" inputmode="decimal" id="w-cp" data-wiz="chickPrice" value="'+w.chickPrice+'" placeholder="Si lo pones, se registra como compra"></label>';
+    h+='<button class="btn primary block" data-act="wnext">Siguiente →</button>';
   }else{
-    const l=LINES[w.line];if(!w.name)w.name=(w.type==='broiler'?'Lote ':'Ponedoras ')+l.name+' · '+fDate(w.startDate);
-    h+='<div><div class="eyebrow">Paso 3 de 3</div><h1>Nombre y precios</h1><p class="muted" style="margin-top:6px">Los precios son solo para estimar. Después registras cada compra real con su precio.</p></div>';
+    const l=LINES[w.line],mixW=w.type==='layer'&&(w.extra||[]).length>0;
+    h+='<div><div class="eyebrow">Paso 3 de 3</div><h1>¿Dónde está tu galpón?</h1><p class="muted" style="margin-top:6px">La zona y la estación cambian la calefacción, la cama, la ventilación y cuántas aves caben por m².</p></div>';
+    h+='<div class="stack" style="gap:8px">'+ZONES.map(z=>'<button class="choice '+(w.zone===z.id?'on':'')+'" data-act="wset" data-k="zone" data-v="'+z.id+'"><span class="dot"></span><span><span class="t">'+z.name+'</span><br><span class="d">'+z.sub+' · '+z.alt+'</span></span></button>').join('')+'</div>';
+    h+='<label class="f">¿Qué día llegan las aves?<input type="date" id="w-start" data-wiz="startDate" value="'+w.startDate+'"></label>';
+    const z=ZONES.find(x=>x.id===w.zone),s=seasonOf(w.startDate),c=CLIMA[z.kind][s];
+    h+='<div class="card flat"><div class="eyebrow">Clima esperado al llegar · '+SEASONS[s]+'</div><p style="margin-top:4px"><b>'+c[0]+'</b> · humedad '+c[1]+'</p></div>';
+    if(!w.name)w.name=(mixW?'Corral mixto':(w.type==='broiler'?'Lote ':l.rustic?'Gallinas ':'Ponedoras ')+l.name)+' · '+fDate(w.startDate);
     h+='<label class="f">Nombre del proyecto<input type="text" id="w-name" data-wiz="name" value="'+esc(w.name)+'" maxlength="60"></label>';
-    h+='<div class="grid2"><label class="f">Precio del alimento (S/ por kg)<input type="number" step="0.01" inputmode="decimal" id="w-fp" data-wiz="feedPrice" value="'+w.feedPrice+'"></label><label class="f">Peso del saco (kg)<input type="number" inputmode="numeric" id="w-saco" data-wiz="sacoKg" value="'+w.sacoKg+'"></label></div>';
-    h+='<label class="f">Precio por '+(w.type==='broiler'?'pollito':'pollita')+' (S/), opcional<input type="number" step="0.01" inputmode="decimal" id="w-cp" data-wiz="chickPrice" value="'+w.chickPrice+'" placeholder="Si lo pones, se registra como compra"></label>';
     h+='<button class="btn primary block" data-act="create">Crear mi plan</button>';
   }
   return h+'</div>';
@@ -791,15 +906,23 @@ function createProject(w,extra){
   const startAge=w.ageUnit==='dia'?Math.max(1,parseInt(w.ageVal)||1):Math.max(0,parseInt(w.ageVal)||0)*7+1;
   const p={id:uid(),name:(w.name||'Mi lote').trim(),createdAt:Date.now(),zone:w.zone,type:w.type,system:w.type==='layer'?w.system:null,line:w.line,qty:Math.max(1,parseInt(w.qty)||1),
     startDate:w.startDate,startAge,saleDay:Math.min(56,Math.max(28,parseInt(w.saleDay)||42)),endWeek:80,feedPrice:num(w.feedPrice)||3.2,sacoKg:num(w.sacoKg)||40,
-    records:{},tasksDone:{},weights:{},purchases:[],sales:[],vaccines:defaultVaccines(w.type).filter(v=>v.age>=startAge||v.age===1&&startAge<=1)};
-  if(startAge>1)p.vaccines=defaultVaccines(w.type).filter(v=>v.age>=startAge);
+    records:{},tasksDone:{},weights:{},purchases:[],sales:[],vaccines:[]};
+  p.endWeek=LINES[p.line].endWeek||80;
+  p.feedPrices={};for(const s of wizStages(w)){const v=num((w.prices||{})[s.k]);p.feedPrices[s.k]=v>0?v:(num(w.feedPrice)||3.2);}
+  p.vaccines=vaccinesFor(p.type,p.line,startAge,p.endWeek);
+  const grp=p.type==='layer'?(w.extra||[]).filter(x=>parseInt(x.qty)>0&&LINES[x.line]):[];
+  if(grp.length){
+    toMixed(p);
+    for(const x of grp){const sa=Math.max(0,parseInt(x.ageW)||0)*7+1,ew=LINES[x.line].endWeek||80;p.groups.push({id:'g'+uid(),line:x.line,qty:parseInt(x.qty),startAge:sa,startDate:p.startDate,endWeek:ew,vaccines:vaccinesFor('layer',x.line,sa,ew)});}
+    p.qty=sum(p.groups,g=>g.qty);
+  }
   if(num(w.chickPrice)>0)p.purchases.push({id:uid(),date:w.startDate,cat:'aves',desc:p.qty+' '+(p.type==='broiler'?'pollitos':'pollitas')+' '+LINES[p.line].name,qty:p.qty,total:Math.round(num(w.chickPrice)*p.qty*100)/100});
   Object.assign(p,extra||{});
   persist(p);return p;
 }
 function createExample(){
   const start=addDays(todayStr(),-12);
-  const p=createProject({zone:'lima-sur',startDate:start,type:'broiler',system:'piso',line:'ross308',qty:100,ageUnit:'dia',ageVal:1,name:'Ejemplo · Ross 308 (datos de muestra)',feedPrice:3.2,chickPrice:2.8,sacoKg:40,saleDay:42});
+  const p=createProject({zone:'lima-sur',startDate:start,type:'broiler',system:'piso',line:'ross308',qty:100,ageUnit:'dia',ageVal:1,name:'Ejemplo · Ross 308 (datos de muestra)',feedPrice:3.2,prices:{preinicio:3.6,inicio:3.4,engorde:3.2},chickPrice:2.8,sacoKg:40,saleDay:42});
   const deadDays={1:1,3:1,6:1,9:1};
   for(let i=0;i<12;i++){const d=addDays(start,i),a=i+1,pl=planKg(p,d);p.records[d]={dead:deadDays[a]||0,cause:deadDays[a]?'Sin causa clara':'',feedKg:Math.round(pl*(.95+((a*37)%10)/100)*10)/10,tmin:a<8?30:27,tmax:a<8?33:30};
     p.tasksDone[d]=['alimento','agua','muertas','temp'];}
@@ -815,7 +938,7 @@ function createExample(){
 function tabHoy(p){
   const d=st.day,a=ageOn(p,d),T=todayStr();
   let h='<div class="stack">';
-  h+='<div class="daynav"><button class="iconbtn" data-act="day" data-v="-1" aria-label="Día anterior">‹</button><div class="lbl"><div>'+(d===T?'Hoy, ':'')+fDate(d,true)+'</div><div class="tiny muted num">'+(a>=1?'Día '+a+' de vida · semana '+weekOf(a):'Antes de la llegada')+'</div></div><button class="iconbtn" data-act="day" data-v="1" aria-label="Día siguiente">›</button></div>';
+  h+='<div class="daynav"><button class="iconbtn" data-act="day" data-v="-1" aria-label="Día anterior">‹</button><div class="lbl"><div>'+(d===T?'Hoy, ':'')+fDate(d,true)+'</div><div class="tiny muted num">'+(a>=1?(isMix(p)?'Día '+a+' del lote':'Día '+a+' de vida · semana '+weekOf(a)):'Antes de la llegada')+'</div></div><button class="iconbtn" data-act="day" data-v="1" aria-label="Día siguiente">›</button></div>';
   if(d!==T)h+='<button class="btn sm ghost" data-act="today">Volver a hoy</button>';
   const alerts=d<=T?alertsFor(p,d):[];
   for(const x of alerts)h+='<div class="alert '+x.k+'"><div><b>'+esc(x.t)+'.</b> '+esc(x.d)+'</div></div>';
@@ -834,10 +957,11 @@ function tabHoy(p){
     (r.feedKg>0?'<div class="pill '+(r.feedKg<kg*.85?'y':'g')+'">Real registrado: '+nf(r.feedKg,2)+' kg ('+nf(r.feedKg/kg*100,0)+' %)</div>':'')+
     (fs.bought>0?'<div class="sep"></div><p class="small"><b class="num">Stock: '+nf(fs.stock,1)+' kg</b> <span class="muted">· alcanza '+(fs.daysLeft>=400?'para todo el ciclo':'hasta el '+fDate(fs.until)+' ('+fs.daysLeft+' '+plural(fs.daysLeft,'día','días')+')')+'</span></p>':'<p class="small muted">Registra tus compras de alimento en Compras para ver cuánto stock te queda.</p>')+
     '</div>';
+  if(isMix(p))h+=corralCard(p,d);
   h+='<div class="grid2"><div class="card"><div class="eyebrow">Temperatura</div><div class="mid num" style="margin-top:4px">'+tr[0]+'–'+tr[1]+' °C</div><p class="tiny muted">a la altura de las aves</p></div><div class="card"><div class="eyebrow">Luz</div><div class="mid num" style="margin-top:4px">'+nf(lightH(p,a))+' h</div><p class="tiny muted">'+esc(lightNote(p,a))+'</p></div></div>';
   if(p.type==='layer'&&layPct(p,a)>0){const ex=layPct(p,a),eggs=Math.round(alive*ex/100),real=r.eggs!=null?(r.eggs||0)+(r.broken||0)+(r.dirty||0):null;
     h+='<div class="card"><div class="eyebrow">Postura esperada</div><div class="row" style="margin-top:4px"><div class="mid num grow">'+eggs.toLocaleString('es-PE')+' huevos</div><span class="pill">'+nf(ex,0)+' % · '+nf(eggW(p,a),0)+' g c/u</span></div>'+(real!=null?'<p class="small" style="margin-top:6px">Recogidos: <b class="num">'+real+'</b> ('+nf(alive?real/alive*100:0,1)+' %)</p>':'')+'</div>';}
-  if(p.type==='layer'&&a<=18*7||p.type==='broiler')h+='<div class="card flat small"><span class="eyebrow">Peso objetivo hoy</span> <b class="num">'+nf(targetW(p,a),0)+' g</b> por ave</div>';
+  if(!isMix(p)&&(p.type==='layer'&&a<=18*7||p.type==='broiler'))h+='<div class="card flat small"><span class="eyebrow">Peso objetivo hoy</span> <b class="num">'+nf(targetW(p,a),0)+' g</b> por ave</div>';
   const c=CLIMA[z.kind][sea];
   h+='<details class="card"><summary>Clima de tu zona · '+SEASONS[sea]+'</summary><p class="small muted" style="margin:8px 0">'+esc(z.name)+': '+c[0]+', humedad '+c[1]+'.</p><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+climaTips(z.kind,sea,p.type).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>';
   h+=taskList(p,d);
@@ -854,8 +978,15 @@ function taskList(p,d){
 function recordForm(p,d){
   const r=(p.records||{})[d]||{},lay=p.type==='layer'&&layPct(p,ageOn(p,d))>0;const v=x=>x==null||x===''?'':x;
   let h='<form class="card stack" data-form="record"><div><h2>Registro del día</h2><p class="small muted">Lo que pasó realmente. Con esto se calculan las aves vivas, el stock y las alertas.</p></div>';
-  h+='<div class="grid2"><label class="f">Aves muertas<input type="number" min="0" inputmode="numeric" name="dead" id="r-dead" value="'+v(r.dead)+'"></label><label class="f">Causa<select name="cause" id="r-cause">'+CAUSES.map(c=>'<option'+(r.cause===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label></div>';
-  h+='<div class="grid2"><label class="f">Descartadas (enfermas, retiradas)<input type="number" min="0" inputmode="numeric" name="cull" id="r-cull" value="'+v(r.cull)+'"></label><label class="f">Alimento dado (kg)<input type="number" step="0.01" min="0" inputmode="decimal" name="feedKg" id="r-feed" value="'+v(r.feedKg)+'" placeholder="Plan: '+nf(planKg(p,d),2)+'"></label></div>';
+  const causeSel='<label class="f">Causa de muerte<select name="cause" id="r-cause">'+CAUSES.map(c=>'<option'+(r.cause===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>';
+  const feedIn='<label class="f">Alimento dado (kg)<input type="number" step="0.01" min="0" inputmode="decimal" name="feedKg" id="r-feed" value="'+v(r.feedKg)+'" placeholder="Plan: '+nf(planKg(p,d),2)+'"></label>';
+  if(isMix(p)){
+    h+='<div class="stack" style="gap:8px"><div class="eyebrow">Muertas y descartadas por grupo</div>'+gList(p).filter(gx=>d>=gx.startDate).map(gx=>'<div class="grid3" style="align-items:end"><b class="small" style="align-self:center">'+esc(groupName(gx._g))+'</b><label class="f">Muertas<input type="number" min="0" inputmode="numeric" name="dead_'+gx._gid+'" id="r-dead-'+gx._gid+'" value="'+v((r.deadBy||{})[gx._gid])+'"></label><label class="f">Descartadas<input type="number" min="0" inputmode="numeric" name="cull_'+gx._gid+'" id="r-cull-'+gx._gid+'" value="'+v((r.cullBy||{})[gx._gid])+'"></label></div>').join('')+'</div>';
+    h+='<div class="grid2">'+causeSel+feedIn+'</div>';
+  }else{
+    h+='<div class="grid2"><label class="f">Aves muertas<input type="number" min="0" inputmode="numeric" name="dead" id="r-dead" value="'+v(r.dead)+'"></label>'+causeSel+'</div>';
+    h+='<div class="grid2"><label class="f">Descartadas (enfermas, retiradas)<input type="number" min="0" inputmode="numeric" name="cull" id="r-cull" value="'+v(r.cull)+'"></label>'+feedIn+'</div>';
+  }
   h+='<div class="grid3"><label class="f">Agua (L)<input type="number" step="0.1" min="0" inputmode="decimal" name="waterL" id="r-water" value="'+v(r.waterL)+'"></label><label class="f">T° mínima<input type="number" step="0.1" inputmode="decimal" name="tmin" id="r-tmin" value="'+v(r.tmin)+'"></label><label class="f">T° máxima<input type="number" step="0.1" inputmode="decimal" name="tmax" id="r-tmax" value="'+v(r.tmax)+'"></label></div>';
   if(lay)h+='<div class="grid3"><label class="f">Huevos buenos<input type="number" min="0" inputmode="numeric" name="eggs" id="r-eggs" value="'+v(r.eggs)+'"></label><label class="f">Rotos<input type="number" min="0" inputmode="numeric" name="broken" id="r-broken" value="'+v(r.broken)+'"></label><label class="f">Sucios<input type="number" min="0" inputmode="numeric" name="dirty" id="r-dirty" value="'+v(r.dirty)+'"></label></div>';
   h+='<label class="f">Notas<textarea name="notes" id="r-notes" placeholder="Algo que observaste: tos, diarrea, se amontonan, cambio de proveedor…">'+esc(r.notes||'')+'</textarea></label>';
@@ -865,10 +996,11 @@ function recordForm(p,d){
 
 /* ---------- pestaña PLAN ---------- */
 function tabPlan(p){
-  const D=design(p),fp=feedPlan(p),fs=feedStock(p),price=fs.avg||p.feedPrice||0;
+  const D=design(p),fp=feedPlan(p),fs=feedStock(p);
   const totalKg=sum(fp,s=>s.kg);
   let h='<div class="stack">';
   h+='<div class="row"><h2 class="grow">Tu plan</h2><button class="btn sm" data-act="pdf">Descargar PDF</button></div>';
+  if(isMix(p))h+=corralCard(p,todayStr()<p.startDate?p.startDate:todayStr());
   // galpón
   h+='<div class="card stack" style="gap:10px"><div class="eyebrow">Galpón · '+esc(zoneOf(p).name)+' · llegada en '+SEASONS[seasonOf(p.startDate)].toLowerCase()+'</div>';
   h+='<div class="kv"><div><b>'+nf(D.dims[0])+' × '+nf(D.dims[1])+' m</b><span>ancho × largo</span></div><div><b>'+nf(D.area)+' m²</b><span>área de piso</span></div><div><b>'+(p.type==='layer'&&p.system==='jaula'?nf(D.cage.jaulas,0)+' jaulas':nf(D.dens)+' aves/m²')+'</b><span>'+(p.type==='layer'&&p.system==='jaula'?D.cage.mod+' baterías en '+D.cage.rows+' '+plural(D.cage.rows,'fila','filas'):'densidad final')+'</span></div><div><b>'+nf(D.wall)+' m</b><span>alto de pared</span></div></div>';
@@ -880,20 +1012,19 @@ function tabPlan(p){
   h+='<div class="stack" style="gap:10px"><h2>Materiales e insumos</h2><div class="equip">'+D.mat.map(e=>'<div class="eq"><span class="q">'+nf(e.q)+' <span style="font-size:.9rem">'+esc(e.u)+'</span></span><span class="n">'+esc(e.n)+'</span><span class="d">'+esc(e.d)+'</span></div>').join('')+'</div></div>';
   // alimento por etapas
   h+='<div class="card stack" style="gap:10px"><div class="row"><h2 class="grow">Alimento por etapas</h2><span class="pill">'+nf(totalKg,0)+' kg en total</span></div>';
-  h+='<div class="tbl"><table><thead><tr><th>Etapa</th><th>Días</th><th>Proteína</th><th>Total kg</th><th>Sacos</th><th>Costo est.</th></tr></thead><tbody>'+
-    fp.map(s=>'<tr class="'+(stageAt(p,Math.max(p.startAge,ageOn(p,todayStr()))).k===s.k?'cur':'')+'"><td><b>'+s.n+'</b><br><span class="tiny muted">'+esc(s.extra)+'</span></td><td>'+Math.max(s.from,p.startAge)+'–'+(s.to>9000?maxAge(p):Math.min(s.to,maxAge(p)))+'</td><td>'+s.prot+'</td><td>'+nf(s.kg,1)+'</td><td>'+Math.ceil(s.kg/p.sacoKg)+'</td><td>'+money(s.kg*price)+'</td></tr>').join('')+
-    '<tr><td><b>Total</b></td><td></td><td></td><td><b>'+nf(totalKg,1)+'</b></td><td><b>'+Math.ceil(sum(fp,s=>Math.ceil(s.kg/p.sacoKg)))+'</b></td><td><b>'+money(totalKg*price)+'</b></td></tr></tbody></table></div>';
-  h+='<p class="note">Calculado con la mortalidad esperada. En la pestaña Hoy la cantidad diaria se recalcula con tus aves vivas reales. Costo estimado a '+money(price)+' por kg'+(fs.avg?' (tu precio promedio de compra).':' (precio de referencia).')+' Sacos de '+p.sacoKg+' kg.</p></div>';
+  h+='<div class="tbl"><table><thead><tr><th>Etapa</th><th>'+(isMix(p)?'Fechas':'Días')+'</th><th>Proteína</th><th>Total kg</th><th>Sacos</th><th>Precio kg</th><th>Costo est.</th></tr></thead><tbody>'+
+    fp.map(s=>'<tr class="'+(stageAt(p,Math.max(p.startAge,ageOn(p,todayStr()))).k===s.k?'cur':'')+'"><td><b>'+s.n+'</b><br><span class="tiny muted">'+esc(s.extra)+'</span></td><td>'+(isMix(p)?fDate(s.d0)+' – '+fDate(s.d1):Math.max(s.from,p.startAge)+'–'+(s.to>9000?maxAge(p):Math.min(s.to,maxAge(p))))+'</td><td>'+s.prot+'</td><td>'+nf(s.kg,1)+'</td><td>'+Math.ceil(s.kg/p.sacoKg)+'</td><td>'+money(stagePrice(p,s))+'</td><td>'+money(s.kg*stagePrice(p,s))+'</td></tr>').join('')+
+    '<tr><td><b>Total</b></td><td></td><td></td><td><b>'+nf(totalKg,1)+'</b></td><td><b>'+Math.ceil(sum(fp,s=>Math.ceil(s.kg/p.sacoKg)))+'</b></td><td></td><td><b>'+money(feedCost(p,fp))+'</b></td></tr></tbody></table></div>';
+  h+='<p class="note">Calculado con la mortalidad esperada. En la pestaña Hoy la cantidad diaria se recalcula con tus aves vivas reales. Cada alimento se calcula con su propio precio: el que pusiste al crear el proyecto o, cuando ya compraste ese alimento, tu precio promedio de compra. Puedes cambiarlos en Resumen → Ajustes. Sacos de '+p.sacoKg+' kg.</p></div>';
   // vacunas
-  h+=vaccineSection(p);
-  // semanal
-  h+=weeklyTable(p);
+  if(isMix(p)){for(const v of gList(p))h+=vaccineSection(v);for(const v of gList(p))h+=weeklyTable(v);}
+  else{h+=vaccineSection(p);h+=weeklyTable(p);}
   // bioseguridad
   h+='<div class="card stack" style="gap:8px"><h2>Cómo evitar que se enfermen</h2><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+
-    ['Vacío sanitario de 10–15 días entre lotes: galpón vacío, limpio y seco.','Limpieza, desinfección y encalado del piso antes de cada lote.','Pediluvio con cal o desinfectante en la entrada; renuévalo cada 2–3 días.','Ropa y botas solo para el galpón. Limita y anota las visitas.','Controla ratas, insectos y aves silvestres: pueden traer enfermedades.','Agua limpia y clorada. Lava comederos y bebederos seguido.','Retira las aves muertas cada día: fosa con cal o compostaje, nunca a la basura.','No mezcles aves de distintas edades ni de otro origen en el mismo galpón.'].map(t=>'<li>'+t+'</li>').join('')+'</ul></div>';
+    ['Vacío sanitario de 10–15 días entre lotes: galpón vacío, limpio y seco.','Limpieza, desinfección y encalado del piso antes de cada lote.','Pediluvio con cal o desinfectante en la entrada; renuévalo cada 2–3 días.','Ropa y botas solo para el galpón. Limita y anota las visitas.','Controla ratas, insectos y aves silvestres: pueden traer enfermedades.','Agua limpia y clorada. Lava comederos y bebederos seguido.','Retira las aves muertas cada día: fosa con cal o compostaje, nunca a la basura.',isMix(p)&&p.groups.length>1?'Aves nuevas: tenlas aparte 2–3 semanas antes de juntarlas. Al juntar tipos, vigila el picoteo y que todas lleguen al comedero.':'No mezcles aves de distintas edades ni de otro origen en el mismo galpón.'].map(t=>'<li>'+t+'</li>').join('')+'</ul></div>';
   h+=learnCard(p,[['m4','4. La granja por dentro: producción y sanidad','Manejo, bioseguridad y vacunación paso a paso'],['m6','6. Contabilidad y costos de tu granja',p.type==='layer'?'Cómo calcular tu costo por huevo':'Cómo calcular tu costo por kilo'],['calc','Calculadora de rentabilidad','Prueba precios y cantidades antes de invertir']]);
   h+='<div class="card flat stack" style="gap:6px"><h3>Formalidad</h3><p class="small">En Perú las granjas avícolas deben registrarse ante SENASA y, si aparece una enfermedad grave como la influenza aviar o Newcastle, hay que avisar a SENASA. Confirma qué aplica a tu tamaño de granja.</p></div>';
-  h+='<p class="note">Valores referenciales basados en las guías de Aviagen (Ross 308), Cobb-Vantress (Cobb 500), Lohmann, Hy-Line e ISA. Este plan no reemplaza a un veterinario: una vacuna equivocada o fuera de tiempo puede hacerte perder el lote.</p>';
+  h+='<p class="note">Valores referenciales basados en las guías de Aviagen (Ross 308), Cobb-Vantress (Cobb 500), Lohmann, Hy-Line e ISA, y en estudios de gallinas criollas para criolla y jalakunka. Este plan no reemplaza a un veterinario: una vacuna equivocada o fuera de tiempo puede hacerte perder el lote.</p>';
   return h+'</div>';
 }
 function galponSvg(p,D){
@@ -920,12 +1051,13 @@ function galponSvg(p,D){
   return '<div class="chart" style="max-width:420px">'+s+'</svg></div>';
 }
 function vaccineSection(p){
-  const vs=[...(p.vaccines||[])].sort((a,b)=>a.age-b.age),T=todayStr();
-  let h='<div class="card stack" style="gap:10px"><div><h2>Calendario de vacunas</h2><p class="small muted">Calendario de referencia usado en Lima. Ajústalo con tu veterinario: cambia según tu zona y lo que ya trae el lote de la incubadora.</p></div><div class="list">';
-  for(const v of vs){const d=dateOfAge(p,v.age),done=((p.tasksDone||{})[d]||[]).includes('vac-'+v.id);
+  const vs=[...(p.vaccines||[])].sort((a,b)=>a.age-b.age),T=todayStr(),gid=p._gid||'',pre=gid?gid+':':'';
+  let h='<div class="card stack" style="gap:10px"><div><h2>'+(gid?'Sanidad · '+esc(groupName(p._g)):'Calendario de vacunas')+'</h2><p class="small muted">Calendario de referencia usado en Lima. Ajústalo con tu veterinario: cambia según tu zona y lo que ya trae el lote de la incubadora.</p></div><div class="list">';
+  if(!vs.length)h+='<p class="small muted">Sin vacunas programadas para este grupo. Agrega las que te indique tu veterinario.</p>';
+  for(const v of vs){const d=dateOfAge(p,v.age),done=((p.tasksDone||{})[d]||[]).includes(pre+'vac-'+v.id);
     h+='<div class="li"><div style="width:58px;flex:none"><div class="mid num" style="font-size:1.1rem">Día '+v.age+'</div><div class="tiny muted">'+fDate(d)+'</div></div><div class="grow"><b>'+esc(v.name)+'</b><div class="tiny muted">'+esc(v.how||'')+'</div></div>'+(done?'<span class="pill g">Hecha</span>':d<T?'<span class="pill r">Pendiente</span>':'')+
-    (st.confirm==='vac-'+v.id?'<button class="btn sm danger solid" data-act="delvac" data-id="'+v.id+'">Eliminar</button>':'<button class="iconbtn" style="width:34px;height:34px" data-act="confirm" data-v="vac-'+v.id+'" aria-label="Quitar vacuna">×</button>')+'</div>';}
-  h+='</div><form class="stack" data-form="vaccine" style="gap:8px"><div class="eyebrow">Agregar vacuna</div><div class="grid2"><label class="f">Día de vida<input type="number" min="1" name="age" id="v-age" inputmode="numeric" required></label><label class="f">Vacuna<input type="text" name="name" id="v-name" required placeholder="Ej. Newcastle"></label></div><label class="f">Cómo se aplica<input type="text" name="how" id="v-how" placeholder="Ej. en el agua de bebida"></label><button class="btn" type="submit">Agregar al calendario</button></form></div>';
+    (st.confirm==='vac-'+v.id?'<button class="btn sm danger solid" data-act="delvac" data-gid="'+gid+'" data-id="'+v.id+'">Eliminar</button>':'<button class="iconbtn" style="width:34px;height:34px" data-act="confirm" data-v="vac-'+v.id+'" aria-label="Quitar vacuna">×</button>')+'</div>';}
+  h+='</div><form class="stack" data-form="vaccine" data-gid="'+gid+'" style="gap:8px"><div class="eyebrow">Agregar vacuna o tratamiento</div><div class="grid2"><label class="f">Día de vida<input type="number" min="1" name="age" id="v-age'+gid+'" inputmode="numeric" required></label><label class="f">Vacuna<input type="text" name="name" id="v-name'+gid+'" required placeholder="Ej. Newcastle"></label></div><label class="f">Cómo se aplica<input type="text" name="how" id="v-how'+gid+'" placeholder="Ej. en el agua de bebida"></label><button class="btn" type="submit">Agregar al calendario</button></form></div>';
   return h;
 }
 function weeklyTable(p){
@@ -935,27 +1067,34 @@ function weeklyTable(p){
     let kgw=0;for(let x=Math.max(p.startAge,wk*7-6);x<=Math.min(maxAge(p),wk*7);x++)kgw+=expAlive(p,x)*feedG(p,x)/1000;
     const tr=tempRange(p,aMid),lp=layPct(p,aMid);
     rows+='<tr class="'+(wk===curW?'cur':'')+'"><td>Sem '+wk+'<br><span class="tiny muted">'+fDate(dateOfAge(p,Math.max(p.startAge,wk*7-6)))+'</span></td><td>'+nf(targetW(p,a),0)+'</td><td>'+nf(feedG(p,aMid),0)+'</td><td>'+nf(kgw,1)+'</td><td>'+(weekOf(aMid)<=4?tr[0]+'–'+tr[1]:tr[0]+'–'+tr[1])+'</td><td>'+nf(lightH(p,aMid))+'</td>'+(p.type==='layer'?'<td>'+(lp?nf(lp,0)+' %':'–')+'</td><td>'+(lp?Math.round(expAlive(p,aMid)*lp/100*7).toLocaleString('es-PE'):'–')+'</td>':'')+'</tr>';}
-  return '<details class="card" '+(p.type==='broiler'?'open':'')+'><summary>Plan semana por semana</summary><p class="small muted" style="margin:6px 0 10px">Peso al final de la semana, alimento por ave al día y total del lote en la semana.</p><div class="tbl"><table><thead><tr><th>Semana</th><th>Peso g</th><th>g/ave/día</th><th>kg lote</th><th>°C</th><th>Luz h</th>'+(p.type==='layer'?'<th>Postura</th><th>Huevos/sem</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+  return '<details class="card" '+(p.type==='broiler'?'open':'')+'><summary>Plan semana por semana'+(p._gid?' · '+esc(groupName(p._g)):'')+'</summary><p class="small muted" style="margin:6px 0 10px">Peso al final de la semana, alimento por ave al día y total del lote en la semana.</p><div class="tbl"><table><thead><tr><th>Semana</th><th>Peso g</th><th>g/ave/día</th><th>kg lote</th><th>°C</th><th>Luz h</th>'+(p.type==='layer'?'<th>Postura</th><th>Huevos/sem</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
 }
 
 /* ---------- pestaña REGISTRO ---------- */
 function tabRegistro(p){
   let h='<div class="stack"><div class="seg"><button class="'+(st.regView==='diario'?'on':'')+'" data-act="reg" data-v="diario">Días</button><button class="'+(st.regView==='pesos'?'on':'')+'" data-act="reg" data-v="pesos">Pesajes</button></div>';
   if(st.regView==='pesos'){
-    h+=weightChart(p);
-    h+='<div class="card stack" style="gap:6px"><h2>Pesajes programados</h2><p class="small muted">Pesa una muestra al azar (5 % del lote, mínimo 5 aves) de distintas partes del galpón. Escribe cada peso en gramos separado por comas, o solo el promedio.</p>';
+    if(isMix(p)){for(const v of gList(p))h+=weightsBlock(v);return h+'</div>';}
+    return h+weightsBlock(p)+'</div>';
+  }
+  return h+recordsBlock(p)+'</div>';
+}
+function weightsBlock(p){
+    const gid=p._gid||'';let h=weightChart(p);
+    h+='<div class="card stack" style="gap:6px"><h2>Pesajes programados'+(gid?' · '+esc(groupName(p._g)):'')+'</h2><p class="small muted">Pesa una muestra al azar (5 % del lote, mínimo 5 aves) de distintas partes del galpón. Escribe cada peso en gramos separado por comas, o solo el promedio.</p>';
     const T=todayStr();
     for(const a of weighAges(p)){const d=dateOfAge(p,a),w=(p.weights||{})[a],t=targetW(p,a);
       const unif=w&&w.vals&&w.vals.length>2?w.vals.filter(x=>Math.abs(x-w.avg)<=w.avg*.1).length/w.vals.length*100:null;
-      h+='<form class="li" data-form="weight" data-age="'+a+'" style="flex-wrap:wrap"><div style="width:96px"><b class="num">Día '+a+'</b><div class="tiny muted">'+fDate(d)+' · objetivo '+nf(t,0)+' g</div></div>';
-      if(w&&w.avg)h+='<div class="grow"><span class="mid num" style="font-size:1.1rem">'+nf(w.avg,0)+' g</span> <span class="pill '+(w.avg>=t*.95?'g':w.avg>=t*.9?'y':'r')+'">'+nf(w.avg/t*100,0)+' %</span>'+(unif!=null?' <span class="pill">Uniformidad '+nf(unif,0)+' %</span>':'')+'</div><button class="btn sm ghost" type="button" data-act="clrw" data-age="'+a+'">Borrar</button>';
-      else if(d<=T)h+='<input class="grow" type="text" name="vals" id="w-'+a+'" inputmode="decimal" placeholder="Ej. 540, 525, 560" style="min-width:150px"><button class="btn sm primary" type="submit">Guardar</button>';
+      h+='<form class="li" data-form="weight" data-gid="'+gid+'" data-age="'+a+'" style="flex-wrap:wrap"><div style="width:96px"><b class="num">Día '+a+'</b><div class="tiny muted">'+fDate(d)+' · objetivo '+nf(t,0)+' g</div></div>';
+      if(w&&w.avg)h+='<div class="grow"><span class="mid num" style="font-size:1.1rem">'+nf(w.avg,0)+' g</span> <span class="pill '+(w.avg>=t*.95?'g':w.avg>=t*.9?'y':'r')+'">'+nf(w.avg/t*100,0)+' %</span>'+(unif!=null?' <span class="pill">Uniformidad '+nf(unif,0)+' %</span>':'')+'</div><button class="btn sm ghost" type="button" data-act="clrw" data-gid="'+gid+'" data-age="'+a+'">Borrar</button>';
+      else if(d<=T)h+='<input class="grow" type="text" name="vals" id="w-'+gid+a+'" inputmode="decimal" placeholder="Ej. 540, 525, 560" style="min-width:150px"><button class="btn sm primary" type="submit">Guardar</button>';
       else h+='<span class="muted small grow">Próximamente</span>';
       h+='</form>';}
     h+='<p class="note">Uniformidad = % de aves con peso dentro de ±10 % del promedio. Lo ideal es más de 80 %.</p></div>';
-    return h+'</div>';
-  }
-  const days=Object.keys(p.records||{}).sort().reverse();
+    return h;
+}
+function recordsBlock(p){
+  let h='';const days=Object.keys(p.records||{}).sort().reverse();
   h+='<div class="row"><h2 class="grow">Historial</h2><button class="btn sm" data-act="csv">Exportar CSV</button></div>';
   if(!days.length)h+='<div class="card"><p class="muted">Aún no hay registros. En la pestaña Hoy llena el "Registro del día": aves muertas, alimento dado, temperatura'+(p.type==='layer'?' y huevos':'')+'.</p></div>';
   else{
@@ -964,7 +1103,7 @@ function tabRegistro(p){
       h+='<tr data-act="goday" data-v="'+d+'" style="cursor:pointer"><td>'+fDate(d,true)+'</td><td>'+ageOn(p,d)+'</td><td>'+al+'</td><td>'+(r.dead||0)+(r.cull?' +'+r.cull:'')+'</td><td>'+(r.feedKg?nf(r.feedKg,2):'–')+'</td><td>'+nf(pl,2)+'</td>'+(p.type==='layer'?'<td>'+(eg||'–')+'</td><td>'+(eg?nf(eg/aliveStart(p,d)*100,1):'–')+'</td>':'')+'<td>'+(r.tmin??'–')+' / '+(r.tmax??'–')+'</td></tr>';}
     h+='</tbody></table></div><p class="note">Toca un día para abrirlo y corregirlo.</p>';
   }
-  return h+'</div>';
+  return h;
 }
 function weightChart(p){
   const ages=weighAges(p),maxA=maxAge(p),minA=p.startAge;
@@ -980,7 +1119,7 @@ function weightChart(p){
   if(real.length>1)s+='<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="'+real.map(([a,v])=>X(a).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>';
   for(const [a,v] of real)s+='<circle cx="'+X(a)+'" cy="'+Y(v)+'" r="4.5" fill="var(--green)" stroke="var(--surface)" stroke-width="2"/>';
   s+='</svg>';
-  return '<div class="card stack" style="gap:6px"><div class="row"><h2 class="grow">Peso: objetivo vs real</h2></div><div class="chart">'+s+'</div><div class="row tiny muted"><span>– – Objetivo de la línea</span><span style="color:var(--green)">● Tus pesajes</span></div></div>';
+  return '<div class="card stack" style="gap:6px"><div class="row"><h2 class="grow">Peso: objetivo vs real'+(p._gid?' · '+esc(groupName(p._g)):'')+'</h2></div><div class="chart">'+s+'</div><div class="row tiny muted"><span>– – Objetivo de la línea</span><span style="color:var(--green)">● Tus pesajes</span></div></div>';
 }
 
 /* ---------- pestaña COMPRAS ---------- */
@@ -993,8 +1132,8 @@ function tabCompras(p){
   h+='<label class="f">Fecha<input type="date" name="date" id="b-date" value="'+T+'" required></label>';
   if(c==='alimento'){
     const curS=stageAt(p,Math.min(maxAge(p),Math.max(p.startAge,ageOn(p,T))));
-    h+='<label class="f">Tipo de alimento<select name="feedType" id="b-ft">'+stages(p).map(s=>'<option'+(s.k===curS.k?' selected':'')+'>'+s.n+'</option>').join('')+'</select></label>';
-    h+='<div class="grid2"><label class="f">Kilos comprados<input type="number" step="0.1" min="0" inputmode="decimal" name="kg" id="b-kg" required data-calc="1"></label><label class="f">Precio por kg (S/)<input type="number" step="0.01" min="0" inputmode="decimal" name="price" id="b-price" value="'+(fs.avg?fs.avg.toFixed(2):p.feedPrice)+'" data-calc="1"></label></div>';
+    h+='<label class="f">Tipo de alimento<select name="feedType" id="b-ft">'+stages(p).map(s=>'<option'+(s.k===curS.k?' selected':'')+' data-price="'+stagePrice(p,s).toFixed(2)+'">'+s.n+'</option>').join('')+'</select></label>';
+    h+='<div class="grid2"><label class="f">Kilos comprados<input type="number" step="0.1" min="0" inputmode="decimal" name="kg" id="b-kg" required data-calc="1"></label><label class="f">Precio por kg (S/)<input type="number" step="0.01" min="0" inputmode="decimal" name="price" id="b-price" value="'+stagePrice(p,curS).toFixed(2)+'" data-calc="1"></label></div>';
     h+='<div class="chips">'+[1,2,3,5].map(n=>'<button type="button" class="chip" data-act="sacos" data-v="'+n+'">'+n+' '+plural(n,'saco','sacos')+' ('+n*p.sacoKg+' kg)</button>').join('')+'</div>';
     h+='<label class="f">Total pagado (S/)<input type="number" step="0.01" min="0" inputmode="decimal" name="total" id="b-total" placeholder="Se calcula solo"></label>';
   }else{
@@ -1019,7 +1158,7 @@ function tabVentas(p){
   h+='<div class="chips">'+prods.map(k=>'<button type="button" class="chip '+(k===st.saleProduct?'on':'')+'" data-act="saleprod" data-v="'+k+'">'+SALE_PRODUCTS[k].n+'</button>').join('')+'</div>';
   h+='<div class="grid2"><label class="f">Fecha<input type="date" name="date" id="s-date" value="'+T+'" required></label><label class="f">Forma de venta<select name="mode" id="s-mode">'+Object.entries(pr.modes).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></label></div>';
   h+='<div class="grid2"><label class="f">Cantidad (kg, unidades o paquetes)<input type="number" step="0.01" min="0" inputmode="decimal" name="qty" id="s-qty" required data-calc="1"></label><label class="f">Precio por unidad de venta (S/)<input type="number" step="0.01" min="0" inputmode="decimal" name="price" id="s-price" required data-calc="1"></label></div>';
-  if(pr.birds)h+='<label class="f">¿Cuántas aves salieron en esta venta?<input type="number" min="0" inputmode="numeric" name="birds" id="s-birds" placeholder="Se descuentan de las aves vivas"></label>';
+  if(pr.birds)h+='<div class="grid2"><label class="f">¿Cuántas aves salieron?<input type="number" min="0" inputmode="numeric" name="birds" id="s-birds" placeholder="Se descuentan de las vivas"></label>'+(isMix(p)?'<label class="f">¿De qué grupo?<select name="group" id="s-group">'+p.groups.map(g=>'<option value="'+g.id+'">'+esc(groupName(g))+'</option>').join('')+'</select></label>':'')+'</div>';
   if(st.saleProduct==='huevo')h+='<label class="f">Huevos por paquete (solo para "otro empaque")<input type="number" min="1" inputmode="numeric" name="perPack" id="s-pack" placeholder="Ej. 180"></label>';
   h+='<label class="f">Comprador o nota (opcional)<input type="text" name="desc" id="s-desc"></label>';
   h+='<div class="row"><span class="grow muted small">Total</span><span class="mid num" id="s-total">S/ 0.00</span></div>';
@@ -1060,16 +1199,26 @@ function tabResumen(p){
   for(const [k,v] of cs)h+='<div><div class="row small"><span class="grow">'+CATS[k]+'</span><b class="num">'+money(v)+'</b><span class="muted num" style="width:44px;text-align:right">'+nf(v/t.costT*100,0)+' %</span></div><div class="bar" style="margin-top:4px"><i style="width:'+(v/mx*100)+'%"></i></div></div>';
   h+='</div>';
   // proyección
-  const fp=feedPlan(p),price=fs.avg||p.feedPrice;
-  if(p.type==='broiler'){const kgEnd=expAlive(p,maxAge(p))*targetW(p,maxAge(p))/1000;h+='<div class="card flat small"><b>Proyección al día '+maxAge(p)+':</b> unas '+Math.round(expAlive(p,maxAge(p)))+' aves de '+nf(targetW(p,maxAge(p))/1000,2)+' kg ≈ '+nf(kgEnd,0)+' kg de pollo vivo. Alimento total ≈ '+nf(sum(fp,s=>s.kg),0)+' kg ('+money(sum(fp,s=>s.kg)*price)+').</div>';}
-  else{let eggs=0;for(let a=Math.max(p.startAge,127);a<=maxAge(p);a++)eggs+=expAlive(p,a)*layPct(p,a)/100;h+='<div class="card flat small"><b>Proyección del ciclo:</b> unos '+Math.round(eggs).toLocaleString('es-PE')+' huevos hasta la semana '+(p.endWeek||80)+' (≈ '+nf(eggs*62/1e6*1000/1000,0)+' kg). Alimento total ≈ '+nf(sum(fp,s=>s.kg),0)+' kg ('+money(sum(fp,s=>s.kg)*price)+').</div>';}
+  const fp=feedPlan(p),fcost=feedCost(p,fp);
+  if(p.type==='broiler'){const kgEnd=expAlive(p,maxAge(p))*targetW(p,maxAge(p))/1000;h+='<div class="card flat small"><b>Proyección al día '+maxAge(p)+':</b> unas '+Math.round(expAlive(p,maxAge(p)))+' aves de '+nf(targetW(p,maxAge(p))/1000,2)+' kg ≈ '+nf(kgEnd,0)+' kg de pollo vivo. Alimento total ≈ '+nf(sum(fp,s=>s.kg),0)+' kg ('+money(fcost)+').</div>';}
+  else{const pe=projEggs(p);h+='<div class="card flat small"><b>Proyección del ciclo:</b> unos '+Math.round(pe.n).toLocaleString('es-PE')+' huevos hasta el '+fDateY(dateOfAge(p,maxAge(p)))+' (≈ '+nf(pe.kg,0)+' kg). Alimento total ≈ '+nf(sum(fp,s=>s.kg),0)+' kg ('+money(fcost)+').</div>';}
   h+=learnCard(p,[['m3','3. Comercialización, distribución y negociación','A quién venderle y cómo negociar el precio'],['m7','7. Finanzas, financiamiento, normas y riesgos','Flujo de caja, préstamos, SENASA y seguros'],['plan','Mi plan de negocio','Arma tu plan con los números de este lote']]);
   // ajustes
   h+='<form class="card stack" data-form="settings"><h2>Ajustes del proyecto</h2><label class="f">Nombre<input type="text" name="name" id="c-name" value="'+esc(p.name)+'" maxlength="60"></label>'+
-    '<div class="grid2"><label class="f">Peso del saco (kg)<input type="number" name="sacoKg" id="c-saco" value="'+p.sacoKg+'" inputmode="numeric"></label>'+(p.type==='broiler'?'<label class="f">Día de venta<input type="number" name="saleDay" id="c-sale" min="28" max="56" value="'+p.saleDay+'" inputmode="numeric"></label>':'<label class="f">Semana de descarte<input type="number" name="endWeek" id="c-end" min="60" max="100" value="'+(p.endWeek||80)+'" inputmode="numeric"></label>')+'</div>'+
-    '<div class="grid2"><label class="f">Fecha de llegada<input type="date" name="startDate" id="c-start" value="'+p.startDate+'"></label><label class="f">Aves iniciales<input type="number" name="qty" id="c-qty" min="1" value="'+p.qty+'" inputmode="numeric"></label></div>'+
+    '<div class="grid2"><label class="f">Peso del saco (kg)<input type="number" name="sacoKg" id="c-saco" value="'+p.sacoKg+'" inputmode="numeric"></label>'+(p.type==='broiler'?'<label class="f">Día de venta<input type="number" name="saleDay" id="c-sale" min="28" max="56" value="'+p.saleDay+'" inputmode="numeric"></label>':isMix(p)?'':'<label class="f">Semana de fin del ciclo<input type="number" name="endWeek" id="c-end" min="60" max="260" value="'+(p.endWeek||80)+'" inputmode="numeric"></label>')+'</div>'+
+    (isMix(p)?'<div class="stack" style="gap:8px"><div class="eyebrow">Aves iniciales por grupo</div>'+p.groups.map(g=>'<div class="grid3" style="align-items:end"><b class="small" style="align-self:center">'+esc(groupName(g))+'<br><span class="tiny muted">Llegaron '+fDate(g.startDate||p.startDate)+'</span></b><label class="f">Cantidad<input type="number" min="1" inputmode="numeric" name="gq_'+g.id+'" id="c-gq-'+g.id+'" value="'+g.qty+'"></label><label class="f">Fin (semana de vida)<input type="number" min="30" max="260" inputmode="numeric" name="ge_'+g.id+'" id="c-ge-'+g.id+'" value="'+(g.endWeek||80)+'"></label></div>').join('')+'</div>':
+    '<div class="grid2"><label class="f">Fecha de llegada<input type="date" name="startDate" id="c-start" value="'+p.startDate+'"></label><label class="f">Aves iniciales<input type="number" name="qty" id="c-qty" min="1" value="'+p.qty+'" inputmode="numeric"></label></div>')+
+    '<div class="stack" style="gap:8px"><div class="eyebrow">Precio de cada alimento (S/ por kg)</div><div class="grid2">'+fp.map(s=>'<label class="f">'+s.n+'<input type="number" step="0.01" min="0" inputmode="decimal" name="fp_'+s.k+'" id="c-fp-'+s.k+'" value="'+((p.feedPrices&&p.feedPrices[s.k])||p.feedPrice||'')+'"></label>').join('')+'</div><p class="note">Si ya compraste un alimento, los costos usan el promedio de tus compras de ese alimento.</p></div>'+
     '<label class="f">Zona<select name="zone" id="c-zone">'+ZONES.map(z=>'<option value="'+z.id+'"'+(z.id===p.zone?' selected':'')+'>'+z.name+'</option>').join('')+'</select></label>'+
     '<button class="btn" type="submit">Guardar cambios</button></form>';
+  if(p.type==='layer'){
+    const opts=Object.entries(LINES).filter(([,l])=>l.type==='layer').map(([k,l])=>'<option value="'+k+'">'+l.name+'</option>').join('');
+    h+='<form class="card stack" data-form="addgroup"><div><h2>Agregar aves al corral</h2><p class="small muted">Suma otro grupo: más gallinas del mismo tipo o de otro (criollas, jalakunkas, ponedoras). Cada grupo lleva su propio alimento, postura, vacunas y pesajes.</p></div>'+
+      '<div class="grid2"><label class="f">Tipo<select name="line" id="ag-line">'+opts+'</select></label><label class="f">Cantidad<input type="number" min="1" inputmode="numeric" name="qty" id="ag-qty" required></label></div>'+
+      '<div class="grid2"><label class="f">Edad al llegar (semanas)<input type="number" min="0" inputmode="numeric" name="ageW" id="ag-age" required placeholder="Ej. 24"></label><label class="f">Fecha de llegada<input type="date" name="date" id="ag-date" value="'+todayStr()+'"></label></div>'+
+      '<button class="btn" type="submit">Agregar grupo</button></form>';
+    if(isMix(p)&&p.groups.length>1)h+='<div class="card flat stack" style="gap:8px"><h3>Quitar un grupo</h3><p class="small muted">Úsalo solo si lo agregaste por error. Sus muertes y ventas pasadas quedan en el historial.</p><div class="list">'+p.groups.map(g=>'<div class="li"><span class="grow">'+g.qty+' · '+esc(groupName(g))+'</span>'+(st.confirm==='delg-'+g.id?'<button class="btn sm danger solid" data-act="delgroup" data-id="'+g.id+'">Quitar</button>':'<button class="iconbtn" style="width:34px;height:34px" data-act="confirm" data-v="delg-'+g.id+'" aria-label="Quitar grupo">×</button>')+'</div>').join('')+'</div></div>';
+  }
   h+='<div class="card flat stack" style="gap:8px"><h3>Eliminar proyecto</h3><p class="small muted">Se borran todos sus registros, compras y ventas. No se puede deshacer.</p>'+
     (st.confirm==='delproj'?'<div class="row"><button class="btn danger solid" data-act="delproj">Sí, eliminar</button><button class="btn" data-act="confirm" data-v="">Cancelar</button></div>':'<button class="btn danger" data-act="confirm" data-v="delproj">Eliminar proyecto</button>')+'</div>';
   return h+'</div>';
@@ -1102,19 +1251,25 @@ async function exportPDF(p){
   const table=(head,body,opts)=>{doc.autoTable(Object.assign({head:[head],body,startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.8,textColor:[27,37,30]},headStyles:{fillColor:G,textColor:255},margin:{left:14,right:14}},opts||{}));y=doc.lastAutoTable.finalY+7;};
   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...G);doc.text('MI GALPON · PLAN DE CRIANZA',14,y);y+=8;
   doc.setFontSize(20);doc.setTextColor(27,37,30);doc.text(doc.splitTextToSize(p.name,182),14,y);y+=9;
-  para(l.name+' ('+l.company+') · '+(p.type==='broiler'?'Pollos de engorde':'Ponedoras en '+(p.system==='jaula'?'jaula':'piso'))+' · '+p.qty+' aves · '+z.name+' · llegada '+fDateY(p.startDate)+' (dia '+p.startAge+' de vida) · ciclo hasta el dia '+maxAge(p)+'.',10);
+  para((isMix(p)?lineLabel(p):l.name+' ('+l.company+')')+' · '+kindLabel(p)+' · '+p.qty+' aves · '+z.name+' · llegada '+fDateY(p.startDate)+(isMix(p)?' · plan hasta el '+fDateY(dateOfAge(p,maxAge(p))):' (dia '+p.startAge+' de vida) · ciclo hasta el dia '+maxAge(p))+'.',10);
   title('Galpon');
   table(['Dato','Valor'],[['Medidas',nf(D.dims[0])+' x '+nf(D.dims[1])+' m ('+nf(D.area)+' m2)'],[p.type==='layer'&&p.system==='jaula'?'Jaulas':'Densidad',p.type==='layer'&&p.system==='jaula'?D.cage.jaulas+' jaulas en '+D.cage.mod+' baterias':nf(D.dens)+' aves por m2'],['Alto de pared',nf(D.wall)+' m'],['Calefaccion',D.heatDays+' dias aprox.']].concat(D.rearArea?[['Area de recria (piso)',D.rearArea+' m2']]:[]),{columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   D.notes.forEach(n=>para('- '+n));
   title('Equipos');table(['Cantidad','Equipo','Cuando','Detalle'],D.eq.map(e=>[nf(e.q)+(e.u?' '+e.u:''),e.n,e.ph,e.d.replace(/≈/g,'aprox.')]),{columnStyles:{0:{cellWidth:20},1:{cellWidth:45,fontStyle:'bold'},2:{cellWidth:28}}});
   title('Materiales e insumos');table(['Cantidad','Material','Detalle'],D.mat.map(e=>[nf(e.q)+' '+e.u,e.n,e.d]),{columnStyles:{0:{cellWidth:28},1:{cellWidth:50,fontStyle:'bold'}}});
-  title('Alimento por etapas');table(['Etapa','Dias','Proteina','Total kg','Sacos '+p.sacoKg+' kg','Costo est.'],fp.map(s=>[s.n,Math.max(s.from,p.startAge)+'-'+(s.to>9000?maxAge(p):Math.min(s.to,maxAge(p))),s.prot,nf(s.kg,1),Math.ceil(s.kg/p.sacoKg),money(s.kg*price)]).concat([['Total','','',nf(sum(fp,s=>s.kg),1),sum(fp,s=>Math.ceil(s.kg/p.sacoKg)),money(sum(fp,s=>s.kg)*price)]]));
-  title('Plan semana por semana');
-  const wr=[];for(let wk=weekOf(p.startAge);wk<=weekOf(maxAge(p));wk++){const a=Math.min(maxAge(p),wk*7),am=Math.max(p.startAge,wk*7-3);let kgw=0;for(let x=Math.max(p.startAge,wk*7-6);x<=Math.min(maxAge(p),wk*7);x++)kgw+=expAlive(p,x)*feedG(p,x)/1000;const tr=tempRange(p,am),lp=layPct(p,am);
-    wr.push(['Sem '+wk,fDate(dateOfAge(p,Math.max(p.startAge,wk*7-6))),nf(targetW(p,a),0),nf(feedG(p,am),0),nf(kgw,1),tr[0]+'-'+tr[1],nf(lightH(p,am))].concat(p.type==='layer'?[lp?nf(lp,0)+' %':'-']:[]));}
-  table(['Semana','Desde','Peso g','g/ave/dia','kg lote','Temp C','Luz h'].concat(p.type==='layer'?['Postura']:[]),wr);
-  title('Calendario de vacunas (referencial)');
-  table(['Dia','Fecha','Vacuna','Como'],[...(p.vaccines||[])].sort((a,b)=>a.age-b.age).map(v=>[v.age,fDate(dateOfAge(p,v.age)),v.name,v.how||'']),{columnStyles:{2:{fontStyle:'bold'}}});
+  title('Alimento por etapas');table(['Etapa','Dias','Proteina','Total kg','Sacos '+p.sacoKg+' kg','Costo est.'],fp.map(s=>[s.n,isMix(p)?fDate(s.d0)+' - '+fDate(s.d1):Math.max(s.from,p.startAge)+'-'+(s.to>9000?maxAge(p):Math.min(s.to,maxAge(p))),s.prot,nf(s.kg,1),Math.ceil(s.kg/p.sacoKg),money(s.kg*stagePrice(p,s))]).concat([['Total','','',nf(sum(fp,s=>s.kg),1),sum(fp,s=>Math.ceil(s.kg/p.sacoKg)),money(feedCost(p,fp))]]));
+  const views=isMix(p)?gList(p):[p];
+  for(const q of views){
+  title('Plan semana por semana'+(q._gid?' - '+groupName(q._g):''));
+  const wr=[];for(let wk=weekOf(q.startAge);wk<=weekOf(maxAge(q));wk++){const a=Math.min(maxAge(q),wk*7),am=Math.max(q.startAge,wk*7-3);let kgw=0;for(let x=Math.max(q.startAge,wk*7-6);x<=Math.min(maxAge(q),wk*7);x++)kgw+=expAlive(q,x)*feedG(q,x)/1000;const tr=tempRange(q,am),lp=layPct(q,am);
+    wr.push(['Sem '+wk,fDate(dateOfAge(q,Math.max(q.startAge,wk*7-6))),nf(targetW(q,a),0),nf(feedG(q,am),0),nf(kgw,1),tr[0]+'-'+tr[1],nf(lightH(q,am))].concat(q.type==='layer'?[lp?nf(lp,0)+' %':'-']:[]));}
+  table(['Semana','Desde','Peso g','g/ave/dia','kg grupo','Temp C','Luz h'].concat(q.type==='layer'?['Postura']:[]),wr);
+  }
+  for(const q of views){
+  title('Calendario de vacunas (referencial)'+(q._gid?' - '+groupName(q._g):''));
+  const vv=[...(q.vaccines||[])].sort((a,b)=>a.age-b.age);
+  if(vv.length)table(['Dia','Fecha','Vacuna','Como'],vv.map(v=>[v.age,fDate(dateOfAge(q,v.age)),v.name,v.how||'']),{columnStyles:{2:{fontStyle:'bold'}}});else para('Sin vacunas programadas.');
+  }
   para('Confirma el calendario con tu veterinario. Pide al proveedor el certificado de vacunas del lote para no repetir ni dejar huecos.');
   title('Clima de tu zona');const sea=seasonOf(p.startDate),c=CLIMA[z.kind][sea];para(z.name+' en '+SEASONS[sea].toLowerCase()+': '+c[0]+', humedad '+c[1]+'.');climaTips(z.kind,sea,p.type).forEach(t=>para('- '+t));
   title('Bioseguridad');['Vacio sanitario de 10-15 dias entre lotes.','Limpieza, desinfeccion y encalado antes de cada lote.','Pediluvio en la entrada, renovado cada 2-3 dias.','Ropa y botas solo para el galpon; limita las visitas.','Control de ratas, insectos y aves silvestres.','Agua limpia y clorada; lava comederos y bebederos.','Retira las aves muertas a diario (fosa con cal o compostaje).','Registra la granja ante SENASA segun corresponda.'].forEach(t=>para('- '+t));
@@ -1132,8 +1287,10 @@ document.addEventListener('click',e=>{
     case'example':{const x=createExample();st.pid=x.id;st.view='project';st.tab='hoy';st.day=todayStr();break;}
     case'open':st.pid=b.dataset.id;st.view='project';st.tab='hoy';st.day=todayStr();st.confirm=null;break;
     case'tab':st.tab=v;st.confirm=null;window.scrollTo(0,0);break;
+    case'wxadd':{syncWiz();(st.wiz.extra=st.wiz.extra||[]).push({line:'criolla',qty:2,ageW:24});break;}
+    case'wxdel':{syncWiz();st.wiz.extra.splice(+v,1);break;}
     case'wset':{const w=st.wiz;w[b.dataset.k]=b.dataset.k==='qty'?+v:v;if(b.dataset.k==='type'){w.line=v==='broiler'?'ross308':'lohmann';if(v==='layer'&&w.ageUnit==='dia')w.ageVal=1;}break;}
-    case'wnext':syncWiz();if(st.wiz.step===2&&!(parseInt(st.wiz.qty)>0)){toast('Escribe cuántas aves vas a criar');return;}st.wiz.step++;window.scrollTo(0,0);break;
+    case'wnext':syncWiz();if(st.wiz.step===1&&!(parseInt(st.wiz.qty)>0)){toast('Escribe cuántas aves vas a criar');return;}if(st.wiz.step===1&&st.wiz.type==='layer'&&(st.wiz.extra||[]).some(x=>!(parseInt(x.qty)>0))){toast('Escribe la cantidad de cada grupo o quítalo');return;}st.wiz.step++;window.scrollTo(0,0);break;
     case'wback':syncWiz();st.wiz.step--;break;
     case'create':{syncWiz();const x=createProject(st.wiz);st.pid=x.id;st.view='project';st.tab='plan';st.day=todayStr();toast('Proyecto creado');window.scrollTo(0,0);break;}
     case'day':st.day=addDays(st.day,+v);break;
@@ -1141,12 +1298,13 @@ document.addEventListener('click',e=>{
     case'goday':st.day=v;st.tab='hoy';window.scrollTo(0,0);break;
     case'task':{const d=st.day,arr=(p.tasksDone[d]=p.tasksDone[d]||[]);const i=arr.indexOf(b.dataset.id);if(i>=0)arr.splice(i,1);else arr.push(b.dataset.id);persist(p);break;}
     case'confirm':st.confirm=v||null;break;
-    case'delvac':p.vaccines=p.vaccines.filter(x=>x.id!==b.dataset.id);st.confirm=null;persist(p);break;
+    case'delvac':{const gid=b.dataset.gid,g=gid&&isMix(p)?p.groups.find(x=>x.id===gid):null,o=g||p;o.vaccines=(o.vaccines||[]).filter(x=>x.id!==b.dataset.id);st.confirm=null;persist(p);break;}
+    case'delgroup':{if(isMix(p)&&p.groups.length>1){p.groups=p.groups.filter(g=>g.id!==b.dataset.id);p.qty=sum(p.groups,g=>g.qty);p.startDate=p.groups.reduce((m,g)=>(g.startDate||p.startDate)<m?(g.startDate||p.startDate):m,p.groups[0].startDate||p.startDate);st.confirm=null;persist(p);toast('Grupo quitado');}break;}
     case'delbuy':p.purchases=p.purchases.filter(x=>x.id!==b.dataset.id);st.confirm=null;persist(p);toast('Compra eliminada');break;
     case'delsale':p.sales=p.sales.filter(x=>x.id!==b.dataset.id);st.confirm=null;persist(p);toast('Venta eliminada');break;
     case'delproj':removeProject(p.id);st.view='home';st.confirm=null;toast('Proyecto eliminado');break;
     case'reg':st.regView=v;break;
-    case'clrw':delete p.weights[b.dataset.age];persist(p);break;
+    case'clrw':{const gid=b.dataset.gid;if(gid)delete((p.weightsBy||{})[gid]||{})[b.dataset.age];else delete p.weights[b.dataset.age];persist(p);break;}
     case'saleprod':st.saleProduct=v;break;
     case'sacos':{const kg=$('#b-kg');kg.value=+v*p.sacoKg;calcBuy();return;}
     case'csv':exportCSV(p);return;
@@ -1164,9 +1322,11 @@ function syncWiz(){document.querySelectorAll('[data-wiz]').forEach(i=>st.wiz[i.d
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.wiz){st.wiz[t.dataset.wiz]=t.value;if(t.dataset.wiz==='startDate'){render();}return;}
+  if(t.dataset.wizp){(st.wiz.prices=st.wiz.prices||{})[t.dataset.wizp]=t.value;return;}
+  if(t.dataset.wizx){const [i,k]=t.dataset.wizx.split(':');if(st.wiz.extra&&st.wiz.extra[+i])st.wiz.extra[+i][k]=t.value;return;}
   if(t.dataset.calc){if(t.closest('[data-form="purchase"]'))calcBuy();if(t.closest('[data-form="sale"]'))calcSale();}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='restoreFile'&&t.files&&t.files[0]){doRestore(t.files[0]);t.value='';return;}if(t.id==='b-cat'){st.buyCat=t.value;render();}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='restoreFile'&&t.files&&t.files[0]){doRestore(t.files[0]);t.value='';return;}if(t.id==='b-cat'){st.buyCat=t.value;render();}if(t.id==='b-ft'){const o=t.options[t.selectedIndex],pr=$('#b-price');if(o&&pr&&o.dataset.price){pr.value=o.dataset.price;calcBuy();}}});
 function calcBuy(){const kg=num($('#b-kg')?.value),pr=num($('#b-price')?.value),tt=$('#b-total');if(tt)tt.value=kg&&pr?(kg*pr).toFixed(2):'';}
 function calcSale(){const q=num($('#s-qty')?.value),pr=num($('#s-price')?.value);$('#s-total').textContent=money(q*pr);}
 document.addEventListener('submit',e=>{
@@ -1175,6 +1335,8 @@ document.addEventListener('submit',e=>{
     const r={};const ints=['dead','cull','eggs','broken','dirty'],flts=['feedKg','waterL','tmin','tmax'];
     for(const k of ints)if(fd[k]!==undefined&&fd[k]!=='')r[k]=Math.max(0,parseInt(fd[k])||0);
     for(const k of flts)if(fd[k]!==undefined&&fd[k]!=='')r[k]=num(fd[k]);
+    if(isMix(p)){const db={},cb={};let td=0,tc=0,typed=false;for(const g of p.groups){const dv=fd['dead_'+g.id],cv=fd['cull_'+g.id];if(dv!==undefined&&dv!=='')typed=true;if(cv!==undefined&&cv!=='')typed=true;const dn=Math.max(0,parseInt(dv)||0),cn=Math.max(0,parseInt(cv)||0);if(dn){db[g.id]=dn;td+=dn;}if(cn){cb[g.id]=cn;tc+=cn;}}
+      if(typed){r.dead=td;if(tc)r.cull=tc;}if(td)r.deadBy=db;if(tc)r.cullBy=cb;}
     if(r.dead)r.cause=fd.cause;if(fd.notes&&fd.notes.trim())r.notes=fd.notes.trim();
     if(Object.keys(r).length)p.records[st.day]=r;else delete p.records[st.day];
     persist(p);toast('Registro guardado');
@@ -1187,21 +1349,31 @@ document.addEventListener('submit',e=>{
     const x={id:uid(),date:fd.date||todayStr(),product:st.saleProduct,mode:fd.mode,qty:num(fd.qty),price:num(fd.price),birds:parseInt(fd.birds)||0,desc:(fd.desc||'').trim()};
     if(fd.perPack)x.perPack=parseInt(fd.perPack)||null;
     x.total=Math.round(x.qty*x.price*100)/100;if(!x.qty||!x.price){toast('Completa cantidad y precio');return;}
-    if(x.birds>aliveEnd(p,x.date)){toast('Hay menos aves vivas que las que indicas');return;}
+    if(isMix(p)&&x.birds){x.group=fd.group||p.groups[0].id;const g=p.groups.find(q=>q.id===x.group);if(!g||x.birds>aliveEnd(gv(p,g),x.date)){toast('En ese grupo hay menos aves vivas que las que indicas');return;}}
+    else if(x.birds>aliveEnd(p,x.date)){toast('Hay menos aves vivas que las que indicas');return;}
     p.sales.push(x);persist(p);toast('Venta guardada');
   }else if(kind==='vaccine'){
     const age=parseInt(fd.age);if(!(age>0)||!fd.name.trim())return;
-    p.vaccines.push({id:uid(),age,name:fd.name.trim(),how:(fd.how||'').trim()});persist(p);toast('Vacuna agregada');
+    const gid=f.dataset.gid,g=gid&&isMix(p)?p.groups.find(x=>x.id===gid):null,o=g||p;(o.vaccines=o.vaccines||[]).push({id:uid(),age,name:fd.name.trim(),how:(fd.how||'').trim()});persist(p);toast('Vacuna agregada');
   }else if(kind==='weight'){
     const age=+f.dataset.age;const vals=String(fd.vals||'').split(/[,;\s]+/).map(num).filter(x=>x>0);
     if(!vals.length){toast('Escribe al menos un peso en gramos');return;}
-    const avg=sum(vals)/vals.length;p.weights[age]={vals,avg:Math.round(avg)};persist(p);toast('Pesaje guardado');
+    const avg=sum(vals)/vals.length,gid=f.dataset.gid;let tgt=p.weights;if(gid){p.weightsBy=p.weightsBy||{};tgt=p.weightsBy[gid]=p.weightsBy[gid]||{};}tgt[age]={vals,avg:Math.round(avg)};persist(p);toast('Pesaje guardado');
   }else if(kind==='settings'){
     p.name=(fd.name||p.name).trim();p.sacoKg=num(fd.sacoKg)||p.sacoKg;
+    p.feedPrices=p.feedPrices||{};for(const k of Object.keys(fd))if(k.startsWith('fp_')&&num(fd[k])>0)p.feedPrices[k.slice(3)]=num(fd[k]);
     if(fd.saleDay)p.saleDay=Math.min(56,Math.max(28,parseInt(fd.saleDay)||p.saleDay));
-    if(fd.endWeek)p.endWeek=Math.min(100,Math.max(60,parseInt(fd.endWeek)||80));
-    if(fd.startDate)p.startDate=fd.startDate;if(parseInt(fd.qty)>0)p.qty=parseInt(fd.qty);if(fd.zone)p.zone=fd.zone;
+    if(fd.endWeek)p.endWeek=Math.min(260,Math.max(60,parseInt(fd.endWeek)||80));
+    if(isMix(p)){for(const g of p.groups){const q=parseInt(fd['gq_'+g.id]),e=parseInt(fd['ge_'+g.id]);if(q>0)g.qty=q;if(e>0)g.endWeek=Math.min(260,Math.max(30,e));}p.qty=sum(p.groups,g=>g.qty);}
+    else{if(fd.startDate)p.startDate=fd.startDate;if(parseInt(fd.qty)>0)p.qty=parseInt(fd.qty);}
+    if(fd.zone)p.zone=fd.zone;
     persist(p);toast('Cambios guardados');
+  }else if(kind==='addgroup'){
+    const q=parseInt(fd.qty),aw=parseInt(fd.ageW),line=fd.line;if(!(q>0)||!(aw>=0)||!LINES[line]){toast('Completa tipo, cantidad y edad');return;}
+    toMixed(p);const sa=aw*7+1,ew=LINES[line].endWeek||80,dt=fd.date||todayStr();
+    p.groups.push({id:'g'+uid(),line,qty:q,startAge:sa,startDate:dt,endWeek:ew,vaccines:vaccinesFor('layer',line,sa,ew)});
+    p.qty=sum(p.groups,g=>g.qty);if(dt<p.startDate)p.startDate=dt;
+    persist(p);toast('Grupo agregado');
   }
   render();
 });
