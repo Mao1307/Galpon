@@ -1062,7 +1062,272 @@ const PLAN_FIELDS = [
 {id:"riesgos", t:"10. Riesgos y cronograma", h:"Tus 5 riesgos principales con su mitigación y los pasos con fechas."}
 ];
 
-MODULES.forEach(m=>{ m.part="A"; });
+/* ===== Parte B: curso de gallos jalacunca ===== */
+MODULES.push(
+{
+id:"m11", num:11, part:"B", title:"Conoce a tu gallo jalacunca",
+src:"Genética del cuello pelado (gen Na) y manejo de reproductores",
+intro:"Tu gallo aporta la mitad de los genes de cada pollito que nace en tu corral. Antes de manejarlo, aprende a leerlo: qué tipo de cuello pelado tiene, qué va a heredar y cuánto tiempo te va a servir.",
+key:["Con un mechón de plumas en la garganta, el gallo es Na/na; sin mechón o casi sin plumas, es Na/Na.","Un gallo Na/Na con gallinas de cuello normal da 100% de pollitos con cuello pelado.","Un gallo Na/na con gallinas de cuello normal da más o menos la mitad con cuello pelado.","Un gallo rinde bien como reproductor de 1 a 3 años."],
+lessons:[
+{t:"¿Na/Na o Na/na? Míralo en el cuello", html:`
+<p>El cuello pelado se debe a un solo gen, <b>Na</b>. No es del todo dominante: según cuántas copias tenga, el ave se ve un poco distinta. Por eso puedes saber qué tipo de gallo tienes con solo mirarlo.</p>
+<h3>Cómo reconocerlo</h3>
+<ul>
+<li><b>Na/na (una copia):</b> cuello pelado, pero con un <b>mechón de plumas en la garganta</b>, justo encima del buche. Tiene alrededor de 20% menos plumas que un ave común.</li>
+<li><b>Na/Na (dos copias):</b> el mechón <b>no está</b> o son apenas unas pocas plumas, y la zona pelada es más amplia. Tiene alrededor de 40% menos plumas.</li>
+<li><b>na/na (ninguna copia):</b> cuello con plumas normales. No es jalacunca.</li>
+</ul>
+<div class="box idea"><span class="bt">Haz esto hoy</span><p>Revisa a tus 2 gallos con calma, de frente, con buena luz. Anota en tu cuaderno cuál tiene mechón y cuál no. Esa nota decide cómo los vas a usar para criar.</p></div>
+`},
+{t:"Qué heredan sus pollitos", html:`
+<p>Cada pollito recibe una copia del gen del padre y otra de la madre. Con gallinas de cuello normal (na/na), el resultado depende del gallo:</p>
+<div class="tbl"><table>
+<thead><tr><th>Gallo</th><th>Gallinas</th><th>Pollitos con cuello pelado</th></tr></thead>
+<tbody>
+<tr><td>Na/Na (sin mechón)</td><td>Cuello normal</td><td><b>Todos</b>, y todos serán Na/na (con mechón)</td></tr>
+<tr><td>Na/na (con mechón)</td><td>Cuello normal</td><td>Más o menos <b>la mitad</b></td></tr>
+<tr><td>Na/na</td><td>Jalacunca Na/na</td><td>Unas <b>3 de cada 4</b></td></tr>
+<tr><td>Na/Na</td><td>Jalacunca Na/na o Na/Na</td><td><b>Todos</b></td></tr>
+</tbody></table></div>
+<div class="box granja"><span class="bt">Úsalo ya</span><p>Abre el <b>Simulador de cruces</b> del menú y prueba la combinación de tus gallos con tus gallinas. Si quieres que todos los pollitos salgan jalacunca, el gallo sin mechón (Na/Na) es tu mejor reproductor.</p></div>
+`},
+{t:"Edad y vida útil del gallo", html:`
+<h3>Etapas</h3>
+<ul>
+<li><b>Gallito joven:</b> empieza a cantar y a perseguir gallinas varios meses antes de ser un buen reproductor. Úsalo para criar recién cuando esté bien desarrollado, hacia los 5 a 6 meses.</li>
+<li><b>De 1 a 3 años:</b> su mejor etapa como reproductor.</li>
+<li><b>Desde los 3 o 4 años:</b> la fertilidad suele bajar. Es momento de tener un reemplazo listo.</li>
+</ul>
+<h3>Planifica el relevo</h3>
+<p>Si siempre usas a los hijos de tu mismo gallo con sus hijas, el lote se va emparentando: nacen pollitos más débiles y con defectos. Renueva con un gallo de otro origen cada 1 o 2 años, como viste en el módulo 6.</p>
+<div class="box ojo"><span class="bt">Cuidado</span><p>Un gallo nuevo trae enfermedades que tus aves no conocen. Antes de juntarlo, cuarentena de 2 a 3 semanas en un espacio aparte (módulo 9).</p></div>
+`}
+],
+tasks:["Revisar el cuello de tus 2 gallos y anotar si tienen mechón (Na/na) o no (Na/Na)","Ponerles un anillo o una marca para distinguirlos en tus registros","Anotar la edad aproximada de cada gallo","Probar en el Simulador de cruces qué pollitos darían con tus gallinas"],
+quiz:[
+{q:"Un gallo jalacunca tiene un mechón de plumas en la garganta, encima del buche. ¿Qué tipo es?",o:["Na/Na","Na/na","na/na","No se puede saber"],a:1,e:"El mechón en la garganta es la señal del heterocigoto Na/na."},
+{q:"Cruzas un gallo Na/Na con gallinas de cuello normal. ¿Cuántos pollitos tendrán cuello pelado?",o:["Ninguno","La cuarta parte","La mitad","Todos"],a:3,e:"Cada pollito recibe una copia Na del padre, así que todos salen Na/na."},
+{q:"¿En qué etapa rinde mejor un gallo reproductor?",o:["De 2 a 4 meses","De 1 a 3 años","Después de los 5 años","Da igual la edad"],a:1,e:"De 1 a 3 años es su mejor etapa; después la fertilidad suele bajar."},
+{q:"¿Por qué conviene traer cada cierto tiempo un gallo de otro origen?",o:["Porque canta más fuerte","Para evitar la consanguinidad","Porque come menos","Para que las gallinas pongan más rápido"],a:1,e:"Cruzar siempre parientes debilita al lote."}
+]},
+
+{
+id:"m12", num:12, part:"B", title:"Dos gallos en un mismo corral",
+src:"Comportamiento y proporción de machos en lotes de reproducción",
+intro:"Tener 2 gallos tiene ventajas: más fertilidad, un reemplazo a mano y más vigilancia contra depredadores. También trae dos riesgos: peleas entre ellos y gallinas pisadas de más. Todo depende de cuántas gallinas tengas y del espacio.",
+key:["Con 2 gallos necesitas unas 16 a 24 gallinas (8 a 12 por gallo).","Con pocas gallinas, cada gallo se concentra en sus favoritas y las lastima.","Un comedero y un bebedero por gallo, y espacio para escapar, bajan las peleas.","Si las peleas siguen con sangre, sepáralos: no se arregla solo."],
+lessons:[
+{t:"Cuántas gallinas necesitan tus 2 gallos", html:`
+<p>La regla del módulo 6 vale aquí: <b>1 gallo por cada 8 a 12 gallinas</b>. Con 2 gallos, lo sano es tener entre <b>16 y 24 gallinas</b>.</p>
+<h3>Si tienes menos gallinas</h3>
+<ul>
+<li>Cada gallo pisa a sus favoritas muchas veces al día. Esas gallinas pierden las plumas de la espalda, la nuca y las alas, y pueden lastimarse la piel.</li>
+<li>Las gallinas se estresan, se esconden y ponen menos.</li>
+<li>Los gallos compiten más entre ellos.</li>
+</ul>
+<h3>Tus opciones</h3>
+<ol>
+<li><b>Aumentar gallinas</b> hasta llegar a la proporción.</li>
+<li><b>Dos grupos:</b> cada gallo con su propio grupo de gallinas, en corrales separados. Además te sirve para saber quién es el padre de cada pollito.</li>
+<li><b>Turnos:</b> un gallo con las gallinas y el otro descansando aparte; los cambias cada cierto tiempo.</li>
+</ol>
+`},
+{t:"Jerarquía y peleas", html:`
+<p>Entre gallos siempre hay un orden: uno manda y el otro cede. Unas peleas cortas al inicio son normales mientras arreglan ese orden. El problema es cuando no paran.</p>
+<h3>Cómo bajar las peleas</h3>
+<ul>
+<li><b>Espacio:</b> el gallo que pierde tiene que poder alejarse. En un corral chico no puede escapar.</li>
+<li><b>Un punto de comida y agua por gallo</b>, separados. Cada uno junta a sus gallinas en el suyo.</li>
+<li><b>Obstáculos visuales:</b> una tabla, unos sacos o arbustos donde perderse de vista.</li>
+<li>Gallos <b>criados juntos</b> se toleran mejor que uno nuevo que llega de afuera.</li>
+<li>Para juntar un gallo nuevo, primero que se vean a través de una malla durante varios días.</li>
+</ul>
+<div class="box ojo"><span class="bt">Sepáralos si…</span><p>Hay sangre, crestas heridas, un gallo que no deja comer al otro o peleas todos los días. Entre gallos, una pelea puede terminar en muerte. Cortar los espolones reduce las heridas, pero no quita la agresividad.</p></div>
+`},
+{t:"Gallinas pisadas de más", html:`
+<h3>Señales</h3>
+<ul>
+<li>Espalda pelada, nuca sin plumas o plumas de las alas rotas.</li>
+<li>Rasguños o costras en la espalda o los costados.</li>
+<li>Gallinas que se esconden o huyen del gallo todo el tiempo.</li>
+</ul>
+<h3>Qué hacer</h3>
+<ul>
+<li>Corrige la proporción de gallinas por gallo (lección anterior).</li>
+<li><b>Lima las uñas y la punta de los espolones</b> del gallo (módulo 15).</li>
+<li>Pon <b>mandiles o capas</b> de tela a las gallinas más lastimadas: les protegen la espalda mientras les vuelven a salir las plumas.</li>
+<li>Separa a una gallina con heridas abiertas hasta que sane: las demás aves picotean la piel herida.</li>
+</ul>
+`}
+],
+tasks:["Contar cuántas gallinas tienes por cada gallo","Revisar la espalda y la nuca de tus gallinas","Poner un segundo comedero y bebedero, separado del primero","Decidir si tus 2 gallos van juntos, en dos grupos o por turnos"],
+quiz:[
+{q:"Tienes 2 gallos. ¿Cuántas gallinas conviene tener?",o:["2 a 4","6 a 8","16 a 24","Más de 60"],a:2,e:"8 a 12 gallinas por gallo: con 2 gallos, de 16 a 24."},
+{q:"¿Qué pasa si tienes pocas gallinas para tus gallos?",o:["Ponen más huevos","Las favoritas pierden plumas y se lastiman","Los gallos dejan de cantar","Nada"],a:1,e:"Con pocas gallinas, cada gallo las pisa de más."},
+{q:"¿Qué ayuda a bajar las peleas entre 2 gallos?",o:["Un solo comedero para todos","Menos espacio","Un punto de comida y agua por gallo, y lugares para alejarse","Darles menos agua"],a:2,e:"Cada gallo junta a sus gallinas en su propio punto y el que pierde puede escapar."},
+{q:"¿Cortar los espolones quita la agresividad de un gallo?",o:["Sí, por completo","No, solo reduce las heridas","Sí, pero solo en gallos jóvenes","Lo vuelve más agresivo siempre"],a:1,e:"El espolón es el arma, no la causa: la conducta sigue igual."}
+]},
+
+{
+id:"m13", num:13, part:"B", title:"Alimentación y condición del gallo",
+src:"Nutrición de reproductores y manejo del calor",
+intro:"Un gallo bien comido, ni flaco ni gordo, y fresco en verano, es un gallo fértil. Hay un detalle que muchos pasan por alto: el alimento de postura está hecho para gallinas que forman cáscara, no para el gallo.",
+key:["El gallo no forma cáscaras: no necesita el calcio alto del alimento de postura.","El exceso de calcio por mucho tiempo daña los riñones del gallo.","Da a todo el lote un alimento sin tanto calcio y deja la conchuela aparte para las gallinas.","Agua fresca y sombra: el calor baja la fertilidad del gallo."],
+lessons:[
+{t:"Qué come un gallo", html:`
+<ul>
+<li>Come parecido a una gallina adulta: unos 100 a 130 g de alimento al día, según su tamaño y cuánto pastorea (módulo 5).</li>
+<li>El gallo pasa mucho tiempo vigilando y llamando a sus gallinas cuando encuentra comida. En el pastoreo suele comer <b>menos</b> que ellas, así que depende más del comedero.</li>
+<li><b>Agua limpia siempre.</b> Sin agua, deja de comer y su fertilidad cae.</li>
+<li>Arenilla (piedritas) a libre disposición si come granos enteros.</li>
+</ul>
+<div class="box ojo"><span class="bt">Lo que nunca debes dar</span><p>Alimento con hongos, restos con carne o comida descompuesta. Lo mismo que para tus gallinas.</p></div>
+`},
+{t:"El calcio y los gallos", html:`
+<p>El alimento de postura trae mucho calcio (alrededor de 3% a 4%), porque la gallina gasta mucho en cada cáscara. Un ave que no pone necesita bastante menos, alrededor de 1%.</p>
+<p>Comido por mucho tiempo, ese exceso de calcio <b>daña los riñones del gallo</b> y puede bajar su fertilidad. El daño avanza en silencio.</p>
+<h3>La solución sencilla</h3>
+<ol>
+<li>Da a todo el lote un alimento de <b>crecimiento, de reproductores o para todo el lote</b>, sin el calcio alto de postura.</li>
+<li>Pon la <b>conchuela en un comedero aparte</b>. Las gallinas que ponen la buscan solas; el gallo casi no la come.</li>
+</ol>
+<div class="box idea"><span class="bt">Si solo consigues alimento de postura</span><p>Consulta con tu proveedor o con tu veterinario una alternativa para el lote reproductor. Pregunta por el porcentaje de calcio en la etiqueta del saco.</p></div>
+`},
+{t:"Condición corporal y calor", html:`
+<h3>Ni flaco ni gordo</h3>
+<ul>
+<li>Al tomarlo, palpa la quilla (el hueso del pecho): debes sentirla con carne a los lados, sin que sobresalga como un cuchillo ni se pierda en grasa.</li>
+<li>Un gallo <b>gordo</b> se mueve poco y monta mal. Uno <b>flaco</b> pierde vigor. En los dos casos baja la fertilidad.</li>
+</ul>
+<h3>El calor baja la fertilidad</h3>
+<p>En estudios con gallos, unas pocas semanas con temperaturas de 27 a 32 °C bastaron para bajar la fertilidad. Cuando volvió el fresco, se recuperó. El cuello pelado ayuda a perder calor, pero no hace milagros.</p>
+<ul>
+<li>Sombra todo el día en el parque.</li>
+<li>Agua fresca, cambiada en las horas de más calor.</li>
+<li>Gallinero ventilado, sin calor acumulado bajo un techo de calamina.</li>
+</ul>
+<div class="box ojo"><span class="bt">Ojo con el retraso</span><p>El gallo tarda unas 2 semanas en formar espermatozoides nuevos. Un golpe de calor o una enfermedad puede bajar la fertilidad semanas después, aunque el gallo ya se vea bien.</p></div>
+`}
+],
+tasks:["Leer el porcentaje de calcio en la etiqueta del alimento que usas","Poner la conchuela en un comedero aparte","Palpar la quilla de tus 2 gallos y anotar su condición","Revisar que el parque tenga sombra en las horas de más calor"],
+quiz:[
+{q:"¿Por qué el alimento de postura no es ideal para el gallo?",o:["Tiene poca proteína","Tiene mucho calcio, que con el tiempo daña sus riñones","Es muy caro","Le cambia el color de las plumas"],a:1,e:"El gallo no forma cáscaras; el calcio sobrante le hace daño."},
+{q:"¿Cuál es la forma sencilla de dar calcio solo a quien lo necesita?",o:["Mezclar conchuela en todo el alimento","Poner la conchuela en un comedero aparte","Dar calcio en el agua","No dar calcio a nadie"],a:1,e:"Las gallinas que ponen la buscan solas; el gallo casi no la come."},
+{q:"¿Qué le pasa a la fertilidad del gallo con el calor fuerte?",o:["Sube","No cambia","Baja, y se recupera cuando vuelve el fresco","Se pierde para siempre"],a:2,e:"El calor la baja; con temperaturas frescas se recupera."},
+{q:"Un gallo se enfermó y ya se ve bien. ¿Su fertilidad está bien de inmediato?",o:["Sí, siempre","Puede tardar unas semanas en recuperarse","Nunca se recupera","Solo si come más"],a:1,e:"Formar espermatozoides nuevos toma unas 2 semanas."}
+]},
+
+{
+id:"m14", num:14, part:"B", title:"Fertilidad y reproducción con tus gallos",
+src:"Fertilidad del reproductor y almacenamiento de esperma en la gallina",
+intro:"Un huevo fértil empieza con un buen gallo, pero también depende de cuántas veces pisa a cada gallina, de la época y de cómo guardas el huevo. Aquí aprendes a medir si tus gallos están cumpliendo y a saber quién es el padre de cada pollito.",
+key:["La gallina guarda el semen y pone huevos fértiles hasta unas 3 o 4 semanas después.","Un gallo nuevo y activo da huevos fértiles desde el segundo día.","Para asegurar quién es el padre, espera 3 semanas después de cambiar de gallo.","Mide la fertilidad mirando los huevos a contraluz al día 7 de incubación."],
+lessons:[
+{t:"Cómo funciona la fertilidad", html:`
+<ul>
+<li>Después de ser pisada, la gallina <b>guarda el semen</b> en unas glándulas de su oviducto y lo usa para varios huevos.</li>
+<li>Su fertilidad es más alta en los primeros 3 a 4 días después de la monta. Por eso el gallo debe pisar a cada gallina más o menos cada 3 días: de ahí la regla de 8 a 12 gallinas por gallo.</li>
+<li>Si retiras al gallo, la gallina puede seguir poniendo huevos fértiles <b>hasta unas 3 o 4 semanas</b>, cada vez menos.</li>
+<li>Si pones un gallo activo con gallinas que no tenían gallo, puede haber huevos fértiles <b>desde el segundo día</b>.</li>
+</ul>
+`},
+{t:"Prueba de fertilidad de tus gallos", html:`
+<p>No adivines: mídelo.</p>
+<ol>
+<li>Junta 10 a 20 huevos limpios, sin lavar, de menos de 7 días (módulo 7).</li>
+<li>Incúbalos con una clueca o en la incubadora.</li>
+<li>Al <b>día 7</b>, revisa cada huevo a contraluz en un cuarto oscuro. El fértil muestra venitas y una sombra; el infértil se ve claro, como uno de mesa.</li>
+<li>Calcula: huevos fértiles ÷ huevos incubados × 100.</li>
+</ol>
+<div class="box granja"><span class="bt">Cómo leer el resultado</span><p>Si salen muchos huevos claros, revisa en este orden: proporción de gallinas por gallo, calor de las últimas semanas, condición del gallo (ni gordo ni flaco), patas y heridas, y edad. Si tienes 2 gallos en grupos separados, haz la prueba con huevos de cada grupo y compara.</p></div>
+`},
+{t:"Rotar gallos y saber quién es el padre", html:`
+<h3>Si quieres saber de qué gallo es cada pollito</h3>
+<ul>
+<li>Arma <b>dos grupos</b>, cada gallo con sus gallinas, en corrales separados.</li>
+<li>Si cambias una gallina de grupo, <b>espera 3 semanas</b> antes de incubar sus huevos: puede tener todavía semen del otro gallo.</li>
+<li>Marca los huevos con lápiz (grupo y fecha) antes de incubar.</li>
+</ul>
+<h3>Rotar para no emparentar</h3>
+<ul>
+<li>No cruces a un gallo con sus propias hijas si puedes evitarlo.</li>
+<li>Con 2 gallos de distinto origen, puedes cruzar las hijas de un gallo con el otro.</li>
+<li>Guarda como futuros reproductores a los gallitos hijos de tus mejores gallinas, y anota de qué grupo vienen.</li>
+</ul>
+<div class="box idea"><span class="bt">Vende pie de cría con respaldo</span><p>Si llevas registro de padre y madre, puedes vender gallitos y pollonas como pie de cría con información real. Eso vale más que un ave sin historia (módulo 2).</p></div>
+`}
+],
+tasks:["Hacer una prueba de fertilidad con 10 a 20 huevos","Anotar el resultado por gallo o por grupo","Marcar con lápiz los huevos que incubes (grupo y fecha)","Elegir 2 o 3 gallitos candidatos a reproductores y anotar su origen"],
+quiz:[
+{q:"Retiras al gallo. ¿Hasta cuándo puede la gallina poner huevos fértiles?",o:["Solo ese día","Unas 3 o 4 semanas","6 meses","Nunca más"],a:1,e:"La gallina guarda el semen y lo usa por varias semanas."},
+{q:"Cambiaste una gallina al grupo del otro gallo. ¿Cuánto esperas para estar seguro de la paternidad?",o:["1 día","3 semanas","1 año","No hace falta esperar"],a:1,e:"Puede tener semen del gallo anterior por unas semanas."},
+{q:"¿Qué día de incubación revisas los huevos a contraluz para medir fertilidad?",o:["Día 1","Día 7","Día 20","Día 30"],a:1,e:"Al día 7 ya se ven las venitas del embrión."},
+{q:"Salen muchos huevos claros. ¿Qué revisas primero?",o:["El color de la cáscara","La proporción de gallinas por gallo y el calor reciente","La marca del lápiz","La hora en que pusieron"],a:1,e:"Son las causas más comunes de baja fertilidad."}
+]},
+
+{
+id:"m15", num:15, part:"B", title:"Salud y cuidados del gallo",
+src:"Sanidad de reproductores y cuidado de patas, espolones y cresta",
+intro:"Un gallo cojo o con parásitos no pisa bien y además contagia a sus gallinas. Con una revisión mensual de 5 minutos detectas los problemas a tiempo.",
+key:["Revisa a cada gallo una vez al mes: plumas, cloaca, patas, cresta y peso.","Los piojos y ácaros se esconden cerca de la cloaca y pasan a las gallinas en la monta.","Los espolones crecen toda la vida: lima solo la punta; por dentro tienen tejido vivo y hueso.","Medicamentos solo con receta veterinaria, respetando el tiempo de retiro."],
+lessons:[
+{t:"La revisión mensual de 5 minutos", html:`
+<p>Toma al gallo con calma, de noche o temprano, sujetando las alas contra el cuerpo. Revisa en orden:</p>
+<ol>
+<li><b>Plumas y piel cerca de la cloaca:</b> piojos, ácaros o huevitos pegados a la base de las plumas.</li>
+<li><b>Patas:</b> escamas levantadas o costrosas, hinchazones bajo la planta, uñas largas.</li>
+<li><b>Espolones:</b> si están muy largos o se curvan hacia la pata.</li>
+<li><b>Cresta y barbillas:</b> heridas de peleas, costras, color pálido.</li>
+<li><b>Ojos y pico:</b> limpios, sin moco ni hinchazón.</li>
+<li><b>Peso:</b> palpa la quilla (módulo 13).</li>
+</ol>
+<p>Anota lo que encuentres. Si un gallo tiene parásitos, revisa también a las gallinas y el gallinero: se contagian en la monta y en las perchas.</p>
+`},
+{t:"Espolones, uñas y patas", html:`
+<h3>Espolones</h3>
+<ul>
+<li>Crecen toda la vida. Si se vuelven muy largos, lastiman a las gallinas en la monta y pueden curvarse hasta clavarse en la propia pata.</li>
+<li>Por dentro tienen un centro de <b>tejido vivo y hueso</b>. Cortar de más sangra y duele.</li>
+<li><b>Lima o recorta solo la punta</b>, poco a poco, y redondea el filo. Si no estás seguro, que lo haga un veterinario.</li>
+<li>Quitar el espolón completo es una cirugía: solo un veterinario, con anestesia.</li>
+</ul>
+<h3>Patas</h3>
+<ul>
+<li><b>Ácaro de las patas:</b> escamas levantadas, gruesas y costrosas; puede dejarlo cojo. Pide al veterinario el tratamiento y trata también el gallinero.</li>
+<li><b>Pododermatitis ("bumblefoot"):</b> hinchazón o costra negra en la planta, a veces con pus. Entra por heridas pequeñas. Evita perchas muy altas, astillas y pisos duros o mojados. Necesita veterinario.</li>
+</ul>
+`},
+{t:"Heridas, frío y cuándo llamar al veterinario", html:`
+<h3>Heridas de peleas</h3>
+<ul>
+<li>Separa al gallo herido: las demás aves picotean la sangre.</li>
+<li>Lava la herida con agua limpia y el antiséptico que te indique el veterinario.</li>
+<li>Devuélvelo al grupo cuando esté sano, primero con contacto a través de una malla.</li>
+</ul>
+<h3>Frío en la sierra</h3>
+<p>La cresta y las barbillas grandes del gallo sufren con las heladas. Gallinero abrigado, sin corrientes de aire y seco (la humedad empeora el frío), como viste en el módulo 4.</p>
+<div class="box ojo"><span class="bt">Llama al veterinario si…</span><p>El gallo deja de comer, está decaído con las plumas erizadas, cojea por varios días, tiene diarrea con sangre, respira con ruido o tiene moco, o si mueren varias aves seguidas. Ante mortalidad alta o signos nerviosos, aísla a las aves y avisa a SENASA (módulo 9).</p></div>
+`}
+],
+tasks:["Hacer la revisión mensual a tus 2 gallos y anotar lo que encuentres","Revisar si los espolones necesitan limado","Revisar perchas y piso: sin astillas ni zonas mojadas","Anotar el teléfono de tu veterinario y de SENASA a la vista del gallinero"],
+quiz:[
+{q:"¿Dónde buscas piojos y ácaros en el gallo?",o:["En la punta de la cola","Cerca de la cloaca, en la base de las plumas","Solo en la cresta","En el pico"],a:1,e:"Ahí se esconden y desde ahí pasan a las gallinas en la monta."},
+{q:"¿Qué cuidado tienes al recortar un espolón?",o:["Cortarlo a ras de la pata","Recortar o limar solo la punta, porque por dentro tiene tejido vivo","Quemarlo","No hay riesgo, se corta como una uña"],a:1,e:"El centro tiene tejido vivo y hueso: cortar de más sangra."},
+{q:"El gallo tiene una hinchazón con costra negra bajo la planta. ¿Qué puede ser?",o:["Pododermatitis (bumblefoot)","Muda normal","Exceso de calcio","Nada importante"],a:0,e:"Es una infección que entra por heridas: necesita veterinario."},
+{q:"¿Cuándo das antibióticos a tu gallo?",o:["Cada mes, por prevención","Solo con receta del veterinario","Cuando deja de cantar","Nunca hace falta veterinario"],a:1,e:"Solo con receta y respetando el periodo de retiro."}
+]}
+);
+GLOSSARY.push(
+["Na/Na","Jalacunca con dos copias del gen del cuello pelado: sin mechón en la garganta. Todos sus hijos salen con cuello pelado."],
+["Na/na","Jalacunca con una copia del gen: tiene un mechón de plumas en la garganta, encima del buche."],
+["Espolón","Uña dura en la parte de atrás de la pata del gallo; por dentro tiene tejido vivo y hueso."],
+["Quilla","Hueso del pecho; al palparlo sabes si el ave está flaca, bien o gorda."],
+["Mandil o capa","Protector de tela que se pone en la espalda de la gallina pisada de más."],
+["Pododermatitis","Infección e hinchazón en la planta de la pata (bumblefoot)."]
+);
+
+MODULES.forEach(m=>{ if(!m.part) m.part="A"; });
 </script>
 <script>
 (function(){
@@ -1097,7 +1362,7 @@ function totalProgress(){
   return MODULES.reduce((a,m)=>a+modProgress(m),0) / MODULES.length;
 }
 
-const PARTS = [["A","Módulos"]];
+const PARTS = [["A","Tu granja de gallinas jalacunca"],["B","Curso: tus gallos jalacunca"]];
 function renderNav(){
   let h = `<div class="nav-group">Empieza aquí</div>
   <button class="nav-btn" data-go="inicio" ${current.view==="inicio"?'aria-current="page"':""}>${egg(totalProgress())}<span>Inicio y cómo usar el curso</span></button>
@@ -1153,7 +1418,7 @@ function viewInicio(){
   <div class="reading">
     <h2>Cómo usar este curso</h2>
     <p>Cada módulo tiene lecciones cortas, recuadros con ideas clave, tareas para hacer en el campo y un quiz de repaso. El huevo al lado de cada módulo se llena a medida que marcas lecciones como leídas y respondes el quiz. Tu avance, tus respuestas y tu plan se guardan en este navegador.</p>
-    <p>El orden recomendado es del 1 al 10: primero conoces a la jalacunca y su mercado, luego cómo venderla, después cómo criarla, reproducirla y cuidarla y, al final, los números y el plan.</p><p>Las herramientas del menú te acompañan: la <b>calculadora de doble propósito</b> para ver el resultado anual de tu lote, el <b>simulador de cruces</b> para planificar tus apareamientos y la <b>plantilla</b> para escribir tu plan de negocio.</p>
+    <p>El orden recomendado es del 1 al 10: primero conoces a la jalacunca y su mercado, luego cómo venderla, después cómo criarla, reproducirla y cuidarla y, al final, los números y el plan.</p><p>Los módulos 11 a 15 son el <b>curso de gallos</b>: cómo reconocer si tu gallo es Na/Na o Na/na, cómo manejar 2 gallos en un corral, su alimentación, su fertilidad y su salud. Puedes hacerlo aparte, en cualquier momento.</p><p>Las herramientas del menú te acompañan: la <b>calculadora de doble propósito</b> para ver el resultado anual de tu lote, el <b>simulador de cruces</b> para planificar tus apareamientos y la <b>plantilla</b> para escribir tu plan de negocio.</p>
     <div class="box ojo"><span class="bt">Antes de empezar</span><p>Las cifras técnicas y de precios son referencias para aprender. Reemplázalas siempre por cotizaciones reales de tu zona, la guía de manejo de tu línea genética y la asesoría de un médico veterinario y un contador.</p></div>
   </div>
   <h2 style="margin-top:2rem">Mapa del curso</h2>

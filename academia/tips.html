@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#2E6A4C">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resumen y tips · Academia avícola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Página de resumen: una columna, filtro por curso, tarjetas de datos y tips con enlace al módulo. */
+:root{--bg:#EEF1EA;--surface:#FFFFFF;--line:#D8DED2;--ink:#1B251E;--muted:#5D6960;--green:#2E6A4C;--yolk:#C97F0E;--red:#B3402B;--earth:#7A5A3A;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111713;--surface:#19211C;--line:#2D3932;--ink:#E5ECE4;--muted:#9AA79D;--green:#62B088;--yolk:#F0B23E;--red:#E57B64;--earth:#C9A27A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 48px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:0 18px}
+.back{font:600 .95rem var(--display);color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px}
+.back:hover{border-color:var(--green)}
+h1{font:800 clamp(1.7rem,5vw,2.3rem)/1.1 var(--display);margin:22px 0 6px;letter-spacing:-.01em}
+h2{font:700 1.35rem/1.2 var(--display);margin:0}
+h3{font:700 1rem var(--display);margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+.lead{color:var(--muted);margin:0 0 18px}
+.daily{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--yolk);border-radius:16px;padding:16px 18px;margin:0 0 18px}
+.daily .eyebrow{font:700 .74rem var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--yolk)}
+.daily p{margin:6px 0 10px;font-size:1.05rem}
+.btn{font:600 .9rem var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filters button{font:600 .88rem var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.course{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:18px;margin:0 0 16px}
+.chead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chead a{margin-left:auto;font:600 .88rem var(--display);color:var(--c);text-decoration:none;white-space:nowrap}
+.chead a:hover{text-decoration:underline}
+.sub{color:var(--muted);font-size:.93rem;margin:4px 0 0}
+ul.tips{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.tips li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+ul.tips li .ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 .8rem var(--display);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+ul.tips li div{flex:1}
+ul.tips li a{font:600 .8rem var(--display);color:var(--muted);text-decoration:none;white-space:nowrap}
+ul.tips li a:hover{color:var(--c);text-decoration:underline}
+.note{color:var(--muted);font-size:.85rem;margin-top:22px}
+@media (max-width:520px){ul.tips li{flex-wrap:wrap}ul.tips li div{flex-basis:calc(100% - 40px)}ul.tips li a{margin-left:36px}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="back" href="../index.html#academia">← Mi Galpón</a></div></header>
+<div class="wrap">
+<h1>Resumen y tips de tus cursos</h1>
+<p class="lead">Lo más útil de cada curso en frases cortas: datos curiosos para entender el negocio y tips para aplicar hoy. Cada tip te lleva al módulo donde se explica.</p>
+
+<div class="daily" aria-live="polite">
+  <div class="eyebrow">Tip al azar · <span id="dCourse"></span></div>
+  <p id="dText"></p>
+  <button class="btn" id="dNext">Otro tip</button>
+</div>
+
+<div class="filters" role="group" aria-label="Filtrar por curso" id="filters"></div>
+<div id="list"></div>
+
+<p class="note">Las cifras son referencias de los cursos para aprender. Confírmalas con la guía de tu línea genética, tu médico veterinario o zootecnista y los precios reales de tu zona.</p>
+</div>
+
+<script>
+// Cada curso: archivo, color y dos listas [texto, módulo]. El módulo arma el enlace curso.html#mX.
+const COURSES=[
+{id:"ponedoras",name:"Gallinas ponedoras",file:"ponedoras.html",color:"var(--yolk)",sub:"Producir y vender huevos.",
+ facts:[
+  ["Entre 60% y 70% de lo que cuesta producir un huevo es alimento, y su precio depende del maíz y la soya en el mercado internacional.","m1"],
+  ["En el pico de postura, entre las semanas 25 y 32, más de 90 de cada 100 gallinas ponen un huevo cada día.","m4"],
+  ["Después del pico la postura baja poco a poco, pero el huevo sale más grande.","m4"],
+  ["Las gallinas se descartan cuando lo que ponen ya no paga su alimento, hacia las semanas 75 a 80.","m4"]],
+ tips:[
+  ["En la recría (semanas 7 a 16) no aumentes la luz. Al inicio de postura súbela poco a poco hasta unas 16 horas diarias.","m4"],
+  ["Calcula tu costo por huevo y nunca vendas por debajo de él de forma sostenida.","m6"],
+  ["Ofrece bandejas de 6 o de 15 huevos para quien compra poco.","m2"],
+  ["Si un cliente te pide rebaja, pide algo a cambio: más volumen, pago al contado o un contrato de 3 meses.","m3"],
+  ["Ten un fondo de reserva de al menos 2 a 3 meses de alimento.","m7"],
+  ["Antes de invertir, visita 3 mercados y 10 bodegas y anota precios por kilo, por plancha y por unidad.","m1"]]},
+{id:"engorde",name:"Pollos de engorde",file:"engorde.html",color:"var(--red)",sub:"Criar y vender pollo por campañas.",
+ facts:[
+  ["Entre 65% y 75% de lo que cuesta un pollo es alimento balanceado.","m1"],
+  ["Un pollito bien arrancado pesa al día 7 de 4 a 5 veces lo que pesaba al llegar. Ese peso predice el peso final.","m12"],
+  ["Mejorar la conversión de alimento en 0.1 puede valer más que subir el precio de venta.","m10"],
+  ["Un 5% de alimento desperdiciado puede comerse la mitad de tu utilidad.","m13"],
+  ["Cuando muchas granjas meten pollitos al mismo tiempo, unas 6 semanas después sobra pollo y el precio cae.","m7"]],
+ tips:[
+  ["El piso debe estar a 28–30 °C antes de que lleguen los pollitos: enciende las criadoras desde 24 horas antes.","m11"],
+  ["Lava antes de desinfectar (la suciedad inactiva el desinfectante) y deja 10 a 15 días de vacío sanitario.","m11"],
+  ["Revisa el buche: al menos 80% lleno a las 8 horas y 95% a las 24 horas.","m12"],
+  ["Cama ideal: se desmorona al apretarla. Si el amoníaco te arde en los ojos, falta ventilación.","m15"],
+  ["Pesa cada semana una muestra de distintos puntos del galpón, siempre a la misma hora.","m15"],
+  ["Ayuno de 8 a 12 horas antes del beneficio, siempre con agua. Captura de noche y nunca tomes al pollo de las alas.","m17"]]},
+{id:"jalacunca",name:"Gallinas jalacunca",file:"jalacunca.html",color:"var(--green)",sub:"Cuello pelado de doble propósito en semilibertad.",
+ facts:[
+  ["El cuello pelado se debe a un solo gen, Na. Por eso es fácil de pasar a los pollitos.","m1"],
+  ["La jalacunca tiene entre 20% y 40% menos plumas: aguanta mejor el calor, pero sufre más el frío de la sierra.","m1"],
+  ["Una gallina clueca incuba de 10 a 15 huevos en 21 días.","m7"],
+  ["La gallina criolla se vende más cara que la gallina de descarte comercial: tu ventaja es el precio de chacra.","m2"]],
+ tips:[
+  ["Gallinero: 4 a 6 aves por m², con perchas y nidos. Parque: 4 a 10 m² por ave, mejor en potreros para rotar.","m4"],
+  ["Una gallina adulta come unos 100 a 130 g de alimento al día. El pastoreo complementa, no reemplaza.","m5"],
+  ["Huevos para incubar: limpios, sin lavar, de menos de 7 días y guardados a 15–18 °C.","m7"],
+  ["Separa machos y hembras hacia las 8 a 10 semanas. No apures a las pollonas: ponen hacia las 20 a 24 semanas.","m8"],
+  ["Cualquier ave nueva pasa 2 a 3 semanas de cuarentena antes de juntarse con tu lote.","m9"],
+  ["Mide un año completo y crece con ventas reales: el negocio es continuo, no por campaña.","m10"]]},
+{id:"gallos",name:"Gallos jalacunca",file:"jalacunca.html",color:"var(--earth)",sub:"Para manejar bien a tus 2 gallos (módulos 11 a 15).",
+ facts:[
+  ["Si tu gallo tiene un mechón de plumas en la garganta, es Na/na. Si no lo tiene, es Na/Na y todos sus hijos saldrán con cuello pelado.","m11"],
+  ["La gallina guarda el semen y puede poner huevos fértiles hasta unas 3 o 4 semanas sin gallo.","m14"],
+  ["Un gallo activo puede dar huevos fértiles desde el segundo día de estar con las gallinas.","m14"],
+  ["Unas semanas de calor fuerte (27 a 32 °C) bajan la fertilidad del gallo, y se recupera con el fresco.","m13"],
+  ["Los espolones crecen toda la vida y por dentro tienen tejido vivo y hueso.","m15"]],
+ tips:[
+  ["Con 2 gallos necesitas unas 16 a 24 gallinas. Con menos, arma dos grupos o turna a los gallos.","m12"],
+  ["Pon un comedero y un bebedero por gallo, separados, y lugares donde el que pierde pueda alejarse.","m12"],
+  ["Si las peleas siguen con sangre, sepáralos: entre gallos una pelea puede terminar en muerte.","m12"],
+  ["El gallo no necesita el calcio alto del alimento de postura: pon la conchuela aparte para las gallinas.","m13"],
+  ["Haz una prueba de fertilidad: incuba 10 a 20 huevos y míralos a contraluz al día 7.","m14"],
+  ["Si cambias una gallina de gallo, espera 3 semanas antes de incubar para estar seguro de quién es el padre.","m14"],
+  ["Revisión mensual de 5 minutos: cloaca (piojos y ácaros), patas, espolones, cresta y peso.","m15"]]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const modNum=m=>m.replace("m","");
+let filter="todos";
+function renderFilters(){
+  const opts=[["todos","Todos"],...COURSES.map(c=>[c.id,c.name])];
+  $("#filters").innerHTML=opts.map(([id,n])=>`<button data-f="${id}" aria-pressed="${filter===id}">${esc(n)}</button>`).join("");
+}
+function item(c,[t,m],ico){return `<li><span class="ico">${ico}</span><div>${esc(t)}</div><a href="${c.file}#${m}">Módulo ${modNum(m)} →</a></li>`;}
+function renderList(){
+  $("#list").innerHTML=COURSES.filter(c=>filter==="todos"||c.id===filter).map(c=>`
+  <section class="course" style="--c:${c.color}">
+    <div class="chead"><h2>${esc(c.name)}</h2><a href="${c.file}${c.id==="gallos"?"#m11":""}">Abrir curso →</a></div>
+    <p class="sub">${esc(c.sub)}</p>
+    <h3>Datos curiosos</h3><ul class="tips">${c.facts.map(f=>item(c,f,"?")).join("")}</ul>
+    <h3>Tips puntuales</h3><ul class="tips">${c.tips.map(f=>item(c,f,"✓")).join("")}</ul>
+  </section>`).join("");
+}
+const ALL=COURSES.flatMap(c=>[...c.facts,...c.tips].map(x=>({c,t:x[0]})));
+let last=-1;
+function daily(){let i;do{i=Math.floor(Math.random()*ALL.length);}while(ALL.length>1&&i===last);last=i;$("#dCourse").textContent=ALL[i].c.name;$("#dText").textContent=ALL[i].t;}
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderFilters();renderList();});
+$("#dNext").addEventListener("click",daily);
+const h=location.hash.slice(1);if(COURSES.some(c=>c.id===h))filter=h;
+renderFilters();renderList();daily();
+</script>
+</body>
+</html>

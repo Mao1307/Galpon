@@ -1,7 +1,7 @@
 # Mi Galpón · versión instalable
 
 App para planificar y llevar día a día criaderos de pollos de engorde y gallinas ponedoras en Lima.
-Incluye la **Academia avícola** con sus tres cursos. Se instala en el celular, **funciona sin internet**
+Incluye la **Academia avícola** con sus cursos y un resumen de tips. Se instala en el celular, **funciona sin internet**
 y **guarda todo en línea** (Supabase) para verlo desde cualquier equipo.
 
 ## Qué hay en esta carpeta
@@ -9,7 +9,8 @@ y **guarda todo en línea** (Supabase) para verlo desde cualquier equipo.
 | Archivo | Para qué sirve |
 |---|---|
 | `index.html` | La app |
-| `academia/ponedoras.html`, `academia/engorde.html`, `academia/jalacunca.html` | Tus tres cursos, integrados a la app |
+| `academia/ponedoras.html`, `academia/engorde.html`, `academia/jalacunca.html` | Tus cursos, integrados a la app (el de gallos está dentro de `jalacunca.html`, módulos 11 a 15) |
+| `academia/tips.html` | Resumen de los cursos: datos curiosos y tips puntuales |
 | `supabase-config.js` | Datos de conexión a tu base de datos en línea |
 | `manifest.webmanifest`, `icons/` | Nombre e ícono para instalarla |
 | `sw.js` | Guarda la app en el celular para usarla sin señal |
@@ -67,7 +68,9 @@ También puedes pasar los datos con **Descargar respaldo** y **Restaurar respald
 ## 4. Academia avícola
 
 - En la pantalla de **Proyectos** está la sección **Academia avícola** con tus tres cursos y su avance:
-  gallinas ponedoras (9 módulos), pollos de engorde (19 módulos, con bitácora del lote) y gallinas jalacunca (10 módulos, con simulador de cruces).
+  gallinas ponedoras (9 módulos), pollos de engorde (19 módulos, con bitácora del lote), gallinas jalacunca (10 módulos, con simulador de cruces)
+  y gallos jalacunca (5 módulos, del 11 al 15 dentro del curso de jalacunca).
+- **Resumen y tips:** datos curiosos y tips puntuales de los 4 cursos, con un tip al azar y enlace a cada módulo.
 - Dentro de cada lote, en **Plan** y **Resumen**, hay enlaces directos a los módulos que tocan ese tema
   (producción y sanidad, costos, comercialización, finanzas, calculadora y plan de negocio).
   El curso que se abre depende del lote: ponedoras o engorde. Si el lote tiene jalakunkas, también aparece el curso de jalacunca.

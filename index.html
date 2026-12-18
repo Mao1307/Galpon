@@ -176,7 +176,7 @@ details>summary::after{content:" ▾";color:var(--muted)}
     Mi Galpón
   </button>
   <button id="installBtn" class="btn sm primary" hidden>Instalar</button>
-  <div id="sync" class="sync"><i></i><span>En este celular</span></div>
+  <div id="sync" class="sync" hidden><i></i><span></span></div>
 </div></header>
 <main id="app" class="wrap"></main>
 <nav id="tabs" class="tabs" hidden></nav>
@@ -644,7 +644,7 @@ const S={projects:{},deleted:{},user:null,sb:null,chan:null,cloudOn:false,online
 const CACHE='migalpon.v1',PENDING='migalpon.pending';
 function cacheLoad(){try{const r=localStorage.getItem(CACHE);if(r){const o=JSON.parse(r);S.projects=o.projects||{};S.deleted=o.deleted||{};}}catch(e){}}
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({projects:S.projects,deleted:S.deleted,savedAt:Date.now()}));if(!S.user)setSync('local');}catch(e){setSync('error','Memoria llena: descarga un respaldo');}}
-function setSync(k,msg){const el=$('#sync');el.className='sync '+k;el.querySelector('span').textContent=msg||({cloud:'Guardado en la nube',saving:'Guardando…',offline:'Sin señal · se sube luego',local:'Guardado en este celular',error:'No se pudo guardar'})[k];}
+function setSync(k,msg){const el=$('#sync');el.hidden=(k==='local');el.className='sync '+k;el.querySelector('span').textContent=msg||({cloud:'Guardado en la nube',saving:'Guardando…',offline:'Sin señal · se sube luego',local:'Guardado en este celular',error:'No se pudo guardar'})[k];}
 // Cambios que faltan subir: se guardan en el celular para no perderlos si cierras la app sin señal.
 const pending=new Set((()=>{try{return JSON.parse(localStorage.getItem(PENDING)||'[]');}catch(e){return [];}})());
 function savePending(){try{localStorage.setItem(PENDING,JSON.stringify([...pending]));}catch(e){}}
@@ -823,23 +823,29 @@ function viewHome(){
 const COURSES={
   ponedoras:{lessons:40,mods:9,key:'avicurso:v1',file:'academia/ponedoras.html',name:'Gallinas ponedoras',desc:'Producir y vender huevos: mercado, marca, crianza en postura, sanidad, costo por huevo y plan de negocio.',color:'var(--yolk)'},
   engorde:{key:'avicurso-engorde:v1',file:'academia/engorde.html',name:'Pollos de engorde',desc:'Criar y vender pollo por campañas: mercado, canales, crianza de 6 semanas, beneficio, costo por kilo, bitácora del lote y plan de negocio.',color:'var(--red)',lessons:80,mods:19},
-  jalacunca:{key:'avicurso-jalacunca:v1',file:'academia/jalacunca.html',name:'Gallinas jalacunca',desc:'Cuello pelado de doble propósito en semilibertad: crianza, incubación, cruces, sanidad, números y plan de negocio.',color:'var(--green)',lessons:40,mods:10}};
+  jalacunca:{key:'avicurso-jalacunca:v1',file:'academia/jalacunca.html',name:'Gallinas jalacunca',desc:'Cuello pelado de doble propósito en semilibertad: crianza, incubación, cruces, sanidad, números y plan de negocio.',color:'var(--green)',lessons:40,mods:10,only:m=>+m.slice(1)<=10}};
 const COURSE_MODS=['El mercado y tus oportunidades','Marketing y marca','Comercialización, distribución y negociación','La granja por dentro: producción y sanidad','Innovación y sostenibilidad','Contabilidad y costos de tu granja','Finanzas, financiamiento, normas y riesgos','Organización y personas','Plan integrador: tu plan de negocio'];
 function courseState(k){try{return JSON.parse(localStorage.getItem(COURSES[k].key)||'null');}catch(e){return null;}}
-function courseProgress(k){const s=courseState(k);if(!s)return{pct:0,read:0,started:false};const read=Object.values(s.read||{}).reduce((a,x)=>a+(Array.isArray(x)?x.length:0),0);return{pct:Math.round(Math.min(1,read/(COURSES[k].lessons||40))*100),read,started:read>0||!!s.last};}
+function courseProgress(k){const s=courseState(k);if(!s)return{pct:0,read:0,started:false};const c=COURSES[k],read=Object.entries(s.read||{}).filter(([m])=>!c.only||c.only(m)).reduce((a,[,x])=>a+(Array.isArray(x)?x.length:0),0);return{pct:Math.round(Math.min(1,read/(c.lessons||40))*100),read,started:read>0||!!s.last};}
+function gallosProgress(){const s=courseState('jalacunca');if(!s)return{pct:0,started:false};const read=Object.entries(s.read||{}).filter(([m])=>+m.slice(1)>=11).reduce((a,[,x])=>a+(Array.isArray(x)?x.length:0),0);return{pct:Math.round(Math.min(1,read/15)*100),started:read>0};}
 const courseFor=p=>p.type==='layer'?'ponedoras':'engorde';
 const courseLink=(k,view)=>COURSES[k].file+(view?'#'+view:'');
 function academiaSection(){
-  let h='<section id="academia" class="stack" style="gap:10px;scroll-margin-top:70px"><div><div class="eyebrow">Para aprender</div><h2>Academia avícola</h2><p class="small muted" style="margin-top:4px">Tus tres cursos: ponedoras (9 módulos), pollos de engorde (19 módulos) y gallinas jalacunca (10 módulos), con quizzes, tareas de campo, calculadora y plan de negocio.</p></div><div class="equip">';
+  let h='<section id="academia" class="stack" style="gap:10px;scroll-margin-top:70px"><div><div class="eyebrow">Para aprender</div><h2>Academia avícola</h2><p class="small muted" style="margin-top:4px">Tus cursos de ponedoras, pollos de engorde, gallinas jalacunca y gallos jalacunca, con quizzes, tareas de campo, calculadora y plan de negocio. Empieza por el resumen si quieres lo esencial en 5 minutos.</p></div><div class="equip">';
   for(const [k,c] of Object.entries(COURSES)){const pr=courseProgress(k);
-    h+='<a class="card pcard" style="text-decoration:none;color:inherit;border-top:5px solid '+c.color+'" href="'+courseLink(k)+'"><h3>'+c.name+'</h3><p class="small muted">'+c.desc+'</p><div class="bar" aria-hidden="true"><i style="width:'+pr.pct+'%;background:'+c.color+'"></i></div><span class="small" style="font-weight:700">'+(pr.started?'Continuar · '+pr.pct+' % leído':'Empezar curso')+' →</span></a>';}
+    h+=courseCard(c.name,c.desc,c.color,courseLink(k),pr);}
+  h+=courseCard('Gallos jalacunca','Para tus gallos: cómo saber si son Na/Na o Na/na, 2 gallos en un corral, alimentación, fertilidad y salud. 5 módulos.','#7A5A3A','academia/jalacunca.html#m11',gallosProgress());
+  h+='<a class="card pcard" style="text-decoration:none;color:inherit;border-top:5px solid var(--ink)" href="academia/tips.html"><h3>Resumen y tips</h3><p class="small muted">Datos curiosos y tips puntuales de los 4 cursos, con enlace al módulo de cada uno. Incluye un tip al azar.</p><span class="small" style="font-weight:700">Ver resumen →</span></a>';
   return h+'</div></section>';
+}
+function courseCard(name,desc,color,href,pr){
+  return '<a class="card pcard" style="text-decoration:none;color:inherit;border-top:5px solid '+color+'" href="'+href+'"><h3>'+name+'</h3><p class="small muted">'+desc+'</p><div class="bar" aria-hidden="true"><i style="width:'+pr.pct+'%;background:'+color+'"></i></div><span class="small" style="font-weight:700">'+(pr.started?'Continuar · '+pr.pct+' % leído':'Empezar curso')+' →</span></a>';
 }
 const hasJala=p=>p.line==='jalakunka'||(Array.isArray(p.groups)&&p.groups.some(g=>g&&g.line==='jalakunka'));
 function learnCard(p,mods,title){
   const k=courseFor(p),c=COURSES[k];
-  if(hasJala(p))mods=mods.concat([['__jala','Curso: gallinas jalacunca','Crianza, incubación y sanidad de la jalakunka']]);
-  return '<div class="card flat stack" style="gap:8px"><div class="eyebrow">Aprende en tu curso · '+c.name+'</div>'+(title?'<h3>'+title+'</h3>':'')+'<div class="list">'+mods.map(([v,label,why])=>'<a class="li" style="text-decoration:none;color:inherit" href="'+(v==='__jala'?COURSES.jalacunca.file:courseLink(k,v))+'"><div class="grow"><b>'+label+'</b>'+(why?'<div class="tiny muted">'+why+'</div>':'')+'</div><span class="muted">→</span></a>').join('')+'</div></div>';
+  if(hasJala(p))mods=mods.concat([['__jala','Curso: gallinas jalacunca','Crianza, incubación y sanidad de la jalakunka'],['__gallos','Curso: gallos jalacunca','Proporción, peleas, fertilidad y salud de tus gallos']]);
+  return '<div class="card flat stack" style="gap:8px"><div class="eyebrow">Aprende en tu curso · '+c.name+'</div>'+(title?'<h3>'+title+'</h3>':'')+'<div class="list">'+mods.map(([v,label,why])=>'<a class="li" style="text-decoration:none;color:inherit" href="'+(v==='__jala'?COURSES.jalacunca.file:v==='__gallos'?COURSES.jalacunca.file+'#m11':courseLink(k,v))+'"><div class="grow"><b>'+label+'</b>'+(why?'<div class="tiny muted">'+why+'</div>':'')+'</div><span class="muted">→</span></a>').join('')+'</div></div>';
 }
 /* sincroniza el avance de los cursos con la nube */
 function mergeCourse(a,b){
