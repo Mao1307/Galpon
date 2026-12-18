@@ -821,22 +821,25 @@ function viewHome(){
 
 /* ================= academia ================= */
 const COURSES={
-  ponedoras:{key:'avicurso:v1',file:'academia/ponedoras.html',name:'Gallinas ponedoras',desc:'Producir y vender huevos: mercado, marca, crianza en postura, sanidad, costo por huevo y plan de negocio.',color:'var(--yolk)'},
-  engorde:{key:'avicurso-engorde:v1',file:'academia/engorde.html',name:'Pollos de engorde',desc:'Criar y vender pollo por campañas: mercado, canales, crianza de 6 semanas, beneficio, costo por kilo y plan de negocio.',color:'var(--red)'}};
+  ponedoras:{lessons:40,mods:9,key:'avicurso:v1',file:'academia/ponedoras.html',name:'Gallinas ponedoras',desc:'Producir y vender huevos: mercado, marca, crianza en postura, sanidad, costo por huevo y plan de negocio.',color:'var(--yolk)'},
+  engorde:{key:'avicurso-engorde:v1',file:'academia/engorde.html',name:'Pollos de engorde',desc:'Criar y vender pollo por campañas: mercado, canales, crianza de 6 semanas, beneficio, costo por kilo, bitácora del lote y plan de negocio.',color:'var(--red)',lessons:80,mods:19},
+  jalacunca:{key:'avicurso-jalacunca:v1',file:'academia/jalacunca.html',name:'Gallinas jalacunca',desc:'Cuello pelado de doble propósito en semilibertad: crianza, incubación, cruces, sanidad, números y plan de negocio.',color:'var(--green)',lessons:40,mods:10}};
 const COURSE_MODS=['El mercado y tus oportunidades','Marketing y marca','Comercialización, distribución y negociación','La granja por dentro: producción y sanidad','Innovación y sostenibilidad','Contabilidad y costos de tu granja','Finanzas, financiamiento, normas y riesgos','Organización y personas','Plan integrador: tu plan de negocio'];
 function courseState(k){try{return JSON.parse(localStorage.getItem(COURSES[k].key)||'null');}catch(e){return null;}}
-function courseProgress(k){const s=courseState(k);if(!s)return{pct:0,read:0,started:false};const read=Object.values(s.read||{}).reduce((a,x)=>a+(Array.isArray(x)?x.length:0),0);return{pct:Math.round(Math.min(1,read/40)*100),read,started:read>0||!!s.last};}
+function courseProgress(k){const s=courseState(k);if(!s)return{pct:0,read:0,started:false};const read=Object.values(s.read||{}).reduce((a,x)=>a+(Array.isArray(x)?x.length:0),0);return{pct:Math.round(Math.min(1,read/(COURSES[k].lessons||40))*100),read,started:read>0||!!s.last};}
 const courseFor=p=>p.type==='layer'?'ponedoras':'engorde';
 const courseLink=(k,view)=>COURSES[k].file+(view?'#'+view:'');
 function academiaSection(){
-  let h='<section id="academia" class="stack" style="gap:10px;scroll-margin-top:70px"><div><div class="eyebrow">Para aprender</div><h2>Academia avícola</h2><p class="small muted" style="margin-top:4px">Tus dos cursos: 9 módulos y 40 lecciones cada uno, con quizzes, tareas de campo, calculadora y plan de negocio.</p></div><div class="equip">';
+  let h='<section id="academia" class="stack" style="gap:10px;scroll-margin-top:70px"><div><div class="eyebrow">Para aprender</div><h2>Academia avícola</h2><p class="small muted" style="margin-top:4px">Tus tres cursos: ponedoras (9 módulos), pollos de engorde (19 módulos) y gallinas jalacunca (10 módulos), con quizzes, tareas de campo, calculadora y plan de negocio.</p></div><div class="equip">';
   for(const [k,c] of Object.entries(COURSES)){const pr=courseProgress(k);
     h+='<a class="card pcard" style="text-decoration:none;color:inherit;border-top:5px solid '+c.color+'" href="'+courseLink(k)+'"><h3>'+c.name+'</h3><p class="small muted">'+c.desc+'</p><div class="bar" aria-hidden="true"><i style="width:'+pr.pct+'%;background:'+c.color+'"></i></div><span class="small" style="font-weight:700">'+(pr.started?'Continuar · '+pr.pct+' % leído':'Empezar curso')+' →</span></a>';}
   return h+'</div></section>';
 }
+const hasJala=p=>p.line==='jalakunka'||(Array.isArray(p.groups)&&p.groups.some(g=>g&&g.line==='jalakunka'));
 function learnCard(p,mods,title){
   const k=courseFor(p),c=COURSES[k];
-  return '<div class="card flat stack" style="gap:8px"><div class="eyebrow">Aprende en tu curso · '+c.name+'</div>'+(title?'<h3>'+title+'</h3>':'')+'<div class="list">'+mods.map(([v,label,why])=>'<a class="li" style="text-decoration:none;color:inherit" href="'+courseLink(k,v)+'"><div class="grow"><b>'+label+'</b>'+(why?'<div class="tiny muted">'+why+'</div>':'')+'</div><span class="muted">→</span></a>').join('')+'</div></div>';
+  if(hasJala(p))mods=mods.concat([['__jala','Curso: gallinas jalacunca','Crianza, incubación y sanidad de la jalakunka']]);
+  return '<div class="card flat stack" style="gap:8px"><div class="eyebrow">Aprende en tu curso · '+c.name+'</div>'+(title?'<h3>'+title+'</h3>':'')+'<div class="list">'+mods.map(([v,label,why])=>'<a class="li" style="text-decoration:none;color:inherit" href="'+(v==='__jala'?COURSES.jalacunca.file:courseLink(k,v))+'"><div class="grow"><b>'+label+'</b>'+(why?'<div class="tiny muted">'+why+'</div>':'')+'</div><span class="muted">→</span></a>').join('')+'</div></div>';
 }
 /* sincroniza el avance de los cursos con la nube */
 function mergeCourse(a,b){
@@ -844,7 +847,9 @@ function mergeCourse(a,b){
   const o=Object.assign({},a,b);o.read={};
   for(const m of new Set([...Object.keys(a.read||{}),...Object.keys(b.read||{})]))o.read[m]=[...new Set([...((a.read||{})[m]||[]),...((b.read||{})[m]||[])])].sort((x,y)=>x-y);
   for(const f of ['quiz','tasks','plan'])o[f]=Object.assign({},a[f]||{},b[f]||{});
-  o.calc=b.calc||a.calc||null;return o;
+  o.calc=b.calc||a.calc||null;
+  for(const f of ['bit','cruce'])if(b[f]||a[f])o[f]=b[f]||a[f];
+  return o;
 }
 async function syncAcademia(){
   if(!S.user||!S.sb||!navigator.onLine)return;

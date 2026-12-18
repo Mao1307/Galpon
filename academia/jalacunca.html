@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#2E6A4C">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curso: gallinas jalacunca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0EA; --surface:#F9FAF6; --ink:#1E2922; --muted:#56635A; --line:#C9D1C6;
+  --yolk:#B83A4B; --yolk-soft:#F6DCDF; --shell:#8C4F2B; --leaf:#2F6446; --leaf-soft:#DCE8DE;
+  --warn:#A3401F; --warn-soft:#F6DDD2;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Literata", Georgia, "Times New Roman", serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141916; --surface:#1C231E; --ink:#E6ECE5; --muted:#9FAEA2; --line:#314036;
+    --yolk:#E3727F; --yolk-soft:#3B1E22; --shell:#D8976C; --leaf:#86C09B; --leaf-soft:#1F3226;
+    --warn:#E8927A; --warn-soft:#3A231B;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141916; --surface:#1C231E; --ink:#E6ECE5; --muted:#9FAEA2; --line:#314036;
+  --yolk:#E3727F; --yolk-soft:#3B1E22; --shell:#D8976C; --leaf:#86C09B; --leaf-soft:#1F3226;
+  --warn:#E8927A; --warn-soft:#3A231B;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.7;min-height:100%}
+img,svg{max-width:100%}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:800}
+h3{font-size:1.3rem;font-weight:700;margin-top:1.6em}
+h4{font-size:1.05rem;font-weight:700;margin-top:1.2em}
+p{margin:0 0 1em}
+a{color:var(--leaf)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:2px;border-radius:4px}
+
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--surface);border-right:1px solid var(--line);padding:1.4rem 1rem 2rem;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1.2;margin:0 .4rem 1.2rem;display:block;color:var(--ink);text-decoration:none}
+.brand small{display:block;font-weight:500;font-size:.85rem;color:var(--muted);margin-top:.25rem}
+.nav-group{font-family:var(--display);font-size:.8rem;color:var(--muted);margin:1.2rem .5rem .4rem}
+.nav-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:.5rem .55rem;border-radius:10px;font-family:var(--display);font-size:.95rem;line-height:1.25}
+.nav-btn:hover{background:var(--leaf-soft)}
+.nav-btn[aria-current="page"]{background:var(--yolk-soft);font-weight:700}
+.nav-btn .num{font-weight:800;color:var(--shell);min-width:1.2em}
+.egg{width:22px;height:28px;flex:none}
+.menu-toggle{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin:.8rem 0 1.2rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.65rem .85rem}
+.kpi b{display:block;font-family:var(--display);font-size:1.2rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:.82rem;color:var(--muted);line-height:1.3;display:block}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem}
+.formgrid .field input{width:100%}
+table.bit{min-width:860px;font-size:.86rem}
+table.bit tr.warn td{background:var(--warn-soft)}
+.unif-in{width:100%;min-height:90px;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.sel{width:100%;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:.45rem;vertical-align:-.05em}
+.keypanel{border-left:6px solid var(--yolk)}
+.keypanel ul{margin:0;padding-left:1.2rem}
+.backlink{display:block;font-family:var(--display);font-size:.85rem;color:var(--muted);margin:0 .5rem .6rem;text-decoration:none}
+.backlink:hover{color:var(--ink);text-decoration:underline}
+
+main{padding:2.4rem clamp(1.1rem,4vw,3.5rem) 5rem;max-width:960px;width:100%}
+.reading{max-width:70ch}
+.muted{color:var(--muted)}
+
+/* Inicio */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:2rem;align-items:center;margin-bottom:2.5rem}
+.hero-egg{width:190px;height:240px}
+.hero p.lead{font-size:1.2rem;color:var(--muted);max-width:52ch}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:.55rem 1.2rem;font-family:var(--display);font-weight:700;font-size:1rem;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:.3rem .9rem;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;margin:1.5rem 0}
+.map button{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1rem 1.1rem;text-align:left;color:var(--ink);display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;align-items:start}
+.map button:hover{border-color:var(--shell)}
+.map .egg{grid-row:span 2;width:30px;height:38px}
+.map strong{font-family:var(--display);font-size:1rem;line-height:1.25}
+.map span{font-size:.85rem;color:var(--muted);font-family:var(--display)}
+
+/* Módulo */
+.mod-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:1.5rem}
+.mod-head .src{font-family:var(--display);font-size:.9rem;color:var(--shell);margin-bottom:.4rem}
+.mod-head .bignum{font-family:var(--display);font-weight:800;font-size:4.5rem;line-height:.9;color:var(--yolk);float:right;margin-left:1rem}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:1.4rem;-webkit-overflow-scrolling:touch}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.35rem .9rem;font-family:var(--display);font-size:.9rem;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--bg);font-weight:700}
+.tabs button.done::after{content:" ✓"}
+.lesson h3:first-child{margin-top:0}
+.lesson ul,.lesson ol{padding-left:1.3rem;margin:0 0 1em}
+.lesson li{margin-bottom:.35em}
+.box{border-radius:12px;padding:1rem 1.2rem;margin:1.3rem 0;border-left:6px solid}
+.box > :last-child{margin-bottom:0}
+.box .bt{font-family:var(--display);font-weight:700;display:block;margin-bottom:.3rem}
+.idea{background:var(--yolk-soft);border-color:var(--yolk)}
+.granja{background:var(--leaf-soft);border-color:var(--leaf)}
+.ojo{background:var(--warn-soft);border-color:var(--warn)}
+.tbl{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:480px}
+th,td{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{font-family:var(--display);font-weight:700;background:var(--surface)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.timeline{list-style:none;padding:0!important;border-left:3px solid var(--yolk);margin-left:.4rem!important}
+.timeline li{padding-left:1rem;position:relative;margin-bottom:.8em!important}
+.timeline li::before{content:"";position:absolute;left:-9px;top:.55em;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--yolk)}
+.timeline b{font-family:var(--display)}
+.lesson-foot{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin:2rem 0 2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.4rem;margin:2rem 0}
+.panel h3{margin-top:0}
+.tasks label{display:flex;gap:.7rem;align-items:flex-start;padding:.35rem 0;cursor:pointer}
+.tasks input{margin-top:.45rem;width:18px;height:18px;accent-color:var(--leaf);flex:none}
+.q{margin-bottom:1.4rem}
+.q p{font-weight:600;margin-bottom:.5rem}
+.q .opts{display:grid;gap:.4rem}
+.q .opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.45}
+.q .opt:hover:not(:disabled){border-color:var(--shell)}
+.q .opt.ok{background:var(--leaf-soft);border-color:var(--leaf)}
+.q .opt.bad{background:var(--warn-soft);border-color:var(--warn)}
+.q .fb{font-size:.95rem;margin-top:.5rem;color:var(--muted)}
+.q .fb b{color:var(--ink)}
+.score{font-family:var(--display);font-weight:700}
+
+/* Calculadora */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.fields{display:grid;gap:.75rem}
+.field label{display:block;font-family:var(--display);font-size:.9rem;font-weight:700}
+.field small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;margin-bottom:.25rem}
+.field input{width:100%;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.results{position:sticky;top:1rem}
+.results .res{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px dashed var(--line);padding:.4rem 0;font-size:.97rem}
+.results .res b{font-family:var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.results .res.total{border-bottom:0;border-top:2px solid var(--ink);margin-top:.5rem;padding-top:.7rem;font-size:1.1rem}
+.pos{color:var(--leaf)} .neg{color:var(--warn)}
+.verdict{margin-top:1rem;padding:.8rem 1rem;border-radius:10px;font-size:.95rem}
+.presets button{margin:0 .4rem .5rem 0}
+
+/* Plan */
+.plan-sec{margin-bottom:1.6rem}
+.plan-sec textarea{width:100%;min-height:110px;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;line-height:1.55;resize:vertical}
+.plan-sec label{font-family:var(--display);font-weight:700;display:block}
+.plan-sec small{display:block;color:var(--muted);margin-bottom:.4rem;font-size:.9rem;line-height:1.45}
+.saved{font-family:var(--display);font-size:.85rem;color:var(--leaf)}
+#planPreview{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem 1.7rem;margin-top:1.5rem}
+#planPreview h4{margin-top:1.4em}
+#planPreview .empty{color:var(--muted);font-style:italic}
+dl.gloss dt{font-family:var(--display);font-weight:700;margin-top:1rem}
+dl.gloss dd{margin:0 0 0 0}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:20;transform:translateX(-105%);transition:transform .25s ease;height:100%;padding-top:calc(1.4rem + env(safe-area-inset-top,0px));box-shadow:0 0 40px rgba(0,0,0,.25)}
+  aside.open{transform:none}
+  .menu-toggle{display:inline-flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;margin:.8rem 1rem 0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;font-family:var(--display);font-weight:700}
+  main{padding-top:1.2rem}
+  .hero{grid-template-columns:1fr}
+  .hero > div:last-child{order:-1;display:flex;align-items:center;gap:.8rem}
+  .hero > div:last-child p{margin:0!important}
+  .hero-egg{width:44px;height:56px}
+  .calc{grid-template-columns:1fr}
+  .results{position:static}
+  .mod-head .bignum{font-size:3.2rem}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+@media print{
+  aside,.menu-toggle,.no-print{display:none!important}
+  .app{display:block} main{padding:0;max-width:none}
+  body{background:#fff;color:#000}
+  #planPreview{border:0;padding:0}
+}
+.topbar-mg{display:contents}
+a.mg-home{text-decoration:none}
+.backlink{display:block;font-family:var(--display);font-size:.85rem;color:var(--muted);margin:0 .5rem .6rem;text-decoration:none}
+.backlink:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  main{min-width:0}
+  .topbar-mg{display:flex;gap:.5rem;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding:.6rem 1rem;margin:0}
+  .topbar-mg .menu-toggle{position:static!important;margin:0!important}
+}
+</style>
+</head>
+<body>
+<div class="topbar-mg"><a class="menu-toggle mg-home" href="../index.html#academia">← Mi Galpón</a><button class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false">☰ Módulos</button></div>
+<div class="app">
+  <aside id="sidebar" aria-label="Contenido del curso">
+    <a href="#" class="brand" data-go="inicio">Gallinas jalacunca (cuello pelado)<small>Curso práctico de doble propósito en semilibertad</small></a>
+    <a href="../index.html#academia" class="backlink">← Volver a Mi Galpón</a>
+    <nav id="nav"></nav>
+    <a href="ponedoras.html" class="backlink" style="margin-top:1.4rem">Ir al curso de gallinas ponedoras</a>
+    <a href="engorde.html" class="backlink">Ir al curso de pollos de engorde</a>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script>
+const MODULES = [
+{
+id:"m1", num:1, title:"Conoce a la jalacunca",
+src:"Genética y tipos de gallina de cuello pelado",
+intro:"Jalacunca viene del quechua q'ala (pelado) y kunka (cuello). Es la gallina de cuello desnudo de las chacras andinas, valorada por su rusticidad, su resistencia al calor y su carne. Antes de criarla como negocio, entiende qué la hace distinta.",
+key:["El cuello pelado se debe a un solo gen, Na, que es dominante.","Tiene entre 20% y 40% menos plumas: tolera mejor el calor y destina menos alimento a plumas.","Sufre más con el frío: en la sierra necesita buen abrigo de noche.","Es un ave de doble propósito: da huevos y carne, pero menos de cada uno que una línea especializada."],
+lessons:[
+{t:"El gen del cuello pelado", html:`
+<h3>Un solo gen hace la diferencia</h3>
+<p>La falta de plumas en el cuello se debe a un gen llamado <b>Na</b> (del inglés <i>naked neck</i>). Cada ave tiene dos copias del gen, una de su padre y otra de su madre:</p>
+<div class="tbl"><table>
+<tr><th>Combinación</th><th>Cómo se ve</th><th>Plumas en el cuerpo</th></tr>
+<tr><td><b>Na/Na</b> (dos copias)</td><td>Cuello totalmente pelado</td><td>Alrededor de 40% menos</td></tr>
+<tr><td><b>Na/na</b> (una copia)</td><td>Cuello pelado, a veces con un mechón de plumas en la parte delantera del cuello (la "corbata")</td><td>Alrededor de 20% a 30% menos</td></tr>
+<tr><td><b>na/na</b> (ninguna)</td><td>Cuello con plumas normales</td><td>Normal</td></tr>
+</table></div>
+<p>El gen es <b>dominante</b>: basta una copia para que el ave tenga cuello pelado. Eso tiene una consecuencia práctica muy útil que verás en el módulo 6: con un buen gallo Na/Na, todos sus hijos salen jalacunca, aunque las gallinas tengan plumas.</p>
+<p>No es solo el cuello: las aves con este gen tienen zonas sin plumas más amplias en todo el cuerpo (bajo las alas, en el pecho), aunque no se noten tanto.</p>
+`},
+{t:"Ventajas y desventajas", html:`
+<h3>Ventajas</h3>
+<ul>
+<li><b>Resistencia al calor:</b> la piel desnuda ayuda a botar calor. En climas cálidos (costa en verano, selva) estas aves comen y crecen mejor que las emplumadas, y mueren menos por calor.</li>
+<li><b>Menos alimento a las plumas:</b> la pluma es casi pura proteína. Con menos plumas, una parte de esa proteína se va a carne; varios estudios reportan mejor rendimiento de pechuga en calor.</li>
+<li><b>Desplume más fácil y rápido</b> al beneficiar.</li>
+<li><b>Rusticidad:</b> las jalacunca criollas soportan mejor el manejo de chacra, con alimento variado y menos cuidados, que las líneas comerciales.</li>
+<li><b>Buena aceptación</b> en mercados que buscan gallina criolla para caldo, y como "gallina de chacra".</li>
+</ul>
+<h3>Desventajas</h3>
+<ul>
+<li><b>Frío:</b> pierden más calor. En la sierra, de noche, gastan más alimento para calentarse y se enferman más si el gallinero es frío o tiene corrientes de aire.</li>
+<li><b>Piel expuesta:</b> se quema con sol fuerte y es más fácil que otras aves la piquen (picaje).</li>
+<li><b>Producción moderada:</b> una gallina criolla pone muchos menos huevos que una ponedora comercial, y un pollo criollo crece mucho más lento que un pollo de engorde.</li>
+<li><b>Mucha variación</b> entre aves si no hay selección: unas ponen bien y otras casi nada.</li>
+</ul>
+<div class="box idea"><span class="bt">Idea clave</span><p>La jalacunca no compite con la gallina comercial en cantidad. Compite en <b>rusticidad, sabor y valor percibido</b>. Tu negocio debe venderla donde eso se paga.</p></div>
+`},
+{t:"Tipos de jalacunca", html:`
+<h3>Criolla, mejorada y comercial</h3>
+<div class="tbl"><table>
+<tr><th>Tipo</th><th>Qué es</th><th>Lo bueno</th><th>Lo difícil</th></tr>
+<tr><td>Criolla de chacra</td><td>Aves locales, de colores variados, sin selección formal</td><td>Muy rústica, barata, se adapta a tu zona, buena madre (se pone clueca)</td><td>Producción baja y muy variable</td></tr>
+<tr><td>Criolla mejorada</td><td>Criolla seleccionada por varias generaciones o cruzada con razas mejoradas</td><td>Más huevos y más peso sin perder rusticidad</td><td>Exige registros y selección constante</td></tr>
+<tr><td>Líneas comerciales de cuello pelado</td><td>Aves de color y crecimiento lento, desarrolladas por empresas genéticas para producción "de campo"</td><td>Uniformes y predecibles</td><td>Disponibilidad limitada; dependes de un proveedor</td></tr>
+</table></div>
+<h3>Qué esperar de cada una (referencial)</h3>
+<ul>
+<li><b>Huevos por gallina al año:</b> criolla en traspatio, de 60 a 120; criolla bien manejada o mejorada, de 120 a 180 o más.</li>
+<li><b>Huevo:</b> de 45 a 55 g, cáscara crema o marrón.</li>
+<li><b>Peso adulto:</b> gallina de 1.8 a 2.5 kg; gallo de 2.5 a 3.5 kg.</li>
+<li><b>Pollos para carne:</b> en un estudio de la Universidad Nacional de Cajamarca a 2,684 m de altitud, el pollo criollo peruano puro llegó a unos 2.0 kg a las 13 semanas y el criollo mejorado a unos 2.85 kg, con conversión de 3.2 a 3.5 y apenas 1% de mortalidad (Paredes y Vásquez, 2020).</li>
+</ul>
+<p>Son rangos amplios porque la jalacunca no es una raza estandarizada: tu resultado depende mucho de qué aves compres y de cómo las selecciones.</p>
+`},
+{t:"¿Es este negocio para ti?", html:`
+<h3>Lo que pide la jalacunca</h3>
+<ul>
+<li><b>Espacio:</b> su valor está en la crianza en semilibertad; necesitas patio o terreno, no solo un galpón.</li>
+<li><b>Paciencia:</b> un pollo criollo tarda de 3 a 4 meses en llegar a peso de venta y una pollita unos 5 a 6 meses en poner.</li>
+<li><b>Registros y selección:</b> para mejorar tu lote año a año.</li>
+<li><b>Venta directa:</b> el buen precio está en clientes que valoran la gallina criolla, no en el mercado mayorista.</li>
+</ul>
+<h3>Compárala con los otros cursos de la academia</h3>
+<div class="tbl"><table>
+<tr><th></th><th>Ponedora comercial</th><th>Pollo de engorde</th><th>Jalacunca</th></tr>
+<tr><td>Producto</td><td>Huevo</td><td>Carne</td><td>Huevo, carne, gallina para caldo y pie de cría</td></tr>
+<tr><td>Ciclo</td><td>Más de 1 año</td><td>6 semanas</td><td>Continuo, con reproducción propia</td></tr>
+<tr><td>Sistema</td><td>Galpón</td><td>Galpón</td><td>Gallinero + parque o potrero</td></tr>
+<tr><td>Precio de venta</td><td>Mercado (bajo)</td><td>Mercado (volátil)</td><td>Premium, si sabes vender</td></tr>
+<tr><td>Dependencia de proveedores</td><td>Alta</td><td>Muy alta</td><td>Baja: produces tus propias aves</td></tr>
+</table></div>
+<div class="box granja"><span class="bt">En tu granja</span><p>Un modelo frecuente y sensato: un lote de 30 a 60 gallinas jalacunca con 3 a 6 gallos, que da huevos de chacra todo el año, pollitos propios para engordar machos y vender gallinas para caldo. Empieza así y crece con ventas reales.</p></div>
+`}
+],
+tasks:["Visitar 2 o 3 criadores de jalacunca de tu zona y ver sus aves","Definir si buscarás aves criollas, mejoradas o de línea comercial","Medir el espacio disponible para gallinero y parque","Anotar el clima de tu zona: temperaturas mínimas de noche y máximas de día"],
+quiz:[
+{q:"¿Por qué una jalacunca tiene el cuello pelado?", o:["Por una enfermedad","Por un gen dominante llamado Na","Porque se le caen las plumas con la edad","Por el alimento"], a:1, e:"Es genético: basta una copia del gen Na."},
+{q:"¿En qué clima tiene más ventaja la jalacunca?", o:["Frío de puna","Calor","Nieve","Da igual"], a:1, e:"La piel desnuda le ayuda a botar calor."},
+{q:"¿Cuál es su principal desventaja en la sierra?", o:["El calor","El frío nocturno","La altura de los árboles","El ruido"], a:1, e:"Pierde más calor y necesita buen abrigo de noche."},
+{q:"¿Dónde compite mejor la jalacunca?", o:["En cantidad de huevos frente a ponedoras comerciales","En rusticidad, sabor y valor percibido","En velocidad de crecimiento frente al pollo de engorde","En el mercado mayorista"], a:1, e:"Su ventaja está en mercados que pagan por gallina criolla."}
+]
+},
+{
+id:"m2", num:2, title:"Mercado y oportunidades",
+src:"Planes de Negocios para Proyectos Avícolas (ESAN), curso 1, aplicado a la jalacunca",
+intro:"La jalacunca no se vende al precio del pollo ni del huevo comercial. Este módulo te ayuda a encontrar quién paga más por ella y cuánto.",
+key:["La gallina criolla se vende más cara que la gallina de descarte comercial.","Tus cuatro productos: huevo de chacra, gallina para caldo, pollo de chacra y pie de cría.","Investiga precios reales de tu zona antes de invertir.","Tu ventaja es la confianza y lo auténtico; protégela con honestidad."],
+lessons:[
+{t:"El mercado de la gallina criolla", html:`
+<h3>Un mercado aparte</h3>
+<p>En el Perú hay dos mercados de gallina muy distintos:</p>
+<ul>
+<li><b>Gallina comercial de descarte</b> ("gallina colorada"): ponedoras de granja que terminaron su ciclo. Se venden en volumen y barato. Como referencia, MIDAGRI reportó la gallina colorada a S/ 7.90 por kg en el mercado mayorista de Lima el 20 de febrero de 2026.</li>
+<li><b>Gallina criolla o de chacra:</b> criada en semilibertad, de carne más firme y sabrosa, muy buscada para el caldo de gallina, el ají de gallina "de verdad" y la cocina de fiesta. Se vende por unidad o por kilo a precios bastante mayores; por ejemplo, una tienda en línea de Lima ofrecía en 2026 gallina criolla de 1.8 a 2.2 kg, congelada, a S/ 50.</li>
+</ul>
+<p>La jalacunca entra en el segundo mercado. Y por su aspecto, el comprador la reconoce como criolla al instante.</p>
+<h3>Quién compra</h3>
+<div class="tbl"><table>
+<tr><th>Cliente</th><th>Qué busca</th><th>Qué exige</th></tr>
+<tr><td>Restaurantes de caldo de gallina y cocina criolla</td><td>Gallina criolla con sabor, todas las semanas</td><td>Constancia y peso parejo</td></tr>
+<tr><td>Familias</td><td>Gallina para ocasiones especiales, huevo de chacra</td><td>Confianza y frescura</td></tr>
+<tr><td>Tiendas saludables y bioferias</td><td>Huevo y pollo de chacra con historia</td><td>Presentación y regularidad</td></tr>
+<tr><td>Otros criadores</td><td>Pie de cría: pollitos, pollonas y gallos de buena línea</td><td>Aves sanas y seleccionadas</td></tr>
+<tr><td>Mercados locales</td><td>Gallina y huevo criollo</td><td>Precio competitivo</td></tr>
+</table></div>
+`},
+{t:"Tus productos", html:`
+<h3>Cuatro fuentes de ingreso</h3>
+<ol>
+<li><b>Huevo de chacra:</b> se vende por unidad o por docena, más caro que el huevo comercial.</li>
+<li><b>Gallina para caldo:</b> las gallinas que dejan de poner bien (por lo general a los 2 o 3 años) y las que descartas en la selección.</li>
+<li><b>Pollo o gallo de chacra:</b> los machos que nacen en tu granja, engordados de 3 a 4 meses.</li>
+<li><b>Pie de cría:</b> huevos fértiles, pollitos, pollonas y gallos seleccionados para otros criadores. Es el producto de mayor valor si tu lote es bueno y sano.</li>
+</ol>
+<p>Además, la gallinaza compostada sirve como abono o se vende.</p>
+<div class="box idea"><span class="bt">Idea clave</span><p>La gran ventaja del doble propósito es que nada se pierde: la gallina que deja de poner se vende para caldo, el macho que nace se vende como pollo y el huevo que no incubas se vende de mesa.</p></div>
+`},
+{t:"Investigación de mercado", html:`
+<h3>Datos que debes conseguir en tu zona</h3>
+<ol>
+<li><b>Precio de la gallina criolla</b> en 3 mercados (por unidad y por kilo, viva y beneficiada).</li>
+<li><b>Precio del huevo de chacra</b> frente al huevo comercial.</li>
+<li><b>Restaurantes de caldo de gallina</b> cercanos: cuántas gallinas usan por semana, de dónde las sacan, cuánto pagan y qué problemas tienen con su proveedor.</li>
+<li><b>Precio de pollitos y pollonas criollas</b> en ferias o con otros criadores.</li>
+<li><b>Competidores:</b> quién más vende gallina criolla cerca y cómo.</li>
+</ol>
+<h3>Preguntas para familias</h3>
+<ul>
+<li>¿Compran gallina criolla? ¿Para qué ocasiones y con qué frecuencia?</li>
+<li>¿Cómo saben que es criolla de verdad? ¿Desconfían de algún vendedor?</li>
+<li>¿Comprarían huevo de chacra cada semana con entrega a domicilio?</li>
+</ul>
+<div class="box ojo"><span class="bt">Cuidado</span><p>Mucha gente dice que pagaría más por lo criollo, pero compra lo barato. Confirma con ventas de prueba: vende tus primeras gallinas y huevos y mide cuántos clientes repiten.</p></div>
+`},
+{t:"Oportunidades y FODA", html:`
+<h3>Oportunidades frecuentes</h3>
+<ul>
+<li><b>Proveedor fijo</b> de 2 o 3 restaurantes de caldo de gallina.</li>
+<li><b>Suscripción semanal</b> de huevos de chacra para familias.</li>
+<li><b>Gallina criolla beneficiada</b> para fiestas (Navidad, Día de la Madre, Fiestas Patrias) con pedido anticipado.</li>
+<li><b>Pie de cría seleccionado</b> para criadores de tu región, que buscan jalacunca de mejor rendimiento.</li>
+</ul>
+<h3>FODA típico de una granja de jalacunca</h3>
+<div class="tbl"><table>
+<tr><th>Fortalezas</th><th>Debilidades</th></tr>
+<tr><td>Producto auténtico, rústico, que produce sus propias aves</td><td>Producción baja por ave; lote poco uniforme al inicio</td></tr>
+<tr><th>Oportunidades</th><th>Amenazas</th></tr>
+<tr><td>Demanda de lo criollo y natural; precio premium</td><td>Influenza aviar y Newcastle (aves al aire libre); competencia de gallina "criolla" falsa; frío en la sierra</td></tr>
+</table></div>
+<p>Escribe tu propuesta en una frase: <i>"Ofrezco [producto] a [cliente] que necesita [necesidad], y me diferencio porque [razón]."</i></p>
+<div class="box granja"><span class="bt">Ejemplo</span><p>"Ofrezco gallinas jalacunca criadas en patio, beneficiadas en centro autorizado, a restaurantes de caldo de mi distrito que necesitan gallina criolla auténtica cada semana, y me diferencio porque entrego con peso parejo y la misma calidad todo el año."</p></div>
+`}
+],
+tasks:["Registrar precios de gallina criolla, huevo de chacra y pollitos criollos en tu zona","Visitar o llamar a 3 restaurantes de caldo de gallina","Hacer 20 encuestas cortas a familias","Escribir tu FODA y tu propuesta en una frase"],
+quiz:[
+{q:"¿En qué mercado se vende la jalacunca?", o:["El de gallina de descarte comercial","El de gallina criolla o de chacra","El de pollo de engorde al por mayor","El de exportación"], a:1, e:"Su valor está en lo criollo, que se paga más."},
+{q:"¿Cuál suele ser el producto de mayor valor si tu lote es bueno?", o:["Gallinaza","Pie de cría seleccionado","Huevo roto","Plumas"], a:1, e:"Los criadores pagan bien por aves sanas y seleccionadas."},
+{q:"¿Qué haces con una gallina que dejó de poner bien?", o:["La botas","La vendes como gallina para caldo","La sigues alimentando años","La regalas a un acopiador"], a:1, e:"En doble propósito, el descarte también es ingreso."},
+{q:"¿Qué dato es más confiable para saber si te comprarán?", o:["Lo que dicen las encuestas","Las ventas de prueba y la recompra","La opinión de un vecino","Un precio de internet de otro país"], a:1, e:"Lo que la gente hace pesa más que lo que dice."}
+]
+},
+{
+id:"m3", num:3, title:"Marca, venta y comercialización",
+src:"Planes de Negocios para Proyectos Avícolas (ESAN), cursos 2 y 3, aplicado a la jalacunca",
+intro:"Vender lo criollo es vender confianza. Una marca honesta, canales directos y acuerdos claros con tus clientes son la base del precio premium.",
+key:["Promete solo lo que puedes demostrar: 'de chacra' tiene que ser verdad.","Prioriza canales directos: restaurantes, familias, pie de cría.","Beneficia en un centro autorizado si vendes carne.","Planifica tus ventas de fiesta con pedidos anticipados."],
+lessons:[
+{t:"Una marca honesta", html:`
+<h3>Lo que tu marca promete</h3>
+<ul>
+<li><b>Nombre</b> corto, ligado a tu zona o a la palabra jalacunca, que ya identifica al producto.</li>
+<li><b>Promesa verificable:</b> "criadas en patio", "alimentadas con maíz, alfalfa y balanceado", "huevo de la semana".</li>
+<li><b>Historia real:</b> fotos de tus aves en el patio, del gallinero limpio, de tu familia trabajando.</li>
+<li><b>Presentación cuidada:</b> huevos en bandeja con etiqueta y fecha; gallina beneficiada en bolsa con tu marca.</li>
+</ul>
+<div class="box ojo"><span class="bt">Cuidado con las palabras</span><p>No uses "orgánico" sin certificación orgánica. No digas "sin antibióticos" si alguna vez tratas a tus aves, salvo que puedas demostrar que ese lote no recibió ninguno. No vendas como criolla una gallina comercial de descarte: es engaño y destruye la confianza de la que vive tu negocio.</p></div>
+<h3>El color de la yema</h3>
+<p>Los clientes asocian la yema bien anaranjada con el huevo de chacra. El color depende de los pigmentos del alimento: pasto verde, alfalfa, maíz amarillo. Si tus gallinas pastorean, la yema lo mostrará; no lo prometas si no es así.</p>
+`},
+{t:"Canales de venta", html:`
+<div class="tbl"><table>
+<tr><th>Canal</th><th>Producto</th><th>Precio</th><th>Lo que exige</th></tr>
+<tr><td>Restaurantes de caldo y cocina criolla</td><td>Gallina beneficiada</td><td>Medio a alto, estable</td><td>Entrega semanal fija, peso parejo, comprobante</td></tr>
+<tr><td>Familias por WhatsApp</td><td>Huevo, gallina, pollo de chacra</td><td>Alto</td><td>Reparto, atención, pedidos anticipados</td></tr>
+<tr><td>Bioferias y tiendas saludables</td><td>Huevo y pollo de chacra</td><td>Alto</td><td>Presentación y presencia constante</td></tr>
+<tr><td>Criadores</td><td>Pie de cría</td><td>El más alto por ave</td><td>Sanidad, selección y registros</td></tr>
+<tr><td>Mercado local</td><td>Gallina viva, huevo</td><td>Medio</td><td>Precio competitivo</td></tr>
+</table></div>
+<h3>Lo que no puedes olvidar</h3>
+<ul>
+<li><b>Beneficio:</b> la carne debe beneficiarse en un centro autorizado. El beneficio informal te expone a sanciones y riesgos sanitarios.</li>
+<li><b>Movilización de aves vivas:</b> puede requerir certificado sanitario, y durante una emergencia sanitaria puede estar restringida. Las ferias de aves vivas pueden prohibirse; consulta a SENASA antes.</li>
+<li><b>Venta de pie de cría:</b> solo de aves sanas, vacunadas y de un lote sin problemas. Un pollito enfermo vendido a otro criador es un brote que lleva tu nombre.</li>
+</ul>
+`},
+{t:"Redes y relaciones", html:`
+<h3>WhatsApp y redes</h3>
+<ul>
+<li><b>WhatsApp Business</b> con catálogo: huevo por docena, gallina entera, pollo de chacra, pie de cría.</li>
+<li><b>Estados y publicaciones</b> con lo auténtico: las aves en el patio, la gallina clueca con sus pollitos, recetas de caldo.</li>
+<li><b>Pedidos anticipados</b> para fiestas, con fecha de cierre.</li>
+<li><b>Grupos de criadores</b> de tu región para vender pie de cría.</li>
+</ul>
+<h3>Relaciones con tu entorno</h3>
+<ul>
+<li><b>Vecinos:</b> aves en semilibertad pueden escaparse o hacer ruido (los gallos cantan de madrugada). Cerca bien y conversa antes de que haya problemas.</li>
+<li><b>Otros criadores:</b> comparten alertas sanitarias y gallos para refrescar la sangre (módulo 6).</li>
+<li><b>Autoridades:</b> SENASA y municipalidad; estar en regla te protege.</li>
+</ul>
+`},
+{t:"Clientes clave y negociación", html:`
+<h3>Cuida a tus clientes fijos</h3>
+<ul>
+<li>Ficha de cada cliente: cuánto compra, qué día, qué peso prefiere, cómo paga.</li>
+<li>Acuerdo escrito, aunque sea por WhatsApp: cantidad, precio, día, forma de pago.</li>
+<li>Planifica tu reproducción según sus pedidos: si un restaurante compra 10 gallinas por semana, necesitas un lote que lo sostenga (módulo 10).</li>
+</ul>
+<h3>Negociar sin regalar tu producto</h3>
+<ul>
+<li>Conoce tu costo por ave y por huevo (módulo 10) antes de dar un precio.</li>
+<li>Si bajas el precio, pide algo a cambio: volumen fijo, pago al contado o compromiso por varios meses.</li>
+<li>Defiende el precio con el valor: crianza en patio, sabor, peso parejo, puntualidad.</li>
+</ul>
+<div class="box granja"><span class="bt">Ejemplo</span><p><i>Restaurante:</i> "Te compro 8 gallinas por semana si me bajas S/ 5 por gallina."<br><i>Tú:</i> "Te bajo S/ 2 si me pagas al contado y quedamos por 3 meses; así reservo mis mejores aves para ti."</p></div>
+`}
+],
+tasks:["Elegir nombre y promesa de tu marca","Crear WhatsApp Business con catálogo","Ubicar el centro de beneficio autorizado más cercano","Hacer la ficha de tus primeros clientes"],
+quiz:[
+{q:"¿Cuándo puedes llamar 'orgánico' a tu producto?", o:["Si las aves pastorean","Solo con certificación orgánica","Si no usas jaulas","Si es jalacunca"], a:1, e:"Es un término regulado."},
+{q:"¿De qué depende el color anaranjado de la yema?", o:["De la raza","De los pigmentos del alimento (pasto, alfalfa, maíz)","Del gallo","De la edad"], a:1, e:"Por eso no conviene prometerlo si tus aves no pastorean."},
+{q:"¿Dónde debe hacerse el beneficio de la carne que vendes?", o:["En casa","En un centro de beneficio autorizado","En el mercado","Donde sea más rápido"], a:1, e:"El beneficio informal trae sanciones y riesgos."},
+{q:"¿Por qué vender pie de cría exige tanta sanidad?", o:["No la exige","Porque un ave enferma lleva el brote a otra granja","Porque es más barato","Por el color"], a:1, e:"Vendes aves que entrarán a otras granjas."}
+]
+},
+{
+id:"m4", num:4, title:"Instalaciones y sistema de crianza",
+src:"Gestión de Negocios Avícolas (ESAN), curso 3, aplicado a la crianza en semilibertad",
+intro:"La jalacunca rinde mejor en semilibertad: un gallinero seguro para dormir, poner y protegerse, y un parque o potrero para caminar y picotear. Aquí diseñas ambos según tu clima.",
+key:["Gallinero: unas 4 a 6 aves por m², con perchas y nidos.","Parque: lo ideal es 4 a 10 m² por ave, mejor dividido en potreros para rotar.","En la sierra, el gallinero debe ser abrigado y sin corrientes de aire.","Malla, techo o cobertura para que no entren aves silvestres ni depredadores."],
+lessons:[
+{t:"Elegir el sistema", html:`
+<div class="tbl"><table>
+<tr><th>Sistema</th><th>Cómo es</th><th>Ventajas</th><th>Riesgos</th></tr>
+<tr><td>Traspatio libre</td><td>Aves sueltas en la chacra</td><td>Casi sin costo</td><td>Pérdidas por depredadores, huevos perdidos, contacto con aves silvestres, sin control sanitario</td></tr>
+<tr><td><b>Semilibertad (recomendado)</b></td><td>Gallinero cerrado + parque cercado</td><td>Bienestar, producto "de chacra" real, control de huevos y sanidad</td><td>Requiere cercos y manejo del parque</td></tr>
+<tr><td>Confinamiento</td><td>Gallinero con piso de cama, sin salida</td><td>Más control y bioseguridad</td><td>Pierde parte del valor "de chacra"; más alimento comprado</td></tr>
+</table></div>
+<p>La semilibertad equilibra producción, bienestar y valor de venta. Además, permite pasar a confinamiento temporal cuando SENASA lo pida durante una emergencia sanitaria.</p>
+`},
+{t:"El gallinero", html:`
+<h3>Medidas de referencia</h3>
+<ul>
+<li><b>Densidad:</b> unas 4 a 6 aves adultas por m² de piso. Un gallinero de 3 × 4 m (12 m²) aloja de 50 a 70 aves.</li>
+<li><b>Perchas:</b> de 20 a 25 cm por ave, de madera redondeada de 4 a 5 cm de grosor, a 50–80 cm del piso y separadas unos 35 cm entre sí.</li>
+<li><b>Nidos:</b> 1 por cada 4 a 5 gallinas, de unos 30 × 30 × 35 cm, en lugar oscuro y tranquilo, con paja o viruta limpia.</li>
+<li><b>Comederos y bebederos</b> suficientes para que todas coman y beban sin pelear, colgados a la altura del lomo.</li>
+<li><b>Cama</b> de viruta, cascarilla o paja seca, de 8 a 10 cm.</li>
+<li><b>Puerta pequeña</b> (pasaje) hacia el parque, que se cierra de noche.</li>
+</ul>
+<h3>Construcción</h3>
+<ul>
+<li>Piso firme y fácil de limpiar, más alto que el terreno para que no entre agua.</li>
+<li>Malla fina en ventanas: que no entren aves silvestres, ratas ni zarigüeyas (muca).</li>
+<li>Techo que proteja de lluvia y sol; aleros amplios.</li>
+<li>Ventilación alta, sin corrientes de aire sobre las perchas.</li>
+<li>Materiales locales: adobe, madera, carrizo, quincha, calamina con aislante.</li>
+</ul>
+`},
+{t:"El parque y la rotación", html:`
+<h3>Cuánto espacio</h3>
+<p>Como referencia, los sistemas de gallinas al aire libre usan al menos 4 m² de parque por ave; con 8 a 10 m² el pasto se mantiene mejor. Con poco espacio, el suelo queda pelado en semanas y se convierte en barro y foco de parásitos.</p>
+<h3>Rotación de potreros</h3>
+<ul>
+<li>Divide el parque en 2 a 4 potreros con cerco.</li>
+<li>Las aves usan uno durante 3 a 6 semanas mientras los otros descansan y vuelven a crecer.</li>
+<li>El descanso corta el ciclo de parásitos y deja que el pasto se recupere.</li>
+<li>Siembra en los potreros forrajes que las aves aprovechen: alfalfa, trébol, rye grass, maíz forrajero según tu zona.</li>
+</ul>
+<h3>Seguridad del parque</h3>
+<ul>
+<li>Cerco de malla de al menos 1.5 a 2 m de alto (las jalacunca vuelan poco, pero algo vuelan) y enterrado unos centímetros para que no excaven los perros.</li>
+<li>Sombra (árboles, arbustos o mallas): la piel desnuda del cuello se quema con sol fuerte, sobre todo en la sierra.</li>
+<li>Bebederos en el parque, a la sombra.</li>
+<li>Encierro de noche, siempre.</li>
+</ul>
+`},
+{t:"Adaptar al clima", html:`
+<div class="tbl"><table>
+<tr><th>Zona</th><th>Desafío</th><th>Qué hacer</th></tr>
+<tr><td>Costa</td><td>Calor en verano, humedad y garúa en invierno</td><td>Sombra y ventilación; cama seca en invierno; el calor es donde la jalacunca brilla</td></tr>
+<tr><td>Sierra</td><td>Noches frías, heladas, radiación solar fuerte</td><td>Gallinero abrigado (adobe, techo con aislante), cortinas, sin corrientes; sombra de día; aves adentro antes de que baje el sol</td></tr>
+<tr><td>Selva</td><td>Calor, lluvias intensas, humedad, depredadores</td><td>Piso elevado o bien drenado, techo amplio, buena ventilación, cercos firmes</td></tr>
+</table></div>
+<div class="box ojo"><span class="bt">El frío en la sierra</span><p>Una jalacunca con frío come más para mantenerse caliente y pone menos. Si en tu zona hay heladas, cuida que el gallinero no tenga rendijas a la altura de las perchas, que la cama esté seca y que las aves duerman juntas. No abrigues al punto de cerrar toda ventilación: la humedad y el amoníaco también enferman.</p></div>
+`}
+],
+tasks:["Elegir tu sistema de crianza","Dibujar el gallinero con medidas, perchas y nidos","Dividir el parque en potreros y definir la rotación","Listar materiales locales y cotizar"],
+quiz:[
+{q:"¿Cuántas aves adultas caben aproximadamente en 12 m² de gallinero?", o:["10 a 15","50 a 70","150","300"], a:1, e:"A 4–6 aves por m²: 48 a 72."},
+{q:"¿Para qué sirve rotar los potreros?", o:["Para que las aves se cansen","Para que el pasto se recupere y cortar el ciclo de parásitos","Para ahorrar agua","No sirve"], a:1, e:"El descanso del terreno reduce parásitos y recupera el forraje."},
+{q:"¿Qué necesita la jalacunca en el parque por su piel desnuda?", o:["Calefacción","Sombra","Agua caliente","Arena"], a:1, e:"La piel del cuello se quema con sol fuerte."},
+{q:"¿Cuántos nidos necesitas para 40 gallinas?", o:["2","8 a 10","40","80"], a:1, e:"1 nido por cada 4 a 5 gallinas."}
+]
+},
+{
+id:"m5", num:5, title:"Alimentación",
+src:"Gestión de Negocios Avícolas (ESAN), curso 3, aplicado a aves de doble propósito",
+intro:"La jalacunca aprovecha bien el pasto y los insumos de la chacra, pero solo con forraje no produce. La clave es una base de alimento balanceado completada con lo que da tu terreno, sin poner en riesgo su salud.",
+key:["Una gallina adulta come unos 100 a 130 g de alimento al día.","El pastoreo complementa; rara vez reemplaza más de una parte pequeña del balanceado.","Las ponedoras necesitan calcio extra (conchuela) para cáscaras firmes.","Nunca des alimento con hongos, restos con carne o comida descompuesta."],
+lessons:[
+{t:"Qué necesita una jalacunca", html:`
+<h3>Requerimientos por etapa</h3>
+<div class="tbl"><table>
+<tr><th>Etapa</th><th>Edad aprox.</th><th>Alimento</th><th>Consumo aprox.</th></tr>
+<tr><td>Inicio (pollitos)</td><td>0 a 6 semanas</td><td>Balanceado de inicio, alto en proteína</td><td>Aumenta de 10 a 50 g por día</td></tr>
+<tr><td>Crecimiento</td><td>6 a 14 semanas</td><td>Balanceado de crecimiento + forraje</td><td>50 a 90 g por día</td></tr>
+<tr><td>Engorde de machos</td><td>10 a 16 semanas</td><td>Balanceado de engorde o acabado + forraje</td><td>80 a 120 g por día</td></tr>
+<tr><td>Desarrollo de pollonas</td><td>14 a 20 semanas</td><td>Balanceado de desarrollo, sin exceso de calcio</td><td>70 a 100 g por día</td></tr>
+<tr><td>Postura y reproductores</td><td>Desde la primera postura</td><td>Balanceado de postura + calcio aparte</td><td>100 a 130 g por día</td></tr>
+</table></div>
+<p>Son referencias: el consumo sube con el frío y con aves más pesadas.</p>
+<h3>Nutrientes que no pueden faltar</h3>
+<ul>
+<li><b>Energía:</b> granos como el maíz.</li>
+<li><b>Proteína:</b> torta de soya, harina de pescado, leguminosas; el pasto aporta algo.</li>
+<li><b>Calcio y fósforo:</b> huesos y cáscara.</li>
+<li><b>Vitaminas y minerales:</b> vienen en el balanceado; el pasto verde aporta vitaminas y pigmentos.</li>
+<li><b>Agua limpia</b> siempre: el ave toma cerca del doble de agua que de alimento.</li>
+</ul>
+`},
+{t:"Pastoreo y forrajes", html:`
+<h3>Lo que aporta el parque</h3>
+<ul>
+<li>Pasto tierno, hojas y semillas: vitaminas, algo de proteína y pigmentos para la yema y la piel.</li>
+<li>Insectos y lombrices: proteína de calidad.</li>
+<li>Ejercicio y bienestar: aves más tranquilas y carne más firme.</li>
+</ul>
+<h3>Lo que no hace</h3>
+<p>Un parque bueno puede reducir algo el consumo de balanceado, pero en la mayoría de granjas el ahorro es moderado (del orden de 10% a 20%), y menos en época seca o con parques pelados. Si reduces demasiado el balanceado confiando en el pasto, la postura y el peso caen.</p>
+<h3>Forrajes útiles</h3>
+<ul>
+<li><b>Alfalfa:</b> rica en proteína y pigmentos; se puede dar fresca picada o seca.</li>
+<li><b>Hojas de leguminosas y hortalizas</b> limpias.</li>
+<li><b>Maíz chala o forrajero</b>, tierno.</li>
+<li>Pica el forraje en trozos cortos: hebras largas pueden trabar el buche.</li>
+</ul>
+`},
+{t:"Insumos de la chacra", html:`
+<h3>Cómo usarlos bien</h3>
+<p>Maíz, trigo, cebada, residuos de cosecha y subproductos locales pueden bajar costos, pero solos están desbalanceados (mucha energía, poca proteína y minerales).</p>
+<ul>
+<li>Úsalos como <b>complemento</b> del balanceado, no como reemplazo total.</li>
+<li>Si quieres preparar tu propia mezcla, hazla con la fórmula de un especialista en nutrición o con un concentrado comercial diseñado para mezclar con grano.</li>
+<li>Guarda los granos secos, sobre parihuelas, protegidos de roedores.</li>
+</ul>
+<div class="box ojo"><span class="bt">Lo que nunca debes dar</span><ul>
+<li>Grano o alimento con hongos o mal olor: puede tener toxinas que enferman y matan.</li>
+<li>Restos de comida con carne o descompuestos: riesgo de enfermedades.</li>
+<li>Plantas o semillas tratadas con pesticidas.</li>
+<li>Exceso de sal o comida salada.</li>
+</ul></div>
+`},
+{t:"Calcio, agua y manejo", html:`
+<h3>Calcio para las ponedoras</h3>
+<ul>
+<li>Pon <b>conchuela</b> (conchilla marina molida) en un comedero aparte, a libre disposición, para las gallinas en postura.</li>
+<li>Cáscaras delgadas o huevos sin cáscara indican falta de calcio, calor o enfermedad.</li>
+<li>No des calcio extra a pollitos ni a pollonas antes de poner: les puede dañar los riñones.</li>
+</ul>
+<h3>Arenilla (grit)</h3>
+<p>Las aves trituran el grano en la molleja con piedritas. En semilibertad las encuentran solas; en confinamiento, ofrece arenilla insoluble en un comedero aparte si das granos enteros.</p>
+<h3>Buenas prácticas</h3>
+<ul>
+<li>Da el balanceado en comederos, no en el suelo.</li>
+<li>Dos raciones al día: mañana y tarde. En la tarde, antes del encierro, ayuda a que entren al gallinero.</li>
+<li>Pesa lo que das para conocer tu costo real.</li>
+<li>Agua limpia, lavada a diario, a la sombra.</li>
+</ul>
+`}
+],
+tasks:["Definir el alimento de cada etapa y cotizarlo","Elegir 2 forrajes para sembrar en los potreros","Instalar un comedero de conchuela para las ponedoras","Empezar a pesar el alimento diario"],
+quiz:[
+{q:"¿Cuánto alimento come una gallina adulta al día, aproximadamente?", o:["20 a 30 g","100 a 130 g","500 g","1 kg"], a:1, e:"Más con frío o si es muy pesada."},
+{q:"¿El pastoreo puede reemplazar todo el balanceado?", o:["Sí, siempre","No; suele complementarlo con un ahorro moderado","Solo en invierno","Solo para gallos"], a:1, e:"Reducir demasiado el balanceado baja postura y peso."},
+{q:"¿Qué das aparte a las gallinas en postura?", o:["Sal","Conchuela (calcio)","Azúcar","Nada"], a:1, e:"Para cáscaras firmes."},
+{q:"¿Cuál de estos NO debes dar nunca?", o:["Alfalfa fresca","Grano con hongos","Agua limpia","Maíz seco"], a:1, e:"Los hongos producen toxinas peligrosas."}
+]
+},
+{
+id:"m6", num:6, title:"Reproducción y mejoramiento",
+src:"Manejo reproductivo de aves de doble propósito",
+intro:"Una gran ventaja de la jalacunca es que produces tus propias aves. Si eliges bien a tus reproductores y llevas registros, tu lote mejora cada año. Si no, empeora.",
+key:["1 gallo por cada 8 a 12 gallinas para buena fertilidad.","Un gallo Na/Na da 100% de hijos con cuello pelado.","Selecciona por lo que vendes: postura, peso, salud y temperamento.","Renueva gallos de otro origen cada 1 o 2 años para evitar consanguinidad."],
+lessons:[
+{t:"El lote reproductor", html:`
+<h3>Proporción y edades</h3>
+<ul>
+<li><b>Gallos:</b> 1 por cada 8 a 12 gallinas. Con menos gallos, baja la fertilidad; con muchos, pelean y lastiman a las gallinas.</li>
+<li><b>Edad:</b> las gallinas dan sus mejores huevos para incubar desde unas semanas después de empezar a poner hasta los 2 o 3 años. Los gallos rinden bien de 1 a 3 años.</li>
+<li><b>Condición:</b> aves sanas, con buen peso (ni flacas ni gordas), patas firmes y activas.</li>
+</ul>
+<h3>Cómo es un buen gallo reproductor</h3>
+<ul>
+<li>Activo, de buen tamaño para su edad, sin defectos en patas, pico o espalda.</li>
+<li>Cuello pelado bien marcado (si buscas aves Na/Na).</li>
+<li>Hijo de una gallina buena ponedora, si lo sabes por tus registros.</li>
+<li>Temperamento manejable: un gallo agresivo con las personas da problemas.</li>
+</ul>
+`},
+{t:"Cruces y herencia del cuello pelado", html:`
+<h3>Qué sale de cada cruce</h3>
+<div class="tbl"><table>
+<tr><th>Gallo × Gallina</th><th>Hijos Na/Na</th><th>Hijos Na/na</th><th>Hijos con plumas (na/na)</th><th>Total cuello pelado</th></tr>
+<tr><td>Na/Na × cualquiera emplumada</td><td>0%</td><td>100%</td><td>0%</td><td>100%</td></tr>
+<tr><td>Na/Na × Na/na</td><td>50%</td><td>50%</td><td>0%</td><td>100%</td></tr>
+<tr><td>Na/na × emplumada</td><td>0%</td><td>50%</td><td>50%</td><td>50%</td></tr>
+<tr><td>Na/na × Na/na</td><td>25%</td><td>50%</td><td>25%</td><td>75%</td></tr>
+</table></div>
+<p>Usa la herramienta <b>Simulador de cruces</b> del menú para probar otras combinaciones.</p>
+<h3>Cómo saber si tu gallo es Na/Na</h3>
+<p>A simple vista, un ave Na/Na suele tener el cuello totalmente pelado y menos plumas en el cuerpo, y un ave Na/na suele conservar un mechón de plumas en la parte delantera del cuello. Pero no es infalible. La prueba segura: cruza el gallo con gallinas emplumadas. Si de 20 o más pollitos <b>todos</b> salen con cuello pelado, casi seguro es Na/Na. Si sale alguno con plumas, es Na/na.</p>
+<div class="box idea"><span class="bt">Idea clave</span><p>Con un gallo Na/Na puedes cruzarlo con gallinas emplumadas de buena postura o de buen peso y obtener 100% de hijos jalacunca, sumando la rusticidad del cuello pelado con lo que aportan esas gallinas.</p></div>
+`},
+{t:"Selección y registros", html:`
+<h3>Selecciona por lo que vendes</h3>
+<ul>
+<li><b>Si vendes huevos:</b> gallinas que ponen más y por más tiempo, que no pasan demasiado tiempo cluecas, con huevos de buen tamaño y cáscara firme.</li>
+<li><b>Si vendes carne:</b> machos que alcanzan buen peso a las 14–16 semanas, con buena pechuga y patas firmes.</li>
+<li><b>Siempre:</b> salud, rusticidad y docilidad.</li>
+</ul>
+<h3>Cómo identificar a tus aves</h3>
+<p>Usa anillos de colores o numerados en las patas, o bandas en el ala. Así puedes saber quién es quién.</p>
+<h3>Registros mínimos</h3>
+<div class="tbl"><table>
+<tr><th>Registro</th><th>Para qué</th></tr>
+<tr><td>Huevos por gallina (con nidos trampa o observando en los nidos)</td><td>Encontrar a tus mejores ponedoras</td></tr>
+<tr><td>Padre y madre de cada nidada</td><td>Saber qué cruces funcionan y evitar cruzar parientes</td></tr>
+<tr><td>Peso de los machos a las 12 y 16 semanas</td><td>Elegir los mejores para reproductores</td></tr>
+<tr><td>Enfermedades y tratamientos</td><td>Descartar aves que se enferman seguido</td></tr>
+</table></div>
+<p>Una forma práctica de identificar a la gallina que puso: revisar los nidos varias veces al día y ver quién está. Los nidos trampa (con una puerta que se cierra cuando entra la gallina) son más precisos pero exigen revisarlos seguido.</p>
+`},
+{t:"Consanguinidad y renovación", html:`
+<h3>El problema de cruzar parientes</h3>
+<p>Si cruzas siempre a tus propias aves entre sí, con los años aparecen problemas: menos fertilidad, más pollitos que no nacen, aves débiles, defectos en patas y pico, menos postura. A esto se le llama depresión por consanguinidad.</p>
+<h3>Cómo evitarla</h3>
+<ul>
+<li><b>Renueva los gallos</b> cada 1 o 2 años con gallos de otro criador o de otra línea, sanos y con buena información de origen.</li>
+<li><b>No cruces</b> padre con hija, madre con hijo ni hermanos.</li>
+<li>Mantén varios gallos y cambia su grupo de gallinas.</li>
+<li>Pon en cuarentena a cualquier ave nueva (módulo 9) antes de juntarla con tu lote.</li>
+</ul>
+<h3>Mejora a largo plazo</h3>
+<p>Cada año guarda como reproductores solo al mejor 20% a 30% de tus pollonas y gallitos, y vende el resto como carne. En pocas generaciones notarás un lote más parejo y productivo.</p>
+`}
+],
+tasks:["Definir la proporción de gallos y gallinas de tu lote reproductor","Comprar anillos e identificar a tus aves","Crear tu registro de postura por gallina","Planificar de dónde traerás gallos nuevos y cada cuánto"],
+quiz:[
+{q:"¿Cuántas gallinas por gallo se recomiendan?", o:["2 a 3","8 a 12","30","50"], a:1, e:"Buena fertilidad sin peleas ni gallinas lastimadas."},
+{q:"Cruzas un gallo Na/Na con gallinas emplumadas. ¿Qué porcentaje de hijos tendrá cuello pelado?", o:["25%","50%","75%","100%"], a:3, e:"Todos reciben una copia de Na del padre."},
+{q:"Cruzas dos aves Na/na. ¿Qué porcentaje saldrá con plumas en el cuello?", o:["0%","25%","50%","100%"], a:1, e:"25% Na/Na, 50% Na/na y 25% na/na."},
+{q:"¿Cómo evitas la consanguinidad?", o:["Cruzando hermanos","Renovando gallos de otro origen cada 1 o 2 años","Dando vitaminas","Teniendo un solo gallo para siempre"], a:1, e:"Así traes sangre nueva al lote."}
+]
+},
+{
+id:"m7", num:7, title:"Incubación",
+src:"Incubación natural y artificial en granjas pequeñas",
+intro:"La jalacunca criolla suele ser buena madre. Puedes aprovechar a las gallinas cluecas, usar una incubadora o combinar ambas. Aquí aprendes a hacerlo bien y a encontrar las fallas cuando no nacen.",
+key:["Huevos para incubar: limpios, sin lavar, de menos de 7 días, guardados a 15–18 °C.","Una gallina clueca incuba de 10 a 15 huevos en 21 días.","Incubadora: unos 37.5–37.8 °C, volteo varias veces al día hasta el día 18.","Revisa los huevos a contraluz al día 7 y al día 18."],
+lessons:[
+{t:"Huevos para incubar", html:`
+<h3>Cómo elegirlos</h3>
+<ul>
+<li>De tus mejores gallinas y gallos.</li>
+<li>Tamaño normal, ni muy pequeños ni dobles; forma regular; cáscara firme y lisa.</li>
+<li><b>Limpios de origen:</b> nidos limpios dan huevos limpios. No los laves: el agua arrastra bacterias por los poros de la cáscara. Si tienen algo de suciedad, lija en seco.</li>
+</ul>
+<h3>Cómo guardarlos</h3>
+<ul>
+<li>Lugar fresco, entre unos 15 y 18 °C, lejos del sol y de la cocina.</li>
+<li>Con la punta más ancha hacia arriba.</li>
+<li>Máximo unos 7 días: después, el porcentaje de nacimientos baja cada día.</li>
+<li>Si los guardas varios días, inclínalos o voltéalos una vez al día.</li>
+</ul>
+`},
+{t:"Incubación natural: la gallina clueca", html:`
+<h3>Cuándo una gallina está clueca</h3>
+<p>Se queda en el nido aunque no haya puesto, eriza las plumas, hace un sonido grave y picotea si la tocas. Deja de poner mientras incuba y cría.</p>
+<h3>Cómo prepararla</h3>
+<ul>
+<li>Muévela de noche a un nido aparte, tranquilo, oscuro y protegido de otras gallinas.</li>
+<li>Prueba 1 o 2 días con huevos de descarte: si sigue echada, ponle los huevos buenos.</li>
+<li>Ponle de 10 a 15 huevos, según su tamaño (que los cubra todos).</li>
+<li>Agua y alimento cerca del nido; un poco de arena o ceniza para que se bañe y controle piojos.</li>
+<li>Revisa que no tenga piojos ni ácaros antes de empezar: se los pasará a los pollitos.</li>
+</ul>
+<p>Los pollitos nacen hacia el día 21. La gallina los cría, los abriga y les enseña a comer.</p>
+<div class="box idea"><span class="bt">Ventaja y costo</span><p>La clueca incuba gratis y cría pollitos fuertes, pero esas semanas no pone. Si vendes huevos, una incubadora puede convenirte más; si tu negocio es pie de cría o carne, las cluecas son muy útiles.</p></div>
+`},
+{t:"Incubación artificial", html:`
+<h3>Condiciones de referencia (incubadora de aire forzado)</h3>
+<div class="tbl"><table>
+<tr><th>Días</th><th>Temperatura</th><th>Humedad relativa</th><th>Volteo</th></tr>
+<tr><td>1 a 18</td><td>37.5 a 37.8 °C</td><td>50% a 55%</td><td>Al menos 3 a 5 veces al día (impar), o automático</td></tr>
+<tr><td>19 a 21 (nacimiento)</td><td>37.2 a 37.5 °C</td><td>65% a 70%</td><td>Sin volteo</td></tr>
+</table></div>
+<p>Las incubadoras de aire quieto (sin ventilador) suelen trabajar con temperatura algo mayor medida arriba de los huevos. Sigue siempre el manual de tu equipo.</p>
+<h3>Buenas prácticas</h3>
+<ul>
+<li>Enciende la incubadora 24 horas antes para estabilizarla.</li>
+<li>Pon los huevos a temperatura ambiente antes de cargarlos.</li>
+<li>Calibra el termómetro: un error de 1 °C arruina la incubación.</li>
+<li>Ten un plan para cortes de luz (batería o generador; mantener cerrada la incubadora).</li>
+<li>No abras la incubadora durante el nacimiento.</li>
+<li>Saca a los pollitos cuando estén secos, a una criadora caliente.</li>
+</ul>
+`},
+{t:"Ovoscopia y problemas de nacimiento", html:`
+<h3>Revisar a contraluz</h3>
+<ul>
+<li><b>Día 7:</b> un huevo fértil muestra venas como una araña roja. Retira los claros (infértiles) y los que tienen un anillo rojo sin venas (embrión muerto).</li>
+<li><b>Día 18:</b> el huevo se ve oscuro casi entero, con la cámara de aire grande. Retira los que no se desarrollaron.</li>
+</ul>
+<h3>Lee tus resultados</h3>
+<div class="tbl"><table>
+<tr><th>Problema</th><th>Causas frecuentes</th></tr>
+<tr><td>Muchos huevos claros (infértiles)</td><td>Pocos gallos, gallos viejos o con problemas, consanguinidad, frío o calor extremo</td></tr>
+<tr><td>Embriones muertos en la primera semana</td><td>Huevos guardados mucho tiempo o mal guardados, temperatura incorrecta</td></tr>
+<tr><td>Pollitos que no rompen el cascarón</td><td>Humedad baja al final, temperatura, falta de volteo</td></tr>
+<tr><td>Pollitos débiles, ombligo húmedo</td><td>Temperatura alta, humedad alta, huevos sucios</td></tr>
+<tr><td>Nacimiento muy temprano o tardío</td><td>Temperatura alta (temprano) o baja (tardío)</td></tr>
+</table></div>
+<h3>Metas de referencia</h3>
+<ul>
+<li>Fertilidad: 85% o más de los huevos puestos.</li>
+<li>Nacimiento de los fértiles: 80% o más.</li>
+</ul>
+`}
+],
+tasks:["Preparar un lugar fresco para guardar huevos para incubar","Probar una gallina clueca con huevos de descarte","Si usarás incubadora, calibrar el termómetro","Hacer ovoscopia al día 7 y registrar fertilidad"],
+quiz:[
+{q:"¿Conviene lavar los huevos para incubar?", o:["Sí, con agua tibia","No; el agua mete bacterias por los poros","Solo con lejía","Siempre"], a:1, e:"Lija en seco si hace falta; mejor nidos limpios."},
+{q:"¿Cuántos días tarda en nacer un pollito?", o:["14","21","28","35"], a:1, e:"Unos 21 días."},
+{q:"Al día 7 ves un huevo sin venas, claro. ¿Qué es?", o:["Un huevo fértil sano","Un huevo infértil","Un pollito listo","Un huevo doble"], a:1, e:"Se retira de la incubadora."},
+{q:"Muchos huevos infértiles pueden deberse a...", o:["Exceso de gallos jóvenes","Pocos gallos o gallos con problemas","Demasiada luz","Agua limpia"], a:1, e:"Revisa la proporción y el estado de los gallos."}
+]
+},
+{
+id:"m8", num:8, title:"Crianza, recría y engorde",
+src:"Gestión de Negocios Avícolas (ESAN), curso 3, aplicado a aves de crecimiento lento",
+intro:"Del pollito al ave productiva hay de 4 a 6 meses. En ese tiempo decides qué aves serán reproductoras, cuáles irán a postura y cuáles a carne.",
+key:["Pollitos: calor de 32–33 °C al inicio, bajando cada semana hasta unas 4 a 6 semanas.","Separa machos y hembras hacia las 8 a 10 semanas.","Machos para carne: venta hacia las 14 a 16 semanas.","Pollonas: primera postura hacia las 20 a 24 semanas; no las apures."],
+lessons:[
+{t:"Cría de pollitos", html:`
+<h3>Con gallina o en criadora</h3>
+<p>Si la gallina cría a los pollitos, ella les da calor. Mantenla con sus pollitos en un corral protegido unos días, con agua poco profunda (que no se ahoguen) y alimento de inicio a su alcance.</p>
+<p>Si nacen en incubadora, necesitas una criadora:</p>
+<ul>
+<li><b>Temperatura</b> a la altura de los pollitos: 32–33 °C la primera semana, bajando unos 2–3 °C por semana. Las aves criollas emplumadas a medias, y más las jalacunca, necesitan calor algo más de tiempo en zonas frías: hasta unas 4 a 6 semanas.</li>
+<li><b>Cerco</b> para que no se alejen del calor.</li>
+<li><b>Cama seca</b> y papel con alimento los primeros días.</li>
+<li><b>Lee su comportamiento:</b> amontonados = frío; alejados y jadeando = calor; repartidos = bien.</li>
+</ul>
+<h3>Primeros cuidados</h3>
+<ul>
+<li>Vacunas que indique el veterinario (módulo 9).</li>
+<li>Agua limpia siempre; alimento de inicio.</li>
+<li>Protección total de gatos, ratas, perros y aves de rapiña.</li>
+</ul>
+`},
+{t:"Recría y separación", html:`
+<h3>De 6 a 10 semanas</h3>
+<ul>
+<li>Pasa a alimento de crecimiento y empieza a darles forraje picado.</li>
+<li>Sácalos al parque en horas templadas, poco a poco.</li>
+<li>Amplía el espacio a medida que crecen: el hacinamiento trae picaje y enfermedades.</li>
+</ul>
+<h3>Separa machos y hembras (8 a 10 semanas)</h3>
+<p>Los machos desarrollan cresta y barbillas más grandes y rojas, patas más gruesas y, más adelante, plumas puntiagudas en el lomo y la cola. Separarlos sirve para:</p>
+<ul>
+<li>Dar a cada grupo el alimento que necesita.</li>
+<li>Evitar peleas y montas tempranas.</li>
+<li>Elegir con calma a los futuros reproductores.</li>
+</ul>
+<h3>Primera selección</h3>
+<p>Marca a los mejores gallitos y pollonas (crecimiento, salud, forma) como posibles reproductores. El resto va a carne o a venta.</p>
+`},
+{t:"Engorde de machos", html:`
+<h3>Cómo engordar al gallo de chacra</h3>
+<ul>
+<li>Alimento de engorde o acabado más forraje, con acceso a parque.</li>
+<li>Peso de venta: según tu lote y lo que pida tu cliente. Como referencia, criollos puros rondan los 2 kg a las 13 semanas y criollos mejorados cerca de 2.8 kg (estudio en Cajamarca, 2020).</li>
+<li>Conversión esperada: unos 3 a 3.5 kg de alimento por kg de ave, mucho más que un pollo de engorde (1.6 a 1.8). Por eso el precio de venta tiene que ser mayor.</li>
+<li>Pesa una muestra cada 2 semanas desde la semana 10.</li>
+</ul>
+<h3>Cuándo vender</h3>
+<p>Cada semana extra sube el peso, pero también el alimento por kilo, y los gallos empiezan a pelear y a cantar. Para la mayoría de clientes, vender entre las 14 y 16 semanas equilibra peso, calidad de carne y costo.</p>
+<div class="box ojo"><span class="bt">Venta de carne</span><p>Para vender carne, beneficia en un centro autorizado y respeta los periodos de retiro de cualquier medicamento.</p></div>
+`},
+{t:"Pollonas, postura y descarte", html:`
+<h3>Desarrollo de pollonas</h3>
+<ul>
+<li>Alimento de desarrollo, sin calcio extra hasta que empiecen a poner.</li>
+<li>No las engordes: una pollona gorda pone peor.</li>
+<li>Nidos listos unas semanas antes de la primera postura.</li>
+<li>Primera postura hacia las 20 a 24 semanas (puede ser más tarde en criollas puras o en invierno).</li>
+</ul>
+<h3>La luz</h3>
+<p>Las gallinas ponen más con días largos. En los meses de días cortos la postura baja. Algunos criadores agregan luz artificial temprano en la mañana para completar unas 14 a 16 horas de luz al día. Nunca reduzcas la luz de golpe a gallinas en postura.</p>
+<h3>Cuándo descartar una gallina</h3>
+<ul>
+<li>Pone muy poco: cresta pálida y seca, huesos de la pelvis juntos, abdomen pequeño y duro.</li>
+<li>Pasa clueca demasiado seguido y no la necesitas para incubar.</li>
+<li>Tiene 3 años o más y su postura cayó.</li>
+<li>Se enferma con frecuencia.</li>
+</ul>
+<p>Las gallinas descartadas se venden como gallina para caldo. Reponer cada año alrededor de un tercio del lote mantiene la postura alta.</p>
+<div class="box granja"><span class="bt">Señales de una buena ponedora</span><p>Cresta grande, roja y brillante; huesos de la pelvis separados (caben 2 o 3 dedos); abdomen amplio y blando; ojos vivos.</p></div>
+`}
+],
+tasks:["Preparar la criadora o el corral de la gallina con sus pollitos","Definir la semana de separación de machos y hembras","Pesar una muestra de machos cada 2 semanas desde la semana 10","Revisar a tus gallinas y marcar las candidatas a descarte"],
+quiz:[
+{q:"¿A qué temperatura empiezan los pollitos en la criadora?", o:["20 a 22 °C","25 °C","32 a 33 °C","40 °C"], a:2, e:"Y se baja de a poco cada semana."},
+{q:"¿Cuándo conviene separar machos y hembras?", o:["Al nacer","Hacia las 8 a 10 semanas","Al año","Nunca"], a:1, e:"Cuando ya se distinguen y antes de que peleen o monten."},
+{q:"¿Por qué el pollo criollo necesita un precio mayor que el pollo de engorde?", o:["Por el color","Porque usa mucho más alimento por kilo y tarda más","Porque pesa más","No lo necesita"], a:1, e:"Conversión de 3 a 3.5 frente a 1.6 a 1.8."},
+{q:"¿Cuál es una señal de buena ponedora?", o:["Cresta pálida y seca","Huesos de la pelvis separados y abdomen blando","Abdomen duro y pequeño","Que está siempre clueca"], a:1, e:"Indica que está en postura activa."}
+]
+},
+{
+id:"m9", num:9, title:"Sanidad y bioseguridad en semilibertad",
+src:"Gestión de Negocios Avícolas (ESAN), curso 3, aplicado a crianza al aire libre",
+intro:"Las aves al aire libre tienen más contacto con aves silvestres, parásitos y depredadores. Su rusticidad ayuda, pero no las protege de todo. El plan sanitario lo define un médico veterinario; aquí aprendes lo que te toca hacer a ti.",
+key:["Vacuna contra Newcastle y viruela aviar, y otras según indique el veterinario.","Desparasita según análisis o indicación veterinaria, no por costumbre.","Cuarentena de 2 a 3 semanas para cualquier ave nueva.","En emergencia sanitaria por influenza aviar, encierra a tus aves y cumple lo que diga SENASA."],
+lessons:[
+{t:"Enfermedades frecuentes", html:`
+<div class="tbl"><table>
+<tr><th>Problema</th><th>Señales</th><th>Prevención</th></tr>
+<tr><td>Newcastle (notificación obligatoria)</td><td>Problemas respiratorios, cuello torcido, diarrea verde, muertes</td><td>Vacunación periódica y bioseguridad</td></tr>
+<tr><td>Influenza aviar (notificación obligatoria)</td><td>Muerte súbita masiva, crestas moradas, hinchazón de cabeza</td><td>Evitar contacto con aves silvestres; encierro en emergencias</td></tr>
+<tr><td>Viruela aviar</td><td>Costras en cresta y cara, a veces placas en la boca</td><td>Vacunación; control de mosquitos</td></tr>
+<tr><td>Marek</td><td>Parálisis de patas o alas, tumores, en aves jóvenes</td><td>Vacuna al primer día (en incubadora o granja)</td></tr>
+<tr><td>Coriza y otras respiratorias</td><td>Cara hinchada, secreción nasal con mal olor, estornudos</td><td>Buena ventilación, no mezclar edades, cuarentena</td></tr>
+<tr><td>Coccidiosis</td><td>Pollitos decaídos, diarrea con sangre</td><td>Cama seca, rotación de potreros, prevención indicada por el veterinario</td></tr>
+<tr><td>Parásitos internos (lombrices)</td><td>Adelgazamiento, menos postura, diarrea</td><td>Rotación de potreros, desparasitación según indicación</td></tr>
+<tr><td>Piojos y ácaros</td><td>Plumas dañadas, picor, aves pálidas, menos postura</td><td>Revisión frecuente, limpieza de perchas y nidos, baño de tierra</td></tr>
+</table></div>
+<p>La tabla sirve para saber cuándo llamar al veterinario, no para diagnosticar por tu cuenta.</p>
+`},
+{t:"Plan sanitario básico", html:`
+<h3>Lo que acuerdas con tu veterinario</h3>
+<ul>
+<li><b>Calendario de vacunas</b> para pollitos, recría y reproductores, según las enfermedades de tu zona.</li>
+<li><b>Control de parásitos:</b> idealmente con análisis de heces, para desparasitar cuando hace falta y con el producto correcto.</li>
+<li><b>Qué hacer con aves enfermas</b> y a quién llamar.</li>
+</ul>
+<h3>Cómo vacunar bien</h3>
+<ul>
+<li>Vacunas guardadas en frío, usadas antes de su vencimiento.</li>
+<li>En agua: sin cloro ni desinfectantes, con el estabilizador que te indiquen, y que las aves la tomen toda en 1 a 2 horas.</li>
+<li>Por gota en el ojo o por punción en el ala (viruela): aplicada ave por ave, sin saltarse ninguna.</li>
+<li>Anota fecha, vacuna, lote del producto y aves vacunadas.</li>
+</ul>
+<h3>Medicamentos</h3>
+<p>Solo con receta veterinaria. Respeta el periodo de retiro: durante ese tiempo no vendas huevos ni carne de las aves tratadas.</p>
+`},
+{t:"Bioseguridad al aire libre", html:`
+<h3>Medidas que sí funcionan</h3>
+<ul>
+<li><b>Malla o cobertura</b> en el gallinero y, si puedes, en parte del parque: reduce el contacto con aves silvestres, que traen influenza aviar y otras enfermedades.</li>
+<li><b>Comederos y bebederos dentro o bajo techo</b>: no atraen palomas ni gorriones.</li>
+<li><b>Cuarentena de 2 a 3 semanas</b> para cualquier ave nueva, en un lugar separado, antes de juntarla con tu lote.</li>
+<li><b>No mezcles</b> tus aves con las de vecinos, ni con patos o aves de pelea.</li>
+<li><b>Calzado exclusivo</b> o pediluvio para entrar al gallinero; restringe visitas.</li>
+<li><b>Control de roedores</b> y de depredadores.</li>
+<li><b>Aves muertas:</b> retíralas el mismo día y disponlas correctamente (compostaje o entierro con cal, según indique la autoridad).</li>
+<li><b>Limpieza</b> del gallinero y cambio de cama periódicos; perchas y nidos revisados contra ácaros.</li>
+</ul>
+<div class="box ojo"><span class="bt">Influenza aviar</span><p>Cuando SENASA declara una emergencia sanitaria, suele ordenar medidas como mantener a las aves de corral y de traspatio confinadas, restringir su movilización y prohibir ferias. Cúmplelas: una granja al aire libre es de las más expuestas. Si ves mortalidad alta y repentina, aísla y notifica de inmediato a SENASA.</p></div>
+`},
+{t:"Observación diaria y decisiones", html:`
+<h3>Rutina de observación</h3>
+<ul>
+<li><b>Al abrir el gallinero:</b> ¿todas salen? ¿alguna se queda echada?</li>
+<li><b>Al dar de comer:</b> ¿todas comen con ganas?</li>
+<li><b>En los nidos:</b> cantidad de huevos, cáscaras, huevos rotos o comidos.</li>
+<li><b>En la tarde:</b> conteo al encerrar. Si falta alguna, búscala: puede haber un depredador o un ave enferma escondida.</li>
+<li><b>Una vez por semana:</b> revisa a algunas aves en la mano: plumas (piojos), cresta, ojos, peso, heces.</li>
+</ul>
+<h3>Si algo anda mal</h3>
+<ol>
+<li>Separa a las aves enfermas.</li>
+<li>Revisa agua, alimento, frío o calor.</li>
+<li>Anota signos, edad y número de aves afectadas.</li>
+<li>Llama al veterinario. Si hay muertes repentinas en varias aves o signos nerviosos o respiratorios graves, notifica a SENASA y no muevas ni vendas aves.</li>
+</ol>
+<h3>Problemas de manejo frecuentes</h3>
+<ul>
+<li><b>Picaje:</b> aves que se picotean entre sí. Más espacio, menos luz intensa, entretenimiento (forraje colgado), revisar alimento y retirar a las heridas.</li>
+<li><b>Huevos comidos:</b> recoge varias veces al día, más nidos, oscurece los nidos, revisa calcio.</li>
+</ul>
+`}
+],
+tasks:["Acordar con un veterinario el calendario de vacunas y desparasitación","Preparar un corral de cuarentena","Cubrir comederos y bebederos y revisar mallas","Hacer la revisión semanal de aves en la mano"],
+quiz:[
+{q:"¿Contra qué enfermedad se vacuna casi siempre a las gallinas de traspatio?", o:["Gripe humana","Newcastle","Rabia","Ninguna"], a:1, e:"Es una de las más graves y de notificación obligatoria."},
+{q:"¿Cuánto debe durar la cuarentena de un ave nueva?", o:["1 hora","2 a 3 semanas","1 año","No hace falta"], a:1, e:"Así detectas enfermedades antes de que contagien a tu lote."},
+{q:"¿Por qué las aves en semilibertad tienen más riesgo de influenza aviar?", o:["Porque comen pasto","Por el contacto con aves silvestres","Por la luz","Por el gallo"], a:1, e:"Las aves silvestres pueden portar el virus."},
+{q:"Encuentras huevos comidos en los nidos. ¿Qué haces?", o:["Nada","Recoger más seguido, más nidos, oscurecerlos y revisar calcio","Quitar los nidos","Dar más luz"], a:1, e:"Son medidas que cortan el hábito."}
+]
+},
+{
+id:"m10", num:10, title:"Números, riesgos y plan de negocio",
+src:"Planes de Negocios para Proyectos Avícolas (ESAN), cursos 5 y 6, aplicado a la jalacunca",
+intro:"Un lote de doble propósito tiene varias fuentes de ingreso y varios costos que se cruzan. Aquí los ordenas, los pones en la calculadora y armas tu plan de negocio.",
+key:["El alimento es el costo principal; la postura por gallina es tu indicador más importante.","Calcula el resultado por año: el negocio es continuo, no por campaña.","Con precios de mercado común no alcanza; necesitas precio de chacra.","Empieza pequeño, mide un año y crece con ventas reales."],
+lessons:[
+{t:"Costos e indicadores", html:`
+<h3>Dónde se va el dinero</h3>
+<ul>
+<li><b>Alimento de adultos</b> (gallinas y gallos), todo el año.</li>
+<li><b>Alimento de crianza</b> de pollitos hasta su venta o hasta que ponen.</li>
+<li><b>Sanidad:</b> vacunas, desparasitantes, veterinario.</li>
+<li><b>Otros:</b> cama, luz, agua, gas o energía de la criadora, beneficio, empaques, transporte.</li>
+<li><b>Mano de obra</b>, aunque sea la tuya o la de tu familia.</li>
+<li><b>Depreciación</b> del gallinero, cercos, incubadora y equipos.</li>
+</ul>
+<h3>Tus indicadores</h3>
+<div class="tbl"><table>
+<tr><th>Indicador</th><th>Cómo se calcula</th><th>Para qué</th></tr>
+<tr><td>Postura</td><td>Huevos del día ÷ gallinas × 100</td><td>Saber si tu lote produce lo esperado</td></tr>
+<tr><td>Huevos por gallina al año</td><td>Huevos del año ÷ gallinas promedio</td><td>Comparar años y seleccionar</td></tr>
+<tr><td>Fertilidad y nacimientos</td><td>Módulo 7</td><td>Controlar la reproducción</td></tr>
+<tr><td>Mortalidad de crianza</td><td>Muertos ÷ pollitos nacidos × 100</td><td>Detectar problemas de cría</td></tr>
+<tr><td>Costo de alimento por huevo</td><td>Alimento de adultos ÷ huevos producidos</td><td>Saber el precio mínimo del huevo</td></tr>
+<tr><td>Costo por ave vendida</td><td>Alimento y costos de crianza ÷ aves vendidas</td><td>Saber el precio mínimo del pollo</td></tr>
+</table></div>
+`},
+{t:"Cuánto se puede ganar", html:`
+<h3>El ejemplo de la calculadora</h3>
+<p>Con 40 gallinas y 4 gallos, 160 huevos por gallina al año, 5% de los huevos a incubar, huevo de chacra a S/ 0.90, gallo de chacra vivo a S/ 40, pollona a S/ 30 y gallina para caldo a S/ 35, la calculadora da unos <b>S/ 820 al año</b> (unos S/ 70 al mes) después de pagar alimento, otros gastos, S/ 200 mensuales de mano de obra y la depreciación. Es un ingreso complementario, no un sueldo. Y en el escenario pesimista pierde.</p>
+<h3>Qué dicen los otros modelos</h3>
+<ul>
+<li><b>Solo huevo de chacra</b> con 40 gallinas casi no alcanza: los costos fijos (tu tiempo, cercos, otros gastos) se reparten entre pocas gallinas. Necesitas más gallinas, mejor precio o más huevos por gallina.</li>
+<li><b>Incubar más y vender aves</b> (gallos de chacra, pollonas, pie de cría) puede dejar varias veces más, porque cada ave criada se vende a bastante más de lo que come. Pero solo si <b>tienes clientes</b> para cientos de aves al año a esos precios. La calculadora te muestra cuántas aves tendrías que vender: si no tienes a quién, ese dinero no existe.</li>
+</ul>
+<p>Lo que más mueve el resultado:</p>
+<ul>
+<li><b>Huevos por gallina:</b> pasar de 130 a 170 huevos al año, con selección y buen manejo, cambia mucho el resultado.</li>
+<li><b>Precio:</b> vender directo al consumidor o a restaurantes, no al acopiador.</li>
+<li><b>Escala:</b> los costos fijos (cercos, incubadora, tu tiempo) pesan menos con 100 gallinas que con 40.</li>
+<li><b>Pie de cría:</b> si tu lote es bueno y sano, vender pollonas y gallos seleccionados deja más que venderlos como carne.</li>
+<li><b>Alimento:</b> buen pastoreo, nada de desperdicio y no criar más aves de las que puedes vender.</li>
+</ul>
+<div class="box granja"><span class="bt">Úsalo ya</span><p>Abre la <b>calculadora</b> del menú, cambia los valores de ejemplo por los precios de tu zona y prueba los modelos "Huevo de chacra", "Carne y caldo" y "Pie de cría".</p></div>
+<div class="box ojo"><span class="bt">Cuidado</span><p>Criar machos 4 meses para venderlos al precio del pollo común casi siempre da pérdida: comen mucho más por kilo. O consigues precio de chacra, o incubas menos y vendes huevo.</p></div>
+`},
+{t:"Normas, financiamiento y riesgos", html:`
+<h3>Formalización</h3>
+<ul>
+<li><b>RUC</b> y comprobantes si venderás a restaurantes o tiendas.</li>
+<li><b>SENASA:</b> pregunta en tu oficina regional qué registro aplica a tu granja y a la venta de pie de cría.</li>
+<li><b>Beneficio</b> en centro autorizado para vender carne.</li>
+<li><b>Municipalidad:</b> zonificación y licencia si corresponde.</li>
+<li>Las reglas tributarias cambian: confirma régimen e IGV con un contador. No soy asesor legal ni tributario.</li>
+</ul>
+<h3>Financiamiento</h3>
+<p>Para empezar con 30 a 60 aves, lo sano es usar ahorros o apoyo familiar. Para crecer, revisa Agrobanco, cajas municipales y rurales (compara la TCEA) y fondos concursables para asociaciones de productores.</p>
+<h3>Riesgos principales</h3>
+<div class="tbl"><table>
+<tr><th>Riesgo</th><th>Cómo mitigarlo</th></tr>
+<tr><td>Brote de Newcastle o influenza aviar</td><td>Vacunación, malla, cuarentena, encierro en emergencias</td></tr>
+<tr><td>Depredadores y robos</td><td>Cercos firmes, encierro nocturno, conteo diario</td></tr>
+<tr><td>Frío en la sierra</td><td>Gallinero abrigado, cama seca</td></tr>
+<tr><td>Baja postura</td><td>Selección, buena alimentación, luz, descarte a tiempo</td></tr>
+<tr><td>No vender lo que produces</td><td>Clientes antes que aves; incubar según pedidos</td></tr>
+<tr><td>Consanguinidad</td><td>Renovar gallos</td></tr>
+</table></div>
+`},
+{t:"Tu plan de negocio", html:`
+<h3>Usa la plantilla del menú</h3>
+<p>La sección <b>Mi plan de negocio</b> tiene 10 partes. Llénalas con lo que trabajaste en cada módulo:</p>
+<ol>
+<li>Resumen (al final).</li>
+<li>Propuesta de valor (módulo 2).</li>
+<li>Mercado y competencia (módulo 2).</li>
+<li>Marca y venta (módulo 3).</li>
+<li>Instalaciones y sistema (módulo 4).</li>
+<li>Alimentación, reproducción y crianza (módulos 5 a 8).</li>
+<li>Sanidad y bioseguridad (módulo 9).</li>
+<li>Organización y aspectos legales.</li>
+<li>Números (calculadora).</li>
+<li>Riesgos y cronograma.</li>
+</ol>
+<h3>Cronograma tipo para empezar</h3>
+<ul class="timeline">
+<li><b>Mes 1:</b> investigación de mercado, visitas a criadores, diseño del gallinero.</li>
+<li><b>Mes 2:</b> construcción, veterinario, compra de aves con cuarentena.</li>
+<li><b>Meses 3 a 6:</b> producción de huevos, primeras ventas, registros por gallina.</li>
+<li><b>Meses 4 a 8:</b> primeras incubaciones según pedidos; engorde de machos.</li>
+<li><b>Mes 12:</b> evaluación anual: huevos por gallina, ventas, utilidad; selección y renovación de gallos.</li>
+</ul>
+<div class="box idea"><span class="bt">Para cerrar</span><p>La jalacunca es un negocio de paciencia: cada año, con buena selección y clientes fieles, tu lote produce más y tu marca vale más.</p></div>
+`}
+],
+tasks:["Listar tus costos anuales","Poner tus precios reales en la calculadora","Probar los tres modelos de la calculadora","Llenar tu plan de negocio","Presentar tu plan en 3 minutos a alguien de confianza"],
+quiz:[
+{q:"¿Cuál es tu indicador más importante en un lote de doble propósito?", o:["El color de las plumas","Los huevos por gallina al año","El número de gallos","La altura del gallinero"], a:1, e:"La postura define buena parte de los ingresos y del costo por huevo."},
+{q:"¿Por qué el resultado se calcula por año?", o:["Porque es más fácil","Porque el negocio es continuo, con reproducción propia","Porque lo pide SUNAT","No se calcula por año"], a:1, e:"A diferencia del pollo de engorde, no hay campañas cortas."},
+{q:"Criar machos 4 meses y venderlos al precio del pollo común suele...", o:["Dar mucha ganancia","Dar pérdida","No cambiar nada","Ser obligatorio"], a:1, e:"Comen mucho más por kilo que un pollo de engorde."},
+{q:"¿Qué debe ir primero?", o:["Comprar muchas aves","Conseguir clientes y luego dimensionar","Construir un galpón grande","Incubar todo lo posible"], a:1, e:"Produce según lo que puedes vender."}
+]
+}
+];
+
+const GLOSSARY = [
+["Arenilla (grit)","Piedritas que el ave guarda en la molleja para triturar granos."],
+["Ácaros y piojos","Parásitos externos que viven en plumas, perchas y nidos."],
+["Clueca","Gallina que deja de poner y se echa a incubar huevos."],
+["Conchuela","Conchilla marina molida que se da a las ponedoras como fuente de calcio."],
+["Consanguinidad","Cruce entre parientes; con el tiempo reduce fertilidad, salud y producción."],
+["Conversión alimenticia","Kg de alimento por kg de peso ganado."],
+["Cuarentena","Aislamiento de aves nuevas por 2 a 3 semanas antes de juntarlas con el lote."],
+["Descarte","Ave que se retira del lote por baja producción, edad o salud; se vende para carne."],
+["Doble propósito","Ave criada para dar huevos y carne."],
+["Fertilidad","Porcentaje de huevos incubados que tienen embrión."],
+["Gen Na","Gen dominante que causa el cuello pelado y menos plumas en el cuerpo."],
+["Jalacunca","Gallina de cuello pelado; del quechua q'ala (pelado) y kunka (cuello)."],
+["Nido trampa","Nido con puerta que encierra a la gallina para saber quién puso."],
+["Ovoscopia","Revisar el huevo a contraluz para ver si es fértil y cómo se desarrolla."],
+["Periodo de retiro","Tiempo tras un medicamento en que no se venden huevos ni carne de esas aves."],
+["Picaje","Hábito de picotearse entre aves; causa heridas y pérdidas."],
+["Pie de cría","Aves seleccionadas (o sus huevos y pollitos) que se venden para reproducción."],
+["Pollona","Hembra joven que todavía no pone."],
+["Postura","Porcentaje de gallinas que ponen en un día."],
+["Potrero","Sector cercado del parque que se usa por turnos."],
+["Rotación","Cambiar a las aves de potrero para que el pasto descanse y se corte el ciclo de parásitos."],
+["Semilibertad","Sistema con gallinero cerrado y parque cercado para pastorear de día."],
+["TCEA","Tasa de costo efectivo anual: costo real de un crédito."]
+];
+
+const PLAN_FIELDS = [
+{id:"resumen", t:"1. Resumen ejecutivo", h:"Escríbelo al final: qué harás, para quién, con cuántas aves, cuánto necesitas y cuánto esperas ganar al año."},
+{id:"propuesta", t:"2. Propuesta de valor", h:"'Ofrezco [producto] a [cliente] que necesita [necesidad], y me diferencio porque [razón]'."},
+{id:"mercado", t:"3. Mercado y competencia", h:"Precios de gallina criolla, huevo de chacra y pie de cría en tu zona; clientes confirmados; competidores."},
+{id:"marketing", t:"4. Marca y venta", h:"Nombre, promesa honesta, productos, precios, canales y cómo te darás a conocer."},
+{id:"instalaciones", t:"5. Instalaciones y sistema", h:"Gallinero, parque, potreros, rotación y adaptación a tu clima."},
+{id:"produccion", t:"6. Alimentación, reproducción y crianza", h:"Alimento por etapa, forrajes, lote reproductor, incubación, separación, engorde, descarte y selección."},
+{id:"sanidad", t:"7. Sanidad y bioseguridad", h:"Veterinario, vacunas, desparasitación, cuarentena, malla y plan ante emergencias."},
+{id:"organizacion", t:"8. Organización y aspectos legales", h:"Quién hace qué, rutina diaria, RUC, SENASA, beneficio autorizado."},
+{id:"finanzas", t:"9. Números", h:"Inversión, ingresos y costos anuales, utilidad, recuperación y escenario pesimista. Usa la calculadora."},
+{id:"riesgos", t:"10. Riesgos y cronograma", h:"Tus 5 riesgos principales con su mitigación y los pasos con fechas."}
+];
+
+MODULES.forEach(m=>{ m.part="A"; });
+</script>
+<script>
+(function(){
+const KEY = "avicurso-jalacunca:v1";
+let S = {read:{}, quiz:{}, tasks:{}, calc:null, plan:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+const $ = (s, r=document) => r.querySelector(s);
+const main = $("#main"), nav = $("#nav"), aside = $("#sidebar"), toggle = $("#menuToggle");
+let eggId = 0;
+let current = {view:"inicio", lesson:0};
+
+function egg(pct, cls){
+  const id = "e" + (eggId++);
+  const h = Math.round(24 * Math.max(0, Math.min(1, pct)));
+  return `<svg class="${cls||"egg"}" viewBox="0 0 20 26" aria-hidden="true">
+    <defs><clipPath id="${id}"><path d="M10 1C5.2 1 1.5 9 1.5 15.2a8.5 8.5 0 0 0 17 0C18.5 9 14.8 1 10 1z"/></clipPath></defs>
+    <rect x="0" y="0" width="20" height="26" fill="var(--surface)" clip-path="url(#${id})"/>
+    <rect x="0" y="${26-h}" width="20" height="${h}" fill="var(--yolk)" clip-path="url(#${id})"/>
+    <path d="M10 1C5.2 1 1.5 9 1.5 15.2a8.5 8.5 0 0 0 17 0C18.5 9 14.8 1 10 1z" fill="none" stroke="var(--shell)" stroke-width="1.4"/>
+  </svg>`;
+}
+
+function modProgress(m){
+  const read = (S.read[m.id]||[]).length;
+  const q = S.quiz[m.id]||{};
+  const quizDone = Object.keys(q).length >= m.quiz.length ? 1 : 0;
+  return (read + quizDone) / (m.lessons.length + 1);
+}
+function totalProgress(){
+  return MODULES.reduce((a,m)=>a+modProgress(m),0) / MODULES.length;
+}
+
+const PARTS = [["A","Módulos"]];
+function renderNav(){
+  let h = `<div class="nav-group">Empieza aquí</div>
+  <button class="nav-btn" data-go="inicio" ${current.view==="inicio"?'aria-current="page"':""}>${egg(totalProgress())}<span>Inicio y cómo usar el curso</span></button>
+`;
+  PARTS.forEach(([p,label])=>{
+    h += `<div class="nav-group">${label}</div>`;
+    MODULES.filter(m=>m.part===p).forEach(m=>{
+      h += `<button class="nav-btn" data-go="${m.id}" ${current.view===m.id?'aria-current="page"':""}>${egg(modProgress(m))}<span class="num">${m.num}</span><span>${m.title}</span></button>`;
+    });
+  });
+  h += `<div class="nav-group">Herramientas</div>
+  <button class="nav-btn" data-go="calc" ${current.view==="calc"?'aria-current="page"':""}><span class="num">S/</span><span>Calculadora de doble propósito</span></button>
+  <button class="nav-btn" data-go="cruces" ${current.view==="cruces"?'aria-current="page"':""}><span class="num">✕</span><span>Simulador de cruces</span></button>
+  <button class="nav-btn" data-go="plan" ${current.view==="plan"?'aria-current="page"':""}><span class="num">✎</span><span>Mi plan de negocio</span></button>
+  <button class="nav-btn" data-go="glosario" ${current.view==="glosario"?'aria-current="page"':""}><span class="num">Aa</span><span>Glosario</span></button>`;
+  nav.innerHTML = h;
+}
+
+function go(view, lesson){
+  current = {view, lesson: lesson||0};
+  S.last = view; save();
+  render();
+  aside.classList.remove("open"); toggle.setAttribute("aria-expanded","false");
+  window.scrollTo(0,0);
+  main.focus({preventScroll:true});
+}
+
+document.addEventListener("click", e=>{
+  const g = e.target.closest("[data-go]");
+  if (g){ e.preventDefault(); go(g.dataset.go); }
+});
+toggle.addEventListener("click", ()=>{
+  const open = aside.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", open ? "true":"false");
+});
+
+/* ---------- Inicio ---------- */
+function viewInicio(){
+  const p = Math.round(totalProgress()*100);
+  const card = m=>`<button data-go="${m.id}">${egg(modProgress(m))}<strong>${m.num}. ${m.title}</strong><span>${m.lessons.length} lecciones y quiz</span></button>`;
+  const cards = PARTS.map(([p,label])=>`<h3 style="margin-top:1.6rem">${label}</h3><div class="map">${MODULES.filter(m=>m.part===p).map(card).join("")}</div>`).join("");
+  return `<section class="hero">
+    <div>
+      <h1>De cero a tu granja de gallinas jalacunca</h1>
+      <p class="lead">Un curso práctico para criar gallinas de cuello pelado de doble propósito en semilibertad: huevo de chacra, gallo de chacra, gallina para caldo y pie de cría. Aplica los temas de los diplomas avícolas de ESAN a una granja pequeña en el Perú.</p>
+      <div class="row">
+        <button class="btn" data-go="${S.last && S.last.startsWith("m") ? S.last : "m1"}">${p>0?"Continuar el curso":"Empezar el módulo 1"}</button>
+        <button class="btn ghost" data-go="calc">Abrir la calculadora</button>
+      </div>
+    </div>
+    <div>${egg(totalProgress(),"hero-egg")}<p class="muted" style="text-align:center;font-family:var(--display);margin-top:.3rem">${p}% completado</p></div>
+  </section>
+  <div class="reading">
+    <h2>Cómo usar este curso</h2>
+    <p>Cada módulo tiene lecciones cortas, recuadros con ideas clave, tareas para hacer en el campo y un quiz de repaso. El huevo al lado de cada módulo se llena a medida que marcas lecciones como leídas y respondes el quiz. Tu avance, tus respuestas y tu plan se guardan en este navegador.</p>
+    <p>El orden recomendado es del 1 al 10: primero conoces a la jalacunca y su mercado, luego cómo venderla, después cómo criarla, reproducirla y cuidarla y, al final, los números y el plan.</p><p>Las herramientas del menú te acompañan: la <b>calculadora de doble propósito</b> para ver el resultado anual de tu lote, el <b>simulador de cruces</b> para planificar tus apareamientos y la <b>plantilla</b> para escribir tu plan de negocio.</p>
+    <div class="box ojo"><span class="bt">Antes de empezar</span><p>Las cifras técnicas y de precios son referencias para aprender. Reemplázalas siempre por cotizaciones reales de tu zona, la guía de manejo de tu línea genética y la asesoría de un médico veterinario y un contador.</p></div>
+  </div>
+  <h2 style="margin-top:2rem">Mapa del curso</h2>
+  ${cards}`;
+}
+
+/* ---------- Módulo ---------- */
+function viewModule(m){
+  const li = current.lesson;
+  const L = m.lessons[li];
+  const read = S.read[m.id]||[];
+  const tabs = m.lessons.map((l,i)=>`<button role="tab" aria-selected="${i===li}" class="${read.includes(i)?"done":""}" data-lesson="${i}">${i+1}. ${l.t}</button>`).join("");
+  const isRead = read.includes(li);
+  const nextLabel = li < m.lessons.length-1 ? "Marcar como leída y seguir" : "Marcar como leída e ir al quiz";
+  const tasks = S.tasks[m.id]||[];
+  const idx = MODULES.indexOf(m);
+  return `<header class="mod-head">
+      <div class="bignum" aria-hidden="true">${m.num}</div>
+      <div class="src">Basado en: ${m.src}</div>
+      <h2>${m.title}</h2>
+      <p class="muted" style="margin:0">${m.intro}</p>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Lecciones">${tabs}</div>
+    <article class="lesson reading" aria-live="polite">${L.html}</article>
+    <div class="lesson-foot reading">
+      <button class="btn ghost small" data-lesson="${li-1}" ${li===0?"disabled":""}>Lección anterior</button>
+      <button class="btn small" id="markRead">${isRead && li===m.lessons.length-1 ? "Ir al quiz" : nextLabel}</button>
+    </div>
+    ${m.key?`<section class="panel reading keypanel"><h3>Lo esencial del módulo</h3><ul>${m.key.map(x=>`<li>${x}</li>`).join("")}</ul></section>`:""}
+    <section class="panel reading" id="tareas">
+      <h3>Tareas de campo</h3>
+      <p class="muted">Lo que aprendes se vuelve real cuando lo haces. Marca cada tarea al completarla.</p>
+      <div class="tasks">${m.tasks.map((t,i)=>`<label><input type="checkbox" data-task="${i}" ${tasks[i]?"checked":""}><span>${t}</span></label>`).join("")}</div>
+    </section>
+    <section class="panel reading" id="quiz">
+      <h3>Quiz del módulo</h3>
+      <div id="quizBody"></div>
+    </section>
+    <div class="lesson-foot reading">
+      ${idx>0?`<button class="btn ghost small" data-go="${MODULES[idx-1].id}">Módulo ${idx}</button>`:"<span></span>"}
+      ${idx<MODULES.length-1?`<button class="btn small" data-go="${MODULES[idx+1].id}">Módulo ${idx+2}: ${MODULES[idx+1].title}</button>`:`<button class="btn small" data-go="plan">Ir a mi plan de negocio</button>`}
+    </div>`;
+}
+
+function renderQuiz(m){
+  const box = $("#quizBody"); if(!box) return;
+  const ans = S.quiz[m.id]||{};
+  let correct = 0, answered = 0;
+  box.innerHTML = m.quiz.map((q,qi)=>{
+    const a = ans[qi];
+    const done = a !== undefined;
+    if(done){ answered++; if(a===q.a) correct++; }
+    const opts = q.o.map((o,oi)=>{
+      let c = "opt";
+      if(done && oi===q.a) c+=" ok";
+      if(done && oi===a && a!==q.a) c+=" bad";
+      return `<button class="${c}" data-q="${qi}" data-o="${oi}" ${done?"disabled":""}>${o}</button>`;
+    }).join("");
+    const fb = done ? `<div class="fb"><b>${a===q.a?"Correcto.":"No exactamente."}</b> ${q.e}</div>` : "";
+    return `<div class="q"><p>${qi+1}. ${q.q}</p><div class="opts">${opts}</div>${fb}</div>`;
+  }).join("") + (answered===m.quiz.length ? `<p class="score">Resultado: ${correct} de ${m.quiz.length}. <button class="btn ghost small" id="retry">Volver a intentar</button></p>` : "");
+  box.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    const qi=+b.dataset.q, oi=+b.dataset.o;
+    S.quiz[m.id] = S.quiz[m.id]||{}; S.quiz[m.id][qi]=oi; save();
+    renderQuiz(m); renderNav();
+  }));
+  const r = $("#retry"); if(r) r.addEventListener("click",()=>{ S.quiz[m.id]={}; save(); renderQuiz(m); renderNav(); });
+}
+
+function bindModule(m){
+  main.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>{
+    const i = +b.dataset.lesson; if(i<0) return;
+    current.lesson = i; render(); $(".tabs").scrollIntoView({block:"start"});
+  }));
+  $("#markRead").addEventListener("click",()=>{
+    const r = S.read[m.id] = S.read[m.id]||[];
+    if(!r.includes(current.lesson)) r.push(current.lesson);
+    save();
+    if(current.lesson < m.lessons.length-1){ current.lesson++; render(); $(".tabs").scrollIntoView({block:"start"}); }
+    else { render(); $("#quiz").scrollIntoView({block:"start"}); }
+  });
+  main.querySelectorAll("[data-task]").forEach(c=>c.addEventListener("change",()=>{
+    S.tasks[m.id] = S.tasks[m.id]||[]; S.tasks[m.id][+c.dataset.task] = c.checked; save();
+  }));
+  renderQuiz(m);
+}
+
+/* ---------- Calculadora ---------- */
+const CF = [
+ {k:"gallinas",l:"Gallinas en el lote",s:"Promedio del año.",v:40},
+ {k:"gallos",l:"Gallos",s:"1 por cada 8 a 12 gallinas.",v:4},
+ {k:"huevos",l:"Huevos por gallina al año",s:"Criolla bien manejada: 120 a 180.",v:160},
+ {k:"pctInc",l:"Huevos que incubas (%)",s:"El resto se vende como huevo de mesa.",v:5},
+ {k:"nac",l:"Nacimientos sobre huevos incubados (%)",s:"Meta: 65% a 80%.",v:75},
+ {k:"mortCria",l:"Mortalidad en la crianza (%)",s:"Desde el nacimiento hasta la venta.",v:10},
+ {k:"merma",l:"Huevos rotos o perdidos (%)",s:"Rotos, sucios, comidos, autoconsumo.",v:5},
+ {k:"repo",l:"Gallinas que repones al año (%)",s:"Alrededor de un tercio. Salen como gallina para caldo y entran pollonas propias.",v:35},
+ {k:"pHuevo",l:"Precio del huevo de chacra (S/ por unidad)",s:"Valor de ejemplo; cotiza en tu zona.",v:0.90},
+ {k:"pMacho",l:"Precio del gallo de chacra (S/ por ave)",s:"Vivo, de 14 a 16 semanas.",v:40},
+ {k:"pPollona",l:"Precio de la pollona sobrante (S/ por ave)",s:"Como pie de cría o carne.",v:30},
+ {k:"pDescarte",l:"Precio de la gallina para caldo (S/ por ave)",s:"Gallina adulta descartada.",v:35},
+ {k:"consumo",l:"Consumo de alimento por adulto (g por día)",s:"100 a 130 g; más con frío.",v:120},
+ {k:"ahorro",l:"Ahorro de alimento por pastoreo (%)",s:"Suele ser moderado: 10% a 20%.",v:15},
+ {k:"alimCria",l:"Alimento por ave criada hasta su venta (kg)",s:"Unos 6 a 8 kg hasta las 14–16 semanas.",v:7},
+ {k:"pAlim",l:"Precio promedio del alimento (S/ por kg)",s:"Valor de ejemplo; cotiza.",v:2.1},
+ {k:"otros",l:"Otros costos al mes (S/)",s:"Vacunas, cama, luz, agua, gas de criadora, transporte.",v:120},
+ {k:"mo",l:"Mano de obra al mes (S/)",s:"Incluye tu tiempo, aunque sea simbólico.",v:200},
+ {k:"inv",l:"Inversión en gallinero, cercos y equipos (S/)",s:"Incluye incubadora si la compras.",v:6800},
+ {k:"aves0",l:"Compra inicial de aves (S/)",s:"Gallinas y gallos para empezar.",v:1760},
+ {k:"vida",l:"Vida útil de instalaciones (años)",s:"5 a 10 años.",v:5}
+];
+const PRESETS = {
+ "Huevo de chacra": {pctInc:3, pHuevo:1.0},
+ "Carne y caldo": {pctInc:12, pHuevo:0.8, pMacho:45},
+ "Pie de cría seleccionado": {pctInc:10, pPollona:45, pMacho:50, huevos:170}
+};
+function calcVals(){ const d={}; CF.forEach(f=>d[f.k]=f.v); return Object.assign(d, S.calc||{}); }
+function compute(v, adj){
+  adj = adj||{};
+  const pr = adj.precio||1, al = adj.alim||1, po = adj.postura||1;
+  const huevosTot = v.gallinas*v.huevos*po;
+  const incub = huevosTot*v.pctInc/100;
+  const merma = huevosTot*v.merma/100;
+  const huevosVenta = Math.max(0, huevosTot-incub-merma);
+  const nacidos = incub*v.nac/100;
+  const criados = nacidos*(1-v.mortCria/100);
+  const machos = criados/2, hembras = criados/2;
+  const reposicion = v.gallinas*v.repo/100;
+  const pollonasVenta = Math.max(0, hembras-reposicion);
+  const faltanPollonas = Math.max(0, reposicion-hembras);
+  const descartes = reposicion;
+  const ingHuevo = huevosVenta*v.pHuevo*pr;
+  const ingMacho = machos*v.pMacho*pr;
+  const ingPollona = pollonasVenta*v.pPollona*pr;
+  const ingDescarte = descartes*v.pDescarte*pr;
+  const ingreso = ingHuevo+ingMacho+ingPollona+ingDescarte;
+  const adultos = v.gallinas+v.gallos;
+  const kgAdultos = adultos*v.consumo/1000*365*(1-v.ahorro/100);
+  const alimAdultos = kgAdultos*v.pAlim*al;
+  const kgCria = nacidos*v.alimCria*(1-v.mortCria/200);
+  const alimCria = kgCria*v.pAlim*al;
+  const otros = v.otros*12, mo = v.mo*12;
+  const dep = v.inv/Math.max(1,v.vida);
+  const compraPollonas = faltanPollonas*v.pPollona;
+  const costo = alimAdultos+alimCria+otros+mo+dep+compraPollonas;
+  const util = ingreso-costo;
+  const flujo = util+dep;
+  const invTotal = v.inv+v.aves0;
+  return {huevosTot, incub, huevosVenta, nacidos, criados, machos, hembras, reposicion, pollonasVenta, faltanPollonas, descartes,
+    ingHuevo, ingMacho, ingPollona, ingDescarte, ingreso, kgAdultos, alimAdultos, kgCria, alimCria, otros, mo, dep, compraPollonas, costo, util,
+    utilMes: util/12, flujo, invTotal, payback: (util>0&&flujo>0)? invTotal/(flujo/12) : null,
+    costoAlimHuevo: huevosTot>0? alimAdultos/huevosTot : 0,
+    costoAve: criados>0? alimCria/criados : 0};
+}
+const fm = (n,d=0)=> n.toLocaleString("es-PE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const S_ = (n,d=0)=> (n<0?"−":"")+"S/ "+fm(Math.abs(n),d);
+function viewCalc(){
+  const v = calcVals();
+  return `<header class="mod-head"><div class="src">Herramienta del módulo 10</div><h2>Calculadora de doble propósito</h2>
+  <p class="muted" style="margin:0">Resultado anual de un lote de jalacunca que produce huevos, gallos de chacra, pollonas y gallinas para caldo. Cambia los valores de ejemplo por los de tu zona; se guardan automáticamente.</p></header>
+  <div class="presets no-print"><span class="muted" style="font-family:var(--display);font-size:.9rem;margin-right:.4rem">Probar un modelo:</span>${Object.keys(PRESETS).map(p=>`<button class="btn ghost small" data-preset="${p}">${p}</button>`).join("")}<button class="btn ghost small" id="resetCalc">Restaurar ejemplo</button></div>
+  <div class="calc" style="margin-top:1rem">
+    <div class="fields">${CF.map(f=>`<div class="field"><label for="f_${f.k}">${f.l}</label><small>${f.s}</small><input id="f_${f.k}" type="number" inputmode="decimal" step="any" min="0" data-k="${f.k}" value="${v[f.k]}"></div>`).join("")}</div>
+    <div class="results panel" id="results" style="margin:0"></div>
+  </div>`;
+}
+const PES = {precio:.9, alim:1.1, postura:.9};
+function renderResults(){
+  const v = calcVals(), r = compute(v), p = compute(v,PES);
+  const cls = n => n>=0?"pos":"neg";
+  let verdict;
+  if (r.util>0 && p.util>0) verdict = `<div class="verdict granja box" style="margin:1rem 0 0"><span class="bt">Modelo sólido</span>Gana incluso si los precios bajan 10%, el alimento sube 10% y la postura cae 10%. Confirma los precios con ventas reales.</div>`;
+  else if (r.util>0) verdict = `<div class="verdict idea box" style="margin:1rem 0 0"><span class="bt">Rentable pero frágil</span>Gana en el escenario esperado, pero pierde en el pesimista. Trabaja la postura por gallina, el precio de venta directa y el desperdicio de alimento.</div>`;
+  else verdict = `<div class="verdict ojo box" style="margin:1rem 0 0"><span class="bt">Así no conviene</span>Los costos superan a los ingresos. Revisa si estás criando más aves de las que vendes a buen precio, si la postura es baja o si el precio está por debajo de lo que vale un producto de chacra.</div>`;
+  $("#results").innerHTML = `<h3>Resultado anual</h3>
+   <div class="res"><span>Huevos producidos</span><b>${fm(r.huevosTot)}</b></div>
+   <div class="res"><span>Huevos vendidos</span><b>${fm(r.huevosVenta)}</b></div>
+   <div class="res"><span>Huevos incubados → pollitos criados</span><b>${fm(r.incub)} → ${fm(r.criados)}</b></div>
+   <div class="res"><span>Aves para vender al año</span><b>${fm(r.machos+r.pollonasVenta+r.descartes)} (unas ${fm((r.machos+r.pollonasVenta+r.descartes)/12)} al mes)</b></div>
+   <div class="res"><span>Huevos (${fm(r.huevosVenta/12)} al mes)</span><b>${S_(r.ingHuevo)}</b></div>
+   <div class="res"><span>Gallos de chacra (${fm(r.machos)})</span><b>${S_(r.ingMacho)}</b></div>
+   <div class="res"><span>Pollonas sobrantes (${fm(r.pollonasVenta)})</span><b>${S_(r.ingPollona)}</b></div>
+   <div class="res"><span>Gallinas para caldo (${fm(r.descartes)})</span><b>${S_(r.ingDescarte)}</b></div>
+   <div class="res"><span><b>Ingresos</b></span><b>${S_(r.ingreso)}</b></div>
+   <div class="res"><span>Alimento de adultos (${fm(r.kgAdultos)} kg)</span><b>${S_(r.alimAdultos)}</b></div>
+   <div class="res"><span>Alimento de crianza (${fm(r.kgCria)} kg)</span><b>${S_(r.alimCria)}</b></div>
+   <div class="res"><span>Otros costos</span><b>${S_(r.otros)}</b></div>
+   <div class="res"><span>Mano de obra</span><b>${S_(r.mo)}</b></div>
+   <div class="res"><span>Depreciación</span><b>${S_(r.dep)}</b></div>
+   ${r.faltanPollonas>0?`<div class="res"><span>Compra de pollonas para reponer (${fm(r.faltanPollonas)})</span><b>${S_(r.compraPollonas)}</b></div>`:""}
+   <div class="res total"><span>Utilidad anual</span><b class="${cls(r.util)}">${S_(r.util)}</b></div>
+   <div class="res"><span>Utilidad mensual promedio</span><b class="${cls(r.utilMes)}">${S_(r.utilMes)}</b></div>
+   <div class="res"><span>Costo de alimento por huevo</span><b>${S_(r.costoAlimHuevo,2)}</b></div>
+   <div class="res"><span>Alimento por ave criada</span><b>${S_(r.costoAve,2)}</b></div>
+   <div class="res"><span>Inversión total</span><b>${S_(r.invTotal)}</b></div>
+   <div class="res"><span>Recuperación de la inversión</span><b>${r.payback? fm(r.payback,0)+" meses":"No se recupera"}</b></div>
+   <div class="res"><span>Escenario pesimista: utilidad anual</span><b class="${cls(p.util)}">${S_(p.util)}</b></div>
+   ${verdict}
+   <p class="muted" style="font-size:.9rem;margin:.8rem 0 0">Antes de creer el resultado, confirma que tienes clientes para ${fm(r.machos+r.pollonasVenta+r.descartes)} aves y ${fm(r.huevosVenta)} huevos al año a esos precios.</p>`;
+}
+function bindCalc(){
+  main.querySelectorAll("input[data-k]").forEach(i=>i.addEventListener("input",()=>{
+    const n = parseFloat(i.value); if (isNaN(n)) return;
+    S.calc = S.calc||{}; S.calc[i.dataset.k]=n; save(); renderResults();
+  }));
+  main.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{
+    S.calc = Object.assign({}, PRESETS[b.dataset.preset]); save(); render();
+  }));
+  $("#resetCalc").addEventListener("click",()=>{ S.calc=null; save(); render(); });
+  renderResults();
+}
+function calcSummary(){
+  const v = calcVals(), r = compute(v), p = compute(v,PES);
+  return `Lote: ${v.gallinas} gallinas y ${v.gallos} gallos; ${v.huevos} huevos por gallina al año; ${v.pctInc}% de huevos a incubar.\n`+
+  `Precios: huevo ${S_(v.pHuevo,2)}, gallo de chacra ${S_(v.pMacho)}, pollona ${S_(v.pPollona)}, gallina para caldo ${S_(v.pDescarte)}; alimento ${S_(v.pAlim,2)} por kg.\n`+
+  `Al año: ingresos ${S_(r.ingreso)}, costos ${S_(r.costo)}, utilidad ${S_(r.util)} (${S_(r.utilMes)} al mes).\n`+
+  `Inversión total ${S_(r.invTotal)}; recuperación ${r.payback? fm(r.payback,0)+" meses":"no se recupera con estos supuestos"}. Escenario pesimista: ${S_(p.util)} al año.`;
+}
+
+/* ---------- Simulador de cruces ---------- */
+const GENO = {"NaNa":"Na/Na: cuello pelado","Nana":"Na/na: cuello pelado","nana":"na/na: cuello con plumas"};
+function cross(a,b){
+  const ga=[a.slice(0,2),a.slice(2)], gb=[b.slice(0,2),b.slice(2)];
+  const res={NaNa:0,Nana:0,nana:0};
+  ga.forEach(x=>gb.forEach(y=>{ const k=(x==="Na"&&y==="Na")?"NaNa":(x==="na"&&y==="na")?"nana":"Nana"; res[k]+=25; }));
+  return res;
+}
+function viewCruces(){
+  const c = S.cruce || {g:"NaNa", h:"nana"};
+  const opt = sel => Object.entries(GENO).map(([k,l])=>`<option value="${k}" ${k===sel?"selected":""}>${l}</option>`).join("");
+  return `<header class="mod-head"><div class="src">Herramienta del módulo 6</div><h2>Simulador de cruces</h2>
+  <p class="muted" style="margin:0">Elige el tipo de gallo y de gallina y mira qué proporción de los hijos tendrá cuello pelado. Se basa en la herencia del gen Na, que es dominante.</p></header>
+  <div class="reading">
+   <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="field"><label for="cg">Gallo</label><select id="cg" class="sel">${opt(c.g)}</select></div>
+    <div class="field"><label for="ch">Gallina</label><select id="ch" class="sel">${opt(c.h)}</select></div>
+   </div>
+   <div id="cruceOut" class="panel results" style="position:static"></div>
+   <div class="box idea"><span class="bt">Cómo usarlo</span><p>Si no sabes si tu gallo es Na/Na o Na/na, crúzalo con gallinas de cuello emplumado: si de 20 o más pollitos todos salen con cuello pelado, casi seguro es Na/Na (módulo 6).</p></div>
+  </div>`;
+}
+function renderCruce(){
+  const g=$("#cg").value, h=$("#ch").value; S.cruce={g,h}; save();
+  const r=cross(g,h), pel=r.NaNa+r.Nana;
+  const bar=(k,lab,col)=> r[k]>0?`<div style="flex:${r[k]};background:${col};color:#fff;padding:.5rem .4rem;text-align:center;font-family:var(--display);font-weight:700;font-size:.85rem;min-width:0">${r[k]}%</div>`:"";
+  $("#cruceOut").innerHTML = `<h3 style="margin-top:0">${pel}% de los hijos tendrá cuello pelado</h3>
+   <div style="display:flex;border-radius:10px;overflow:hidden;margin:.8rem 0 1rem" aria-hidden="true">${bar("NaNa","","var(--shell)")}${bar("Nana","","var(--yolk)")}${bar("nana","","var(--leaf)")}</div>
+   <div class="res"><span><span class="sw" style="background:var(--shell)"></span>Na/Na: cuello pelado, menos plumas</span><b>${r.NaNa}%</b></div>
+   <div class="res"><span><span class="sw" style="background:var(--yolk)"></span>Na/na: cuello pelado</span><b>${r.Nana}%</b></div>
+   <div class="res"><span><span class="sw" style="background:var(--leaf)"></span>na/na: cuello con plumas</span><b>${r.nana}%</b></div>
+   <p class="muted" style="margin:.8rem 0 0;font-size:.92rem">Son proporciones esperadas: en una nidada pequeña los números reales pueden variar por azar.</p>`;
+}
+function bindCruces(){ ["#cg","#ch"].forEach(s=>$(s).addEventListener("change",renderCruce)); renderCruce(); }
+
+/* ---------- Plan ---------- */
+function esc(t){ return (t||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function viewPlan(){
+  return `<header class="mod-head"><div class="src">Plan integrador (módulo 10)</div><h2>Mi plan de negocio</h2>
+  <p class="muted" style="margin:0">Completa cada sección con lo que trabajaste en los módulos. Todo se guarda solo en este navegador.</p></header>
+  <div class="reading">
+  ${PLAN_FIELDS.map(f=>`<div class="plan-sec"><label for="p_${f.id}">${f.t}</label><small>${f.h}</small><textarea id="p_${f.id}" data-p="${f.id}">${esc(S.plan[f.id])}</textarea>
+   ${f.id==="finanzas"?`<button class="btn ghost small no-print" id="pullCalc" style="margin-top:.5rem">Agregar resultados de la calculadora</button>`:""}</div>`).join("")}
+  <div class="row no-print"><button class="btn" id="showPlan">Ver mi plan completo</button><span class="saved" id="savedMsg"></span></div>
+  <div id="planPreview" hidden></div>
+  </div>`;
+}
+function bindPlan(){
+  let t;
+  main.querySelectorAll("textarea[data-p]").forEach(a=>a.addEventListener("input",()=>{
+    S.plan[a.dataset.p]=a.value; save();
+    clearTimeout(t); $("#savedMsg").textContent="Guardado"; t=setTimeout(()=>$("#savedMsg").textContent="",1500);
+  }));
+  $("#pullCalc").addEventListener("click",()=>{
+    const a = $("#p_finanzas"); a.value = (a.value? a.value.trim()+"\n\n":"") + calcSummary();
+    S.plan.finanzas = a.value; save();
+  });
+  $("#showPlan").addEventListener("click",()=>{
+    const pv = $("#planPreview");
+    pv.innerHTML = `<h2>Plan de negocio: granja de gallinas jalacunca</h2>` +
+      PLAN_FIELDS.map(f=>`<h4>${f.t}</h4>${S.plan[f.id]? esc(S.plan[f.id]).split(/\n+/).map(x=>`<p>${x}</p>`).join("") : `<p class="empty">Sección pendiente.</p>`}`).join("") +
+      `<div class="row no-print" style="margin-top:1.5rem"><button class="btn" id="printPlan">Imprimir o guardar como PDF</button><button class="btn ghost" id="copyPlan">Copiar texto</button><span class="saved" id="copyMsg"></span></div>`;
+    pv.hidden = false; pv.scrollIntoView({block:"start"});
+    $("#printPlan").addEventListener("click",()=>{ try{ window.print(); }catch(e){ $("#copyMsg").textContent="Tu navegador no permite imprimir desde aquí; usa Copiar texto."; } });
+    $("#copyPlan").addEventListener("click", async ()=>{
+      const txt = PLAN_FIELDS.map(f=>f.t+"\n"+(S.plan[f.id]||"(pendiente)")).join("\n\n");
+      try { await navigator.clipboard.writeText(txt); $("#copyMsg").textContent="Copiado"; }
+      catch(e){ $("#copyMsg").textContent="No se pudo copiar automáticamente; selecciona el texto del plan y cópialo."; }
+    });
+  });
+}
+
+/* ---------- Glosario ---------- */
+function viewGloss(){
+  return `<header class="mod-head"><h2>Glosario</h2><p class="muted" style="margin:0">Los términos del curso en palabras simples.</p></header>
+  <dl class="gloss reading">${GLOSSARY.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`;
+}
+
+function render(){
+  eggId = 0;
+  const v = current.view;
+  const m = MODULES.find(x=>x.id===v);
+  if (m){ main.innerHTML = viewModule(m); bindModule(m); }
+  else if (v==="calc"){ main.innerHTML = viewCalc(); bindCalc(); }
+  else if (v==="plan"){ main.innerHTML = viewPlan(); bindPlan(); }
+  else if (v==="cruces"){ main.innerHTML = viewCruces(); bindCruces(); }
+  else if (v==="glosario"){ main.innerHTML = viewGloss(); }
+  else { current.view="inicio"; main.innerHTML = viewInicio(); }
+  renderNav();
+}
+(function(){const h=decodeURIComponent(location.hash.slice(1));if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","cruces","glosario","inicio"].includes(h)))current={view:h,lesson:0};})();
+render();
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","cruces","glosario","inicio"].includes(h)))go(h);});
+})();
+
+</script>
+</body>
+</html>

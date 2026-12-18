@@ -1,6 +1,6 @@
 // Mi Galpón — service worker: permite usar la app sin internet.
 // Cuando subas una versión nueva, cambia el número (v2 → v3…).
-const VERSION = 'mi-galpon-v6';
+const VERSION = 'mi-galpon-v7';
 const CORE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE = [
   './manifest.webmanifest',
   './academia/ponedoras.html',
   './academia/engorde.html',
+  './academia/jalacunca.html',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',

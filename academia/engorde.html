@@ -58,8 +58,17 @@ aside{background:var(--surface);border-right:1px solid var(--line);padding:1.4re
 .nav-btn .num{font-weight:800;color:var(--shell);min-width:1.2em}
 .egg{width:22px;height:28px;flex:none}
 .menu-toggle{display:none}
-.topbar-mg{display:contents}
-a.mg-home{text-decoration:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin:.8rem 0 1.2rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.65rem .85rem}
+.kpi b{display:block;font-family:var(--display);font-size:1.2rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:.82rem;color:var(--muted);line-height:1.3;display:block}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem}
+.formgrid .field input{width:100%}
+table.bit{min-width:860px;font-size:.86rem}
+table.bit tr.warn td{background:var(--warn-soft)}
+.unif-in{width:100%;min-height:90px;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.keypanel{border-left:6px solid var(--yolk)}
+.keypanel ul{margin:0;padding-left:1.2rem}
 .backlink{display:block;font-family:var(--display);font-size:.85rem;color:var(--muted);margin:0 .5rem .6rem;text-decoration:none}
 .backlink:hover{color:var(--ink);text-decoration:underline}
 
@@ -153,12 +162,9 @@ dl.gloss dt{font-family:var(--display);font-weight:700;margin-top:1rem}
 dl.gloss dd{margin:0 0 0 0}
 
 @media (max-width:860px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  main{min-width:0}
+  .app{grid-template-columns:1fr}
   aside{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:20;transform:translateX(-105%);transition:transform .25s ease;height:100%;padding-top:calc(1.4rem + env(safe-area-inset-top,0px));box-shadow:0 0 40px rgba(0,0,0,.25)}
   aside.open{transform:none}
-  .topbar-mg{display:flex;gap:.5rem;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding:.6rem 1rem;margin:0}
-  .topbar-mg .menu-toggle{position:static!important;margin:0!important}
   .menu-toggle{display:inline-flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;margin:.8rem 1rem 0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;font-family:var(--display);font-weight:700}
   main{padding-top:1.2rem}
   .hero{grid-template-columns:1fr}
@@ -176,6 +182,16 @@ dl.gloss dd{margin:0 0 0 0}
   body{background:#fff;color:#000}
   #planPreview{border:0;padding:0}
 }
+.topbar-mg{display:contents}
+a.mg-home{text-decoration:none}
+.backlink{display:block;font-family:var(--display);font-size:.85rem;color:var(--muted);margin:0 .5rem .6rem;text-decoration:none}
+.backlink:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  main{min-width:0}
+  .topbar-mg{display:flex;gap:.5rem;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding:.6rem 1rem;margin:0}
+  .topbar-mg .menu-toggle{position:static!important;margin:0!important}
+}
 </style>
 </head>
 <body>
@@ -186,6 +202,7 @@ dl.gloss dd{margin:0 0 0 0}
     <a href="../index.html#academia" class="backlink">← Volver a Mi Galpón</a>
     <nav id="nav"></nav>
     <a href="ponedoras.html" class="backlink" style="margin-top:1.4rem">Ir al curso de gallinas ponedoras</a>
+    <a href="jalacunca.html" class="backlink">Ir al curso de gallinas jalacunca</a>
   </aside>
   <main id="main" tabindex="-1"></main>
 </div>
@@ -444,7 +461,7 @@ quiz:[
 {
 id:"m4", num:4, title:"La granja por dentro: producción y sanidad",
 src:"Gestión de Negocios Avícolas, curso 3",
-intro:"Un pollo de engorde pasa de 40 gramos a casi 3 kilos en unas 6 semanas. Ese crecimiento tan rápido es lo que hace rentable el negocio, y también lo que hace que cualquier error se pague caro. Las cifras son referenciales: la guía de manejo de tu línea genética y tu veterinario tienen la última palabra.",
+intro:"Un pollo de engorde pasa de 40 gramos a casi 3 kilos en unas 6 semanas. Ese crecimiento tan rápido es lo que hace rentable el negocio, y también lo que hace que cualquier error se pague caro. Las cifras son referenciales: la guía de manejo de tu línea genética y tu veterinario tienen la última palabra. Los módulos 10 a 19 (Parte B) profundizan cada etapa.",
 lessons:[
 {t:"La cadena de valor", html:`
 <h3>Del huevo fértil a la mesa</h3>
@@ -1054,6 +1071,991 @@ const PLAN_FIELDS = [
 {id:"riesgos", t:"10. Riesgos y cronograma", h:"Tus 5 riesgos principales con mitigación y los pasos con fechas."}
 ];
 
+const MODULES_B = [
+{
+id:"m10", num:10, part:"B", title:"El modelo productivo del negocio de engorde",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 1",
+intro:"La Parte A te dio el mapa del negocio. La Parte B te mete al galpón. Empezamos por entender tu granja como una fábrica de kilos: qué entra, qué sale y qué palancas mueven la ganancia.",
+key:["Tu producto real son kilos de pollo vivo por m² por año.","Independiente, integrado o por contrato: cambia quién asume el riesgo de precio.","Una campaña es un proceso con etapas fijas; saltarse una se paga en la siguiente.","Mejorar la conversión en 0.1 puede valer más que subir el precio de venta."],
+lessons:[
+{t:"Estructura del negocio", html:`
+<h3>Tu granja es una fábrica de kilos</h3>
+<p>Al final de cada campaña no vendes pollos: vendes <b>kilos de carne viva</b>. Todo lo que pasa en el galpón se puede leer como entradas y salidas:</p>
+<div class="tbl"><table>
+<tr><th>Entra</th><th>Sale</th></tr>
+<tr><td>Pollitos BB, alimento, agua, gas o luz, cama, vacunas, trabajo, tiempo de galpón</td><td>Kilos de pollo vivo, pollinaza, aves muertas (pérdida), información (registros)</td></tr>
+</table></div>
+<h3>Las unidades que debes manejar</h3>
+<ul>
+<li><b>Por ave alojada:</b> costo del pollito, alimento por ave, ingreso por ave.</li>
+<li><b>Por kg producido:</b> costo por kg, margen por kg. Es la unidad para comparar con el precio de mercado.</li>
+<li><b>Por m² de galpón:</b> cuántos kilos sacas de cada metro. Mide si aprovechas tu instalación.</li>
+<li><b>Por año:</b> cuántas campañas haces. Un galpón que pasa 30 días vacío entre lotes produce mucho menos al año.</li>
+</ul>
+<div class="box granja"><span class="bt">Ejemplo: capacidad anual</span><p>Un galpón de 100 m² que saca 32 kg de pollo vivo por m² en cada campaña, con 6.5 campañas al año, produce 100 × 32 × 6.5 = <b>20,800 kg de pollo vivo al año</b>. Si cada campaña se alarga una semana por demoras en la limpieza, bajas a unas 5.8 campañas y pierdes unos 2,200 kg al año sin darte cuenta.</p></div>
+`},
+{t:"Tipos de producción", html:`
+<h3>Tres modelos</h3>
+<div class="tbl"><table>
+<tr><th></th><th>Independiente</th><th>Integrado (empresa)</th><th>Por contrato (crianza por encargo)</th></tr>
+<tr><td>Quién pone el pollito y el alimento</td><td>Tú</td><td>La empresa, que además tiene reproductoras, incubadora, planta de alimento y beneficio</td><td>La empresa integradora</td></tr>
+<tr><td>Quién pone galpón, cama, gas y trabajo</td><td>Tú</td><td>La empresa</td><td>Tú</td></tr>
+<tr><td>Quién vende el pollo</td><td>Tú, al precio que consigas</td><td>La empresa</td><td>La empresa</td></tr>
+<tr><td>Riesgo de precio</td><td>Todo tuyo</td><td>De la empresa</td><td>De la empresa</td></tr>
+<tr><td>Cómo ganas</td><td>Precio de venta − todos tus costos</td><td>No aplica a un pequeño productor</td><td>Tarifa por kg o por ave, con bonos y castigos según resultados</td></tr>
+<tr><td>Capital que necesitas</td><td>Alto (instalaciones + campaña completa)</td><td>Muy alto</td><td>Solo instalaciones y operación</td></tr>
+</table></div>
+<h3>Si te ofrecen un contrato, revisa esto</h3>
+<ul>
+<li><b>Fórmula de pago:</b> tarifa base y cómo la afectan conversión, mortalidad, peso o IEP. Pide un ejemplo calculado con un lote bueno y uno malo.</li>
+<li><b>Quién asume la mortalidad</b> y en qué casos te descuentan aves.</li>
+<li><b>Días entre lotes:</b> si la empresa tarda en reponer pollitos, tu galpón queda vacío y no cobras.</li>
+<li><b>Gastos a tu cargo:</b> gas, cama, luz, agua, vacunación, captura.</li>
+<li><b>Plazo de pago</b> después de la saca.</li>
+<li><b>Exclusividad, duración y causas de término</b> del contrato.</li>
+<li><b>Propiedad de la pollinaza.</b></li>
+<li><b>Exigencias de infraestructura</b> que te pidan invertir.</li>
+</ul>
+<div class="box idea"><span class="bt">Modelo mixto</span><p>Muchos criadores empiezan con un galpón por contrato (ingreso estable, aprenden el manejo) y otro independiente más pequeño para vender con valor agregado. Así reparten el riesgo.</p></div>
+`},
+{t:"Flujo operativo de la granja", html:`
+<h3>Una campaña como proceso</h3>
+<ul class="timeline">
+<li><b>Planificación</b> (desde unas 6 semanas antes): venta pactada, reserva de pollitos, pedido de alimento, calendario.</li>
+<li><b>Limpieza y desinfección</b> después de la saca anterior.</li>
+<li><b>Vacío sanitario</b> de 10 a 15 días como mínimo.</li>
+<li><b>Preparación del galpón:</b> cama, cercos, equipos, precalentamiento.</li>
+<li><b>Recepción y arranque</b> (días 1 a 7).</li>
+<li><b>Crecimiento</b> (días 8 a 35): ampliación de espacio, cambios de alimento, control ambiental, pesajes semanales.</li>
+<li><b>Pre-despacho</b> (últimos 3 días): pesaje final, coordinación, ayuno.</li>
+<li><b>Despacho:</b> captura, carga, pesaje y cobro.</li>
+<li><b>Cierre del lote:</b> números, indicadores y lecciones aprendidas.</li>
+</ul>
+<h3>La rutina que sostiene el proceso</h3>
+<div class="tbl"><table>
+<tr><th>Frecuencia</th><th>Qué haces</th></tr>
+<tr><td>Varias veces al día</td><td>Recorrido del galpón: agua, alimento, temperatura, comportamiento, cortinas</td></tr>
+<tr><td>Una vez al día</td><td>Retiro y conteo de muertos, registro de alimento, agua y temperaturas, revisión de cama</td></tr>
+<tr><td>Una vez por semana</td><td>Pesaje de muestra, cálculo de uniformidad, revisión de costos, ajuste de equipos</td></tr>
+<tr><td>Por campaña</td><td>Planificación, cierre y comparación con lotes anteriores</td></tr>
+</table></div>
+<div class="box granja"><span class="bt">Usa la bitácora</span><p>La herramienta <b>Bitácora del lote</b> del menú hace por ti los cálculos de la rutina diaria y semanal.</p></div>
+`},
+{t:"Factores que determinan la rentabilidad", html:`
+<h3>Las palancas del negocio</h3>
+<p>La utilidad de una campaña depende de pocos factores. Con el ejemplo base del curso (500 pollitos, 5% de mortalidad, 2.8 kg, conversión 1.75, alimento a S/ 2.30 por kg, pollito a S/ 3.00 y venta a S/ 7.00 por kg vivo), la utilidad es de unos S/ 570 por campaña. Mira cuánto la mueve cada factor:</p>
+<div class="tbl"><table>
+<tr><th>Si cambia...</th><th class="n">Efecto aprox. por campaña</th></tr>
+<tr><td>La conversión empeora en 0.1 (de 1.75 a 1.85)</td><td class="n">− S/ 306</td></tr>
+<tr><td>El alimento sube S/ 0.10 por kg</td><td class="n">− S/ 233</td></tr>
+<tr><td>El pollito sube S/ 0.50</td><td class="n">− S/ 250</td></tr>
+<tr><td>El precio de venta sube S/ 0.10 por kg</td><td class="n">+ S/ 133</td></tr>
+<tr><td>El peso de venta sube 100 g con la misma conversión</td><td class="n">+ S/ 141</td></tr>
+<tr><td>La mortalidad sube 1 punto (5 aves más)</td><td class="n">− S/ 80 a 100</td></tr>
+</table></div>
+<p>La lección: una pequeña mejora en la conversión vale tanto como varios puntos de precio. Y la conversión sí la controlas tú.</p>
+<h3>Factores que dependen de ti y factores que no</h3>
+<ul>
+<li><b>Dependen de ti:</b> conversión, mortalidad, peso y uniformidad, desperdicio de alimento, días de vacío, densidad, a quién vendes.</li>
+<li><b>No dependen de ti:</b> precio del pollo vivo, precio del maíz y la soya, tipo de cambio, clima, brotes en la zona.</li>
+</ul>
+<div class="box idea"><span class="bt">Idea clave</span><p>Los módulos 11 a 17 atacan los factores que controlas. Los módulos 18 y 19 te enseñan a medirlos y decidir con datos.</p></div>
+`}
+],
+tasks:["Calcular la capacidad anual de tu galpón en kg","Decidir si empiezas independiente, por contrato o mixto","Si tienes una oferta de contrato, revisarla con la lista de esta lección","Escribir tu rutina diaria, semanal y por campaña"],
+quiz:[
+{q:"¿Cuál es la mejor unidad para comparar tu costo con el precio de mercado?", o:["Costo por saco","Costo por kg producido","Costo por día","Costo por pollito"], a:1, e:"El mercado paga por kg; tu costo por kg te dice si ganas o pierdes."},
+{q:"En la crianza por contrato, ¿quién asume el riesgo de precio del pollo?", o:["El criador","La empresa integradora","SENASA","Se reparte en partes iguales"], a:1, e:"La integradora vende el pollo; tú cobras una tarifa ligada a tus resultados."},
+{q:"¿Qué pasa si los días de vacío entre lotes se alargan?", o:["Nada","Produces menos kilos al año con el mismo galpón","Mejora la conversión","Sube el precio"], a:1, e:"Menos campañas al año significan menos kilos y menos ingresos con la misma inversión."},
+{q:"Según el ejemplo, ¿qué afecta más la utilidad?", o:["Que el precio suba S/ 0.10 por kg","Que la conversión empeore en 0.1","Que el peso suba 100 g","Que muera 1 ave más"], a:1, e:"Empeorar la conversión en 0.1 cuesta unos S/ 306 por campaña, más que los otros cambios."},
+{q:"¿Cuál de estos factores NO controlas?", o:["La mortalidad","El desperdicio de alimento","El precio del maíz","La densidad"], a:2, e:"El maíz se cotiza en mercados internacionales; lo que controlas es cuánto alimento usas por kilo."}
+]
+},
+{
+id:"m11", num:11, part:"B", title:"Preparación estratégica de la granja",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 2",
+intro:"Una campaña se gana antes de que llegue el primer pollito. Este módulo convierte la preparación en un procedimiento que puedes repetir y revisar.",
+key:["Planifica hacia atrás desde la fecha de venta.","Sin lavado previo, el desinfectante no funciona: la suciedad lo inactiva.","Vacío sanitario de 10 a 15 días con el galpón cerrado y seco.","El piso debe estar a 28–30 °C antes de que lleguen los pollitos."],
+lessons:[
+{t:"Planificación del ciclo productivo", html:`
+<h3>Planifica hacia atrás</h3>
+<p>Empieza por la fecha en que quieres vender y retrocede:</p>
+<div class="tbl"><table>
+<tr><th>Cuándo</th><th>Qué</th></tr>
+<tr><td>Día de venta (día 42 aprox.)</td><td>Saca pactada con comprador y centro de beneficio</td></tr>
+<tr><td>Día 0</td><td>Llegada de los pollitos</td></tr>
+<tr><td>Día −2 o −3</td><td>Llega el alimento de inicio; cama y equipos listos</td></tr>
+<tr><td>Día −1</td><td>Criadoras encendidas (24 horas antes; más en invierno o en sierra)</td></tr>
+<tr><td>Día −15 a −12</td><td>Termina la desinfección; empieza el vacío sanitario</td></tr>
+<tr><td>Día −25 a −20</td><td>Saca del lote anterior; limpieza</td></tr>
+<tr><td>3 a 4 semanas antes del día 0</td><td>Reserva de pollitos con la incubadora</td></tr>
+</table></div>
+<h3>Cuánto alimento pedir</h3>
+<p>Referencia por ave para unos 42 días: inicio 0.25 a 0.30 kg, crecimiento 1.2 a 1.4 kg, acabado 3.0 a 3.2 kg (total cerca de 4.6 a 4.9 kg). Para 500 pollitos:</p>
+<div class="tbl"><table>
+<tr><th>Fase</th><th class="n">kg aprox.</th><th class="n">Sacos de 50 kg</th></tr>
+<tr><td>Inicio</td><td class="n">150</td><td class="n">3</td></tr>
+<tr><td>Crecimiento</td><td class="n">650</td><td class="n">13</td></tr>
+<tr><td>Acabado</td><td class="n">1,600</td><td class="n">32</td></tr>
+</table></div>
+<p>Pide por entregas: no conviene guardar alimento más de 2 o 3 semanas.</p>
+<h3>Ten en cuenta la temporada</h3>
+<ul>
+<li><b>Verano en la costa</b> (enero a marzo): menos densidad, más ventilación y riesgo de golpe de calor.</li>
+<li><b>Invierno en la costa</b> (junio a setiembre): humedad alta y más gas para calefacción.</li>
+<li><b>Fechas de alta demanda</b> (Fiestas Patrias, Navidad, Año Nuevo): planifica para que tu saca coincida.</li>
+</ul>
+`},
+{t:"Limpieza, desinfección y vacío sanitario", html:`
+<h3>El procedimiento, paso a paso</h3>
+<ol>
+<li><b>Retira</b> el alimento sobrante y los equipos móviles (comederos, bebederos, cercos) para lavarlos aparte.</li>
+<li><b>Saca la cama</b> y llévala lejos del galpón para compostarla.</li>
+<li><b>Limpieza en seco:</b> barre, raspa y cepilla pisos, paredes, mallas, cortinas, vigas y techo. El polvo acumula microbios.</li>
+<li><b>Lava con agua y detergente.</b> La materia orgánica (heces, polvo, grasa) inactiva la mayoría de desinfectantes: si no lavas antes, desinfectar sirve de poco.</li>
+<li><b>Enjuaga y deja secar.</b></li>
+<li><b>Repara:</b> mallas rotas, cortinas, huecos donde entran roedores, fugas de agua.</li>
+<li><b>Desinfecta</b> con un producto aprobado, a la dosis y tiempo de contacto que indica la etiqueta. En pisos de tierra se suele usar cal.</li>
+<li><b>Limpia las líneas de agua y tanques:</b> por dentro se forma una película (biofilm) donde viven bacterias. Usa un producto indicado para líneas y enjuaga bien.</li>
+<li><b>Controla plagas:</b> roedores y el escarabajo de la cama, que se esconde en grietas y transmite enfermedades.</li>
+<li><b>Cierra el galpón</b> y empieza el vacío sanitario.</li>
+</ol>
+<div class="box ojo"><span class="bt">Seguridad</span><p>Usa guantes, lentes y mascarilla. <b>Nunca mezcles productos de limpieza</b> (por ejemplo, lejía con ácidos o con amoníaco): pueden liberar gases tóxicos. Sigue siempre la etiqueta.</p></div>
+<h3>Vacío sanitario</h3>
+<p>Son los días en que el galpón limpio queda cerrado, seco y sin aves. Sirve para que mueran los microbios que sobrevivieron y para cortar el ciclo de enfermedades entre lotes. Mínimo 10 a 15 días; más si el lote anterior tuvo problemas sanitarios.</p>
+`},
+{t:"Adecuación del galpón antes del ingreso", html:`
+<h3>La zona de crianza</h3>
+<ul>
+<li><b>Cama nueva</b> de viruta o cascarilla, seca y pareja, de 5 a 10 cm (más gruesa en invierno o piso frío).</li>
+<li><b>Cercos de crianza</b> (círculos de cartón o malla) alrededor de cada criadora. Al inicio se calcula unos 35 a 40 pollitos por m²: un círculo de 4 m de diámetro (unos 12.5 m²) aloja cerca de 500 pollitos.</li>
+<li><b>Criadora</b> al centro, encendida 24 horas antes.</li>
+<li><b>Bebederos de inicio:</b> alrededor de 1 por cada 50 a 80 pollitos, repartidos entre la criadora y el borde del cerco.</li>
+<li><b>Comederos de inicio</b> (bandejas): 1 por cada 50 a 80 pollitos, más papel sobre la cama con alimento esparcido, cubriendo una parte del área.</li>
+<li><b>Agua:</b> llena los bebederos unas horas antes para que el agua no esté fría.</li>
+<li><b>Luz pareja</b> en toda la zona; sin rincones oscuros.</li>
+<li><b>Cortinas</b> cerradas para conservar el calor, pero con ventilación mínima (módulo 14).</li>
+</ul>
+<h3>Temperaturas meta antes de abrir las cajas</h3>
+<ul>
+<li><b>Piso:</b> 28 a 30 °C. Mídelo con un termómetro infrarrojo o apoyando uno en la cama. Un piso frío enfría a los pollitos aunque el aire esté caliente.</li>
+<li><b>Aire a la altura de los pollitos:</b> 32 a 33 °C cerca de la criadora.</li>
+<li><b>Humedad:</b> 60% a 70%. Si es muy seco, los pollitos se deshidratan.</li>
+</ul>
+`},
+{t:"Checklist técnico pre-recepción", html:`
+<p>Revisa esta lista el día anterior y la mañana de la llegada. Las casillas al final del módulo te sirven para marcarla.</p>
+<h3>Instalación</h3>
+<ul>
+<li>Galpón lavado, desinfectado y con vacío sanitario cumplido.</li>
+<li>Mallas y cortinas sin roturas; puertas que cierran.</li>
+<li>Cama nueva, seca y pareja.</li>
+<li>Cercos armados y criadoras funcionando, con gas de reserva.</li>
+</ul>
+<h3>Agua, alimento y equipos</h3>
+<ul>
+<li>Agua limpia, con desinfección adecuada, bebederos llenos y a temperatura ambiente.</li>
+<li>Alimento de inicio en bandejas y papel; sacos guardados sobre parihuelas.</li>
+<li>Termómetro, termohigrómetro y balanza funcionando.</li>
+<li>Luz pareja y temporizador programado.</li>
+</ul>
+<h3>Sanidad y organización</h3>
+<ul>
+<li>Pediluvio con desinfectante renovado, ropa y botas exclusivas.</li>
+<li>Vacunas que se aplicarán en granja guardadas en frío (si corresponde).</li>
+<li>Hoja de registros o bitácora lista.</li>
+<li>Persona responsable confirmada para la noche y los primeros días.</li>
+<li>Plan B si se corta la luz o falta gas.</li>
+</ul>
+<h3>Temperaturas</h3>
+<ul>
+<li>Piso a 28–30 °C y aire a 32–33 °C cerca de la criadora, medidos al menos 2 horas antes.</li>
+</ul>
+`}
+],
+tasks:["Galpón lavado, desinfectado y con vacío cumplido","Mallas, cortinas y puertas revisadas","Cama nueva y cercos armados","Criadoras encendidas 24 h antes y gas de reserva","Bebederos llenos y alimento de inicio en bandejas y papel","Piso a 28–30 °C y aire a 32–33 °C","Pediluvio, ropa exclusiva y registros listos","Plan B ante corte de luz o gas"],
+quiz:[
+{q:"¿Por qué hay que lavar con detergente antes de desinfectar?", o:["Para que huela bien","Porque la materia orgánica inactiva al desinfectante","Porque lo exige el comprador","No hace falta"], a:1, e:"Heces, polvo y grasa protegen a los microbios y neutralizan muchos desinfectantes."},
+{q:"¿Cuánto debe durar como mínimo el vacío sanitario?", o:["1 o 2 días","10 a 15 días","45 días","No se necesita"], a:1, e:"Ese tiempo con el galpón limpio, cerrado y seco corta el ciclo de enfermedades entre lotes."},
+{q:"¿A qué temperatura debe estar el piso al llegar los pollitos?", o:["15 a 18 °C","22 a 24 °C","28 a 30 °C","38 a 40 °C"], a:2, e:"Un piso frío enfría a los pollitos aunque el aire esté caliente."},
+{q:"Para 500 pollitos, un cerco de crianza de unos 4 m de diámetro da una densidad inicial de...", o:["10 por m²","Unos 40 por m²","100 por m²","200 por m²"], a:1, e:"Un círculo de 4 m mide unos 12.5 m²; 500 ÷ 12.5 = 40 pollitos por m²."},
+{q:"¿Qué está prohibido al limpiar?", o:["Usar guantes","Mezclar productos de limpieza","Enjuagar","Usar detergente"], a:1, e:"Algunas mezclas, como lejía con ácidos o amoníaco, liberan gases tóxicos."}
+]
+},
+{
+id:"m12", num:12, part:"B", title:"Arranque productivo de alto rendimiento",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 3",
+intro:"Los primeros 7 días deciden buena parte del resultado. Un pollito que no come ni bebe en sus primeras horas nunca recupera del todo lo perdido.",
+key:["Descarga rápido y reparte a los pollitos cerca del agua y el alimento.","El mejor termómetro es el comportamiento del pollito.","Buche lleno: al menos 80% a las 8 horas y 95% a las 24 horas.","Peso al día 7: 4 a 5 veces el peso de llegada; mortalidad de la semana: menos de 1%."],
+lessons:[
+{t:"Recepción técnica del pollito", html:`
+<h3>Al llegar el camión</h3>
+<ol>
+<li>Coordina la hora con la incubadora para no hacer esperar a los pollitos.</li>
+<li>Descarga rápido y lleva las cajas directo a la zona de crianza; no las dejes al sol ni en corrientes de aire, ni las apiles cerca de la criadora.</li>
+<li>Cuenta las cajas y los pollitos de varias cajas.</li>
+<li>Revisa una muestra de unos 100 pollitos y pesa al menos 5 a 10 cajas para sacar el peso promedio.</li>
+<li>Vacía las cajas suavemente, repartiendo a los pollitos cerca de bebederos y comederos.</li>
+<li>Saca las cajas vacías del galpón.</li>
+</ol>
+<h3>Cómo es un buen pollito</h3>
+<div class="tbl"><table>
+<tr><th>Bien</th><th>Mal</th></tr>
+<tr><td>Activo, se pone de pie rápido al voltearlo</td><td>Decaído, se queda echado</td></tr>
+<tr><td>Ombligo cerrado y limpio</td><td>Ombligo abierto, con costra o hilo negro</td></tr>
+<tr><td>Ojos redondos y brillantes</td><td>Ojos cerrados u opacos</td></tr>
+<tr><td>Patas brillantes e hidratadas</td><td>Patas secas o arrugadas (deshidratado)</td></tr>
+<tr><td>Peso parejo, unos 38 a 45 g</td><td>Mezcla de muy chicos y grandes</td></tr>
+<tr><td>Plumón seco y limpio</td><td>Plumón pegado o sucio</td></tr>
+</table></div>
+<p>Los pollitos de reproductoras jóvenes suelen ser más pequeños y necesitan más cuidado de temperatura y agua.</p>
+<div class="box ojo"><span class="bt">Reclamos</span><p>Si encuentras problemas de calidad o más mortalidad de lo normal en los primeros 3 días, anota todo, toma fotos y avisa a la incubadora en las primeras 24 a 72 horas, según lo que diga tu acuerdo con ella.</p></div>
+`},
+{t:"Manejo de temperatura y confort inicial", html:`
+<h3>Temperatura de referencia a la altura de los pollitos</h3>
+<div class="tbl"><table>
+<tr><th>Edad</th><th>Cerca de la criadora</th></tr>
+<tr><td>Días 1 a 3</td><td>32 a 33 °C</td></tr>
+<tr><td>Días 4 a 7</td><td>30 a 31 °C</td></tr>
+<tr><td>Semana 2</td><td>28 a 29 °C</td></tr>
+<tr><td>Semana 3</td><td>25 a 26 °C</td></tr>
+<tr><td>Semana 4 en adelante</td><td>20 a 23 °C</td></tr>
+</table></div>
+<p>Son referencias: si la humedad es baja, los pollitos necesitan un poco más de temperatura; si es alta, un poco menos.</p>
+<h3>Lee a los pollitos</h3>
+<div class="tbl"><table>
+<tr><th>Lo que ves</th><th>Qué significa</th><th>Qué haces</th></tr>
+<tr><td>Amontonados bajo la criadora, piando fuerte</td><td>Frío</td><td>Sube la temperatura, revisa el gas y cierra entradas de aire</td></tr>
+<tr><td>Alejados de la criadora, jadeando, alas abiertas</td><td>Calor</td><td>Sube la criadora o baja su intensidad; ventila</td></tr>
+<tr><td>Agrupados en un solo lado</td><td>Corriente de aire o luz desigual</td><td>Busca la entrada de aire y ciérrala</td></tr>
+<tr><td>Repartidos, comiendo, bebiendo y durmiendo en todo el círculo</td><td>Confort</td><td>Mantén</td></tr>
+</table></div>
+<h3>Amplía a tiempo</h3>
+<p>Agranda los cercos cada 2 o 3 días. Hacia los días 10 a 14 los pollitos ya deben ocupar todo el galpón (o toda el área asignada), con los equipos de adulto instalados.</p>
+`},
+{t:"Estimulación de consumo de agua y alimento", html:`
+<h3>Que encuentren todo fácil</h3>
+<ul>
+<li>Agua y alimento a menos de 1 metro de cualquier pollito.</li>
+<li>Papel sobre la cama con alimento esparcido: el pollito aprende a comer picoteando el suelo.</li>
+<li>Luz intensa y casi continua (unas 23 horas) los primeros días, para que encuentren agua y comida; luego se reduce.</li>
+<li>Agua limpia y a temperatura ambiente; el agua fría reduce el consumo.</li>
+<li>Recorre la zona despacio varias veces al día: el movimiento despierta a los pollitos y los lleva a comer y beber.</li>
+<li>Rellena bandejas y bebederos con frecuencia; alimento fresco atrae más que alimento pisado.</li>
+</ul>
+<h3>La prueba del buche</h3>
+<p>El buche es la bolsa del cuello donde se acumula lo que el pollito come y bebe. Palparlo te dice si el arranque va bien.</p>
+<ol>
+<li>Toma unos 100 pollitos de distintos puntos del círculo.</li>
+<li>Palpa suavemente el buche de cada uno.</li>
+<li>Clasifica: <b>lleno y blando</b> (comió y bebió, bien), <b>duro</b> (comió pero no bebe lo suficiente), <b>vacío</b> (no comió).</li>
+<li>Calcula el porcentaje con buche lleno y blando.</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>Horas después de la llegada</th><th>Meta de buche lleno</th></tr>
+<tr><td>8 horas</td><td>80% o más</td></tr>
+<tr><td>24 horas</td><td>95% o más</td></tr>
+</table></div>
+<p>Si no llegas a la meta, revisa temperatura del piso, acceso al agua, altura de bebederos y cantidad de alimento en el papel.</p>
+`},
+{t:"Evaluación del arranque", html:`
+<h3>Los indicadores del día 7</h3>
+<div class="tbl"><table>
+<tr><th>Indicador</th><th>Meta</th></tr>
+<tr><td>Mortalidad de la primera semana</td><td>Menos de 1%</td></tr>
+<tr><td>Peso al día 7</td><td>4 a 5 veces el peso de llegada (por ejemplo, de 42 g a 170–210 g)</td></tr>
+<tr><td>Buche lleno a las 24 horas</td><td>95% o más</td></tr>
+<tr><td>Uniformidad</td><td>Pollitos parejos; pocos muy pequeños</td></tr>
+<tr><td>Comportamiento</td><td>Repartidos y activos en toda el área</td></tr>
+</table></div>
+<h3>Lee la mortalidad por días</h3>
+<ul>
+<li><b>Días 1 a 3:</b> suele reflejar calidad del pollito, transporte o incubadora (ombligos mal cerrados, deshidratación).</li>
+<li><b>Días 4 a 7:</b> suele reflejar tu manejo (temperatura, agua, alimento) o un problema sanitario.</li>
+</ul>
+<h3>Si el arranque salió mal</h3>
+<ul>
+<li>Separa a los pollitos pequeños en un área con más calor y comederos a su alcance.</li>
+<li>Revisa el ambiente y los equipos antes de pensar en enfermedad.</li>
+<li>Anota qué falló para corregirlo en el siguiente lote, y conversa con la incubadora si el problema viene del pollito.</li>
+</ul>
+<div class="box idea"><span class="bt">Idea clave</span><p>El peso al día 7 predice el peso final. Cada gramo perdido en la primera semana se multiplica al final del ciclo.</p></div>
+`}
+],
+tasks:["Preparar tu ficha de recepción (cantidad, peso, calidad, hora)","Hacer la prueba del buche a las 8 y 24 horas","Pesar una muestra al día 7 y comparar con la meta","Registrar la mortalidad de los días 1–3 y 4–7 por separado"],
+quiz:[
+{q:"Al voltear un pollito sano, este...", o:["Se queda echado","Se pone de pie rápido","Pía sin moverse","Cierra los ojos"], a:1, e:"La rapidez para levantarse es una señal simple de vitalidad."},
+{q:"Los pollitos están agrupados en un solo lado del círculo. ¿Causa probable?", o:["Hambre","Corriente de aire o luz desigual","Exceso de agua","Están sanos"], a:1, e:"Se alejan de la corriente o se juntan donde hay mejor luz o calor."},
+{q:"A las 24 horas, ¿qué porcentaje de pollitos debe tener el buche lleno?", o:["50%","70%","95% o más","Da igual"], a:2, e:"Si es menor, revisa temperatura, agua y alimento."},
+{q:"Un buche duro indica que el pollito...", o:["Comió y bebió bien","Comió pero no bebe suficiente","No comió nada","Está enfermo con seguridad"], a:1, e:"Sin agua, el alimento se queda seco en el buche."},
+{q:"Llegaron con 42 g. ¿Qué peso al día 7 es una buena meta?", o:["60 a 80 g","100 a 120 g","170 a 210 g","400 g"], a:2, e:"Entre 4 y 5 veces el peso inicial."}
+]
+},
+{
+id:"m13", num:13, part:"B", title:"Gestión eficiente de la alimentación",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 4",
+intro:"El alimento es dos tercios de tu costo. Aquí aprendes a usarlo bien: qué dar en cada fase, cómo bajar la conversión, cómo no tirarlo y cómo decidir con números.",
+key:["Asigna el alimento por kg por ave, no solo por calendario.","Un 5% de desperdicio puede comerse la mitad de la utilidad.","Compara alimentos por costo por kg de pollo, no por precio del saco.","Cada día extra después del peso óptimo produce kilos más caros."],
+lessons:[
+{t:"Programas de alimentación por fases", html:`
+<h3>Fases y presentación</h3>
+<div class="tbl"><table>
+<tr><th>Fase</th><th>Días aprox.</th><th>kg por ave aprox.</th><th>Presentación</th></tr>
+<tr><td>Inicio</td><td>1 a 10</td><td>0.25 a 0.30</td><td>Migaja (pellet triturado)</td></tr>
+<tr><td>Crecimiento</td><td>11 a 24</td><td>1.2 a 1.4</td><td>Pellet pequeño</td></tr>
+<tr><td>Acabado</td><td>25 a la saca</td><td>3.0 a 3.2</td><td>Pellet</td></tr>
+</table></div>
+<p>El alimento en pellet suele dar mejor conversión que el alimento en harina, porque el pollo come más rápido, gasta menos energía y desperdicia menos. Lo importante es que el pellet llegue entero: <b>muchos finos (polvo) en el saco son una mala señal</b>.</p>
+<h3>Por calendario o por cantidad</h3>
+<p>Muchas granjas cambian de alimento según los días. Las integradoras suelen hacerlo por <b>kilos por ave</b>: por ejemplo, 0.3 kg de inicio por ave y recién después pasan a crecimiento. Así cada pollo recibe lo que necesita aunque el lote crezca más rápido o más lento.</p>
+<h3>Cambios de fase</h3>
+<ul>
+<li>Cambia cuando se termine el alimento anterior en los comederos, sin dejar a las aves sin comer.</li>
+<li>Vigila el consumo los 2 días siguientes: puede bajar un poco y debe recuperarse.</li>
+<li>Si el veterinario indica un medicamento en el alimento, revisa el periodo de retiro antes de la saca.</li>
+</ul>
+`},
+{t:"Estrategias para mejorar la conversión", html:`
+<h3>Lo que mejora la conversión</h3>
+<ul>
+<li><b>Buen arranque:</b> un pollito que arranca bien convierte mejor toda la vida.</li>
+<li><b>Temperatura correcta:</b> con frío el pollo usa alimento para calentarse; con calor deja de comer.</li>
+<li><b>Agua siempre disponible y limpia:</b> sin agua no hay consumo de alimento.</li>
+<li><b>Salud intestinal:</b> la coccidiosis y otras enteritis hacen que el pollo coma y no aproveche. Cama seca y plan sanitario la previenen.</li>
+<li><b>Alimento de calidad</b>, con pellet entero y guardado sin humedad.</li>
+<li><b>Menos desperdicio</b> (siguiente lección).</li>
+<li><b>Densidad adecuada:</b> con exceso de aves, no todas llegan a comer.</li>
+<li><b>Periodos de oscuridad:</b> mejoran la salud de patas y corazón, y la eficiencia.</li>
+<li><b>Mortalidad tardía baja:</b> un pollo que muere en la semana 5 se llevó alimento que no se convirtió en carne vendida.</li>
+<li><b>Vender a tiempo.</b></li>
+</ul>
+<h3>Conversión acumulada y conversión marginal</h3>
+<p>La <b>conversión acumulada</b> es todo el alimento entre todo el peso logrado. La <b>conversión marginal</b> es cuánto alimento cuesta el siguiente kilo. A medida que el pollo crece, la marginal sube: cerca de los 42 días cada kilo adicional puede requerir más de 2 kg de alimento, aunque la acumulada siga en 1.7.</p>
+<div class="box idea"><span class="bt">Idea clave</span><p>La conversión se gana en muchos detalles pequeños: ninguno es mágico, pero juntos pueden mover 0.1 o 0.2 puntos, que es mucho dinero.</p></div>
+`},
+{t:"Manejo de comederos y reducción de desperdicio", html:`
+<h3>Regula bien los comederos</h3>
+<ul>
+<li><b>Altura:</b> el borde del plato a la altura del lomo del pollo. Sube los comederos a medida que crecen.</li>
+<li><b>Nivel de alimento:</b> que llegue a la mitad o un tercio del plato. Un plato lleno al borde se derrama.</li>
+<li><b>Cantidad:</b> en tolvas colgantes, aproximadamente 1 por cada 30 a 40 pollos; todos deben poder comer a la vez sin pelear.</li>
+<li><b>Distribución pareja</b> en todo el galpón; ningún pollo a más de unos pocos metros de comida y agua.</li>
+<li><b>Limpieza:</b> retira alimento mojado o con heces.</li>
+</ul>
+<h3>Dónde se pierde el alimento</h3>
+<ul>
+<li>Platos llenos o muy bajos que se derraman a la cama.</li>
+<li>Sacos rotos, mojados o comidos por roedores.</li>
+<li>Alimento que se humedece y forma hongos (pueden producir toxinas que enferman a las aves).</li>
+<li>Restos al final de la campaña que se botan.</li>
+</ul>
+<div class="box granja"><span class="bt">Cuánto cuesta desperdiciar</span><p>En una campaña de 500 pollos se usan unos 2,330 kg de alimento. Un 5% de desperdicio son 116 kg, es decir unos <b>S/ 268 por campaña</b> a S/ 2.30 por kg: casi la mitad de la utilidad del ejemplo base.</p></div>
+<h3>Controla lo que entra y lo que sale</h3>
+<p>Pesa el alimento que das cada día y lleva un inventario simple: alimento recibido − alimento dado = alimento en almacén. Si no cuadra, algo se está perdiendo.</p>
+`},
+{t:"Relación costo de alimento y ganancia", html:`
+<h3>Margen sobre el alimento</h3>
+<p>Es una forma rápida de medir cuánto deja cada kilo de pollo después de pagar su alimento:</p>
+<div class="box idea"><p><b>Margen sobre alimento por kg</b> = precio de venta por kg − (conversión × precio del alimento por kg)</p></div>
+<p>Ejemplo: 7.00 − (1.75 × 2.30) = <b>S/ 2.98 por kg</b>. De ahí salen el pollito, el gas, la mano de obra, la depreciación y tu ganancia.</p>
+<h3>El saco más barato no siempre es el más barato</h3>
+<div class="tbl"><table>
+<tr><th>Alimento</th><th class="n">Precio por kg</th><th class="n">Conversión</th><th class="n">Costo de alimento por kg de pollo</th></tr>
+<tr><td>A</td><td class="n">S/ 2.30</td><td class="n">1.75</td><td class="n">S/ 4.03</td></tr>
+<tr><td>B (más barato)</td><td class="n">S/ 2.15</td><td class="n">1.90</td><td class="n">S/ 4.09</td></tr>
+</table></div>
+<p>El alimento B es más barato por saco, pero cada kilo de pollo te cuesta más. Prueba un alimento nuevo en un lote completo y compáralo con tus registros, no con la intuición.</p>
+<h3>¿Cuándo vender?</h3>
+<p>Cerca de los 42 días, un pollo gana unos 90 a 100 g al día y come unos 200 g. Ese kilo extra cuesta unos 2.1 a 2.3 kg de alimento, es decir unos S/ 5 en alimento más gas, mano de obra y riesgo. Si el precio de venta está por encima, el día extra todavía suma; si el precio cae a S/ 5, cada día extra te hace perder. Por eso el día de venta se decide con números (módulo 18).</p>
+`}
+],
+tasks:["Definir tu programa de alimento en kg por ave por fase","Regular la altura y el nivel de todos los comederos","Iniciar un inventario de alimento (recibido, dado, en almacén)","Calcular tu margen sobre alimento con tus precios"],
+quiz:[
+{q:"¿Qué indica que haya mucho polvo (finos) en el saco de alimento?", o:["Mejor calidad","Pellet de mala calidad que empeora la conversión","Más proteína","Nada importante"], a:1, e:"El pellet roto se desperdicia más y el pollo gasta más energía comiendo."},
+{q:"¿A qué altura va el borde del comedero?", o:["Al ras del piso siempre","A la altura del lomo del pollo","A la altura de la cabeza estirada","Lo más alto posible"], a:1, e:"Así comen cómodos y derraman menos."},
+{q:"Precio S/ 7.00, conversión 1.80 y alimento a S/ 2.20. ¿Margen sobre alimento?", o:["S/ 2.80","S/ 3.04","S/ 4.80","S/ 5.20"], a:1, e:"7.00 − (1.80 × 2.20) = 7.00 − 3.96 = S/ 3.04 por kg."},
+{q:"¿Cómo comparas dos alimentos de distinto precio?", o:["Por el precio del saco","Por el costo de alimento por kg de pollo producido","Por el color del saco","Por la marca"], a:1, e:"Lo que importa es cuánto cuesta producir un kilo de pollo con cada uno."},
+{q:"¿Qué es la conversión marginal?", o:["La conversión del día 1","El alimento que cuesta producir el siguiente kilo","La conversión de otra granja","Un tipo de alimento"], a:1, e:"Sube con la edad, por eso los últimos kilos son los más caros."}
+]
+},
+{
+id:"m14", num:14, part:"B", title:"Control ambiental para máximo desempeño",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 5",
+intro:"El pollo solo convierte bien el alimento si está cómodo. Controlar temperatura, aire, humedad y gases es la diferencia entre un lote promedio y uno excelente, sobre todo en un galpón con cortinas.",
+key:["Ventilar no es solo enfriar: es sacar humedad, amoníaco y CO₂.","Humedad ideal: 50% a 70%. Si el amoníaco te arde en los ojos, ya es demasiado.","Ventilación mínima: renovar aire aunque haga frío, sin corrientes sobre las aves.","En calor: agua fresca, sin alimento en las horas críticas y aves tranquilas."],
+lessons:[
+{t:"Temperatura y ventilación", html:`
+<h3>Para qué sirve ventilar</h3>
+<ul>
+<li>Sacar el <b>exceso de humedad</b> que producen las aves al respirar y en sus heces.</li>
+<li>Sacar <b>amoníaco</b> (de la cama) y <b>dióxido de carbono</b> (de la respiración y las criadoras).</li>
+<li>Traer <b>oxígeno</b>.</li>
+<li>Sacar el <b>calor</b> cuando sobra.</li>
+</ul>
+<h3>Temperatura real y temperatura sentida</h3>
+<p>El aire en movimiento enfría al ave. Con pollos grandes, una brisa a su altura puede hacer que sientan varios grados menos de lo que marca el termómetro. Eso ayuda en calor, pero en pollitos pequeños o en invierno es un problema.</p>
+<ul>
+<li>Mide la temperatura <b>a la altura de las aves</b>, en varios puntos del galpón, no solo en la entrada.</li>
+<li>Usa un termohigrómetro con registro de máximas y mínimas: muchas pérdidas ocurren en la madrugada fría o en la tarde caliente, cuando nadie está mirando.</li>
+</ul>
+<h3>Ventilación natural y forzada</h3>
+<ul>
+<li><b>Natural (cortinas):</b> el aire entra por un lado y sale por el otro. Funciona mejor en galpones angostos (de unos 10 a 12 m de ancho), orientados para recibir el viento de costado y sin obstáculos alrededor.</li>
+<li><b>Forzada (ventiladores):</b> da control cuando no hay viento o en días de mucho calor. Puede ser de apoyo (ventiladores que mueven aire dentro) o de túnel (en galpones cerrados, para granjas más tecnificadas).</li>
+</ul>
+`},
+{t:"Control de humedad y gases", html:`
+<h3>Humedad</h3>
+<div class="tbl"><table>
+<tr><th>Humedad relativa</th><th>Qué pasa</th></tr>
+<tr><td>Menos de 40%</td><td>Polvo, deshidratación de pollitos, problemas respiratorios</td></tr>
+<tr><td>50% a 70%</td><td>Rango adecuado</td></tr>
+<tr><td>Más de 70%</td><td>Cama húmeda, más amoníaco, más coccidiosis y problemas de patas</td></tr>
+</table></div>
+<p>En la costa peruana el invierno es muy húmedo (garúa): ahí la ventilación mínima es clave. En la sierra y en verano el aire puede ser seco.</p>
+<h3>Gases</h3>
+<div class="tbl"><table>
+<tr><th>Gas</th><th>De dónde viene</th><th>Referencia</th></tr>
+<tr><td>Amoníaco</td><td>Cama húmeda con heces</td><td>Idealmente menos de 10 ppm; nunca más de 20–25 ppm. Si te arden los ojos o la nariz al entrar, ya está alto.</td></tr>
+<tr><td>Dióxido de carbono (CO₂)</td><td>Respiración de las aves y criadoras</td><td>Menos de unas 3,000 ppm. Aire "pesado" y aves somnolientas son una señal.</td></tr>
+<tr><td>Monóxido de carbono (CO)</td><td>Criadoras a gas mal reguladas</td><td>Peligroso para aves y personas. La llama de la criadora debe ser azul; una llama amarilla indica mala combustión.</td></tr>
+</table></div>
+<p>El amoníaco daña las vías respiratorias y los ojos de las aves, abre la puerta a enfermedades y empeora el crecimiento. La solución empieza en la cama seca y la ventilación.</p>
+<div class="box ojo"><span class="bt">Para tu propia salud</span><p>Si sientes mareo o dolor de cabeza dentro del galpón con criadoras encendidas, sal y ventila: puede haber monóxido de carbono. Revisa las criadoras antes de volver a entrar.</p></div>
+`},
+{t:"Cortinas y ventilación mínima", html:`
+<h3>Qué es la ventilación mínima</h3>
+<p>Es la cantidad de aire que debes renovar <b>aunque haga frío</b>, solo para sacar humedad y gases. Con pollitos o en invierno, la tentación es cerrar todo; el resultado es una cama mojada y amoníaco alto en pocos días.</p>
+<h3>Cómo hacerla con cortinas</h3>
+<ul>
+<li>Usa cortinas que <b>bajen desde arriba</b>: el aire frío entra por la parte alta, se mezcla con el aire caliente del techo y llega a las aves ya templado.</li>
+<li>Abre poco, de manera pareja a lo largo del galpón, en lugar de abrir mucho en un solo punto.</li>
+<li>Trabaja por ciclos: por ejemplo, abrir unos centímetros durante algunos minutos cada hora y luego cerrar. Con ventiladores, un temporizador puede encenderlos unos minutos de cada intervalo.</li>
+<li>Abre más del lado opuesto al viento y menos del lado por donde golpea.</li>
+<li>Nunca dejes corrientes de aire frío a la altura de los pollitos.</li>
+</ul>
+<h3>Un día típico con cortinas</h3>
+<div class="tbl"><table>
+<tr><th>Momento</th><th>Qué haces</th></tr>
+<tr><td>Madrugada</td><td>Cortinas casi cerradas; ventilación mínima; revisar criadoras</td></tr>
+<tr><td>Media mañana</td><td>Abrir de a poco a medida que sube la temperatura</td></tr>
+<tr><td>Mediodía y tarde</td><td>Máxima apertura según edad y calor</td></tr>
+<tr><td>Tarde y anochecer</td><td>Cerrar de a poco antes de que baje la temperatura</td></tr>
+</table></div>
+<p>A más edad, más apertura: el pollo grande produce mucho calor y humedad.</p>
+`},
+{t:"Estrategias contra el estrés térmico", html:`
+<h3>Cómo reconocerlo</h3>
+<ul>
+<li>Jadeo con el pico abierto y alas separadas del cuerpo.</li>
+<li>Aves echadas, pegadas a las paredes o cerca de las cortinas.</li>
+<li>Comen menos y beben mucho más.</li>
+<li>Los pollos más pesados mueren primero.</li>
+</ul>
+<p>El riesgo sube mucho cuando la temperatura pasa de unos 30 a 32 °C, y más si la humedad también es alta, porque el ave se enfría jadeando y con humedad alta ese mecanismo funciona peor.</p>
+<h3>Antes del verano</h3>
+<ul>
+<li>Baja la densidad en los lotes de verano.</li>
+<li>Aísla o pinta de blanco el techo; sombra de árboles o mallas alrededor.</li>
+<li>Instala ventiladores de apoyo.</li>
+<li>Protege tanques y tuberías del sol para que el agua no se caliente.</li>
+</ul>
+<h3>En los días de calor</h3>
+<ol>
+<li><b>Agua fresca:</b> purga las líneas en las horas calientes para renovar el agua tibia.</li>
+<li><b>Retira el alimento</b> en las horas de más calor (por ejemplo, de media mañana a media tarde) y dalo en la noche y la madrugada: digerir genera calor.</li>
+<li><b>Cortinas abiertas</b> y ventiladores encendidos.</li>
+<li><b>No molestes a las aves:</b> nada de pesajes ni movimientos en esas horas.</li>
+<li><b>Electrolitos o vitaminas en el agua</b> solo si los indica el veterinario.</li>
+<li>La nebulización o aspersión ayuda en aire seco, pero en la costa húmeda puede empeorar el problema si no hay buena ventilación.</li>
+</ol>
+<div class="box ojo"><span class="bt">Plan de emergencia</span><p>Si las aves empiezan a morir por calor, abre todo, enciende todo lo que mueva aire, camina lentamente entre ellas para que se levanten y beban, y moja el techo si puedes. Anota lo que pasó para ajustar la densidad del próximo lote.</p></div>
+`}
+],
+tasks:["Colocar termohigrómetros a la altura de las aves en 2 o 3 puntos","Revisar la llama de todas las criadoras","Definir tu rutina de cortinas por horario y edad","Preparar el plan contra calor antes del verano"],
+quiz:[
+{q:"¿Cuál NO es un objetivo de la ventilación?", o:["Sacar humedad","Sacar amoníaco","Aumentar el amoníaco","Traer oxígeno"], a:2, e:"La ventilación saca humedad y gases y trae aire fresco."},
+{q:"Entras al galpón y te arden los ojos. ¿Qué indica?", o:["Todo normal","Amoníaco alto","Falta de luz","Falta de alimento"], a:1, e:"Cuando lo sientes así, suele estar por encima de 20–25 ppm."},
+{q:"¿Por qué conviene que las cortinas bajen desde arriba?", o:["Son más baratas","El aire frío entra alto y se mezcla antes de llegar a las aves","Para que entre más sol","Para que no entre aire"], a:1, e:"Así se evitan corrientes frías directas sobre los pollos."},
+{q:"En un día de mucho calor, ¿qué haces con el alimento?", o:["Dar más","Retirarlo en las horas críticas y darlo en las frescas","Cambiar de marca","Mojarlo"], a:1, e:"Digerir genera calor; alimentar en horas frescas reduce la mortalidad."},
+{q:"Una llama amarilla en la criadora a gas indica...", o:["Mayor eficiencia","Mala combustión y riesgo de monóxido de carbono","Que falta agua","Que hace frío"], a:1, e:"La llama debe ser azul; si no, revisa y limpia la criadora."}
+]
+},
+{
+id:"m15", num:15, part:"B", title:"Manejo técnico durante el ciclo",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 6",
+intro:"Entre la primera semana y la saca hay cinco semanas en las que se gana o se pierde la conversión. Este módulo es el manejo diario y semanal que lo sostiene.",
+key:["Densidad final: unos 30 a 34 kg de peso vivo por m² en galpones de cortina.","Cama ideal: se desmorona al apretarla; ni bola húmeda ni polvo.","Pesa cada semana una muestra de distintos puntos a la misma hora.","Uniformidad meta: 80% o más de las aves dentro de ±10% del peso promedio."],
+lessons:[
+{t:"Control de densidad y distribución", html:`
+<h3>Densidad por etapa</h3>
+<div class="tbl"><table>
+<tr><th>Edad</th><th>Densidad de referencia</th></tr>
+<tr><td>Días 1 a 3</td><td>35 a 40 pollitos por m² (cercos de crianza)</td></tr>
+<tr><td>Días 4 a 10</td><td>Ampliación progresiva cada 2 o 3 días</td></tr>
+<tr><td>Días 10 a 14 en adelante</td><td>Toda el área asignada</td></tr>
+<tr><td>Al final</td><td>Unos 30 a 34 kg de peso vivo por m² en galpones de cortina; menos en verano o zonas calurosas</td></tr>
+</table></div>
+<div class="box granja"><span class="bt">Cuánto espacio necesitas</span><p>500 pollos que saldrán con 2.8 kg suman 1,400 kg. A 32 kg por m² necesitas unos <b>44 m²</b> de área de crianza, sin contar pasillos ni almacén. Si en verano bajas a 26 kg por m², necesitas 54 m² o menos pollos.</p></div>
+<h3>Lee la distribución</h3>
+<p>En un lote bien manejado las aves se reparten de forma pareja. Si se concentran en una zona, algo las empuja o las atrae:</p>
+<ul>
+<li>Corriente de aire o frío en un sector.</li>
+<li>Calor directo de sol por un costado.</li>
+<li>Luz desigual.</li>
+<li>Comederos o bebederos mal repartidos o vacíos en un sector.</li>
+<li>Cama húmeda en una zona.</li>
+</ul>
+<p>Revisa también el espacio de equipos: en tolvas colgantes, alrededor de 1 por cada 30 a 40 pollos; en bebederos de campana, 1 por cada 60 a 80; en niples, 1 por cada 10 a 12.</p>
+`},
+{t:"Manejo de cama y calidad del piso", html:`
+<h3>Para qué sirve la cama</h3>
+<p>Aísla del piso frío, absorbe humedad de las heces y da comodidad. Una cama mala se nota en las patas, el pecho y la conversión.</p>
+<h3>La prueba del puño</h3>
+<ul>
+<li>Toma un puñado de cama y apriétalo.</li>
+<li><b>Bien:</b> se mantiene un momento y se desmorona al abrir la mano.</li>
+<li><b>Húmeda:</b> forma una bola compacta que no se deshace.</li>
+<li><b>Muy seca:</b> se escurre como polvo.</li>
+</ul>
+<h3>Por qué se moja la cama</h3>
+<ul>
+<li>Bebederos mal regulados o con fugas (la causa más común).</li>
+<li>Ventilación insuficiente, sobre todo en invierno.</li>
+<li>Densidad alta.</li>
+<li>Heces acuosas por problemas intestinales o calor.</li>
+<li>Goteras o condensación del techo.</li>
+</ul>
+<h3>Qué hacer</h3>
+<ul>
+<li>Regula bebederos: los de campana con el borde a la altura del lomo y agua a nivel; los niples a la altura de la cabeza del pollo estirado hacia arriba.</li>
+<li>Repara fugas el mismo día.</li>
+<li>Remueve la cama húmeda con rastrillo para que se airee, y retira las costras compactas reemplazándolas con cama nueva.</li>
+<li>Mejora la ventilación mínima.</li>
+</ul>
+<div class="box ojo"><span class="bt">Lo que cuesta una cama mala</span><p>Lesiones en las plantas de las patas, ampollas en el pecho, amoníaco alto y más coccidiosis. Eso significa peor conversión y, si vendes beneficiado, carcasas con defectos que bajan su valor.</p></div>
+`},
+{t:"Seguimiento de peso y uniformidad", html:`
+<h3>Cómo pesar bien</h3>
+<ol>
+<li>Pesa una vez por semana, siempre el mismo día y a la misma hora.</li>
+<li>Toma una muestra de al menos 50 a 100 aves (alrededor del 1% a 2% del lote) de <b>varios puntos</b> del galpón: centro, bordes, cerca y lejos de comederos.</li>
+<li>Encierra un grupo con un cerco y pesa a <b>todas</b> las aves del grupo, no solo las que atrapas fácil (las más lentas suelen ser las más pesadas o las enfermas).</li>
+<li>Anota cada peso individual.</li>
+</ol>
+<h3>Compara con la referencia</h3>
+<p>Usa la tabla de tu línea genética. Como guía: día 7 unos 170–200 g, día 14 unos 450–500 g, día 21 unos 900–1,000 g, día 28 unos 1,500–1,600 g, día 35 unos 2,100–2,300 g, día 42 unos 2,700–3,000 g. Si estás más de 10% por debajo, busca la causa esa misma semana.</p>
+<h3>Uniformidad</h3>
+<p>Es el porcentaje de aves cuyo peso está dentro de ±10% del promedio.</p>
+<div class="box granja"><span class="bt">Ejemplo</span><p>Promedio de la muestra: 1,000 g. El rango de ±10% va de 900 a 1,100 g. Si 82 de 100 aves están en ese rango, la uniformidad es <b>82%</b>. La meta es 80% o más.</p></div>
+<p>Un lote disparejo vende peor (pollerías y beneficio pagan por tamaño parejo) y suele indicar un arranque malo, falta de espacio en comederos o bebederos, o un problema sanitario. La <b>Bitácora del lote</b> calcula la uniformidad si pegas los pesos de tu muestra.</p>
+`},
+{t:"Ajustes operativos durante el ciclo", html:`
+<h3>Del síntoma a la acción</h3>
+<div class="tbl"><table>
+<tr><th>Si ves</th><th>Revisa primero</th><th>Ajuste típico</th></tr>
+<tr><td>Peso más de 10% bajo la referencia</td><td>Temperatura, agua, espacio en comederos, calidad del alimento</td><td>Corregir ambiente y equipos; consultar al veterinario si persiste</td></tr>
+<tr><td>Consumo de agua cae de un día a otro</td><td>Fugas, bebederos tapados, calor o frío, enfermedad</td><td>Revisar líneas de inmediato; si no es un equipo, llamar al veterinario</td></tr>
+<tr><td>Consumo de alimento cae</td><td>Calor, comederos vacíos o altos, cambio de alimento</td><td>Ajustar comederos y horario; vigilar 24 horas</td></tr>
+<tr><td>Cama húmeda</td><td>Bebederos, ventilación, densidad, heces</td><td>Regular bebederos, ventilar, remover cama</td></tr>
+<tr><td>Aves amontonadas</td><td>Frío o corriente</td><td>Subir temperatura, cerrar entradas de aire</td></tr>
+<tr><td>Aves jadeando</td><td>Calor, poca ventilación</td><td>Abrir cortinas, ventiladores, retirar alimento en horas críticas</td></tr>
+<tr><td>Mortalidad sube</td><td>Ambiente y equipos; luego signos clínicos</td><td>Módulo 16: protocolo de decisiones rápidas</td></tr>
+</table></div>
+<h3>La revisión semanal</h3>
+<p>Una vez por semana, con tu bitácora en mano: peso y uniformidad contra la referencia, mortalidad acumulada, consumo de alimento por ave, relación agua:alimento (normalmente el pollo toma alrededor de 1.6 a 2 veces más agua que alimento, más con calor) y costo acumulado. Decide 1 o 2 ajustes concretos y anótalos.</p>
+`}
+],
+tasks:["Calcular el área que necesitas según tu peso de venta","Hacer la prueba del puño en 5 puntos del galpón","Pesar una muestra semanal y calcular la uniformidad","Hacer tu primera revisión semanal con la bitácora"],
+quiz:[
+{q:"Vas a sacar 600 pollos de 2.5 kg a 30 kg por m². ¿Qué área necesitas?", o:["20 m²","50 m²","75 m²","150 m²"], a:1, e:"600 × 2.5 = 1,500 kg; 1,500 ÷ 30 = 50 m²."},
+{q:"Aprietas la cama y forma una bola que no se deshace. ¿Qué pasa?", o:["Está ideal","Está húmeda","Está muy seca","Falta cama"], a:1, e:"La cama ideal se desmorona al abrir la mano."},
+{q:"¿Cuál es la causa más común de cama húmeda?", o:["Mucha luz","Bebederos mal regulados o con fugas","Alimento en pellet","Pocos pollos"], a:1, e:"Revisa bebederos y fugas antes que nada."},
+{q:"Promedio 1,500 g. ¿Qué rango cuenta para la uniformidad?", o:["1,450 a 1,550 g","1,350 a 1,650 g","1,000 a 2,000 g","Solo 1,500 g"], a:1, e:"±10% de 1,500 g es de 1,350 a 1,650 g."},
+{q:"Al pesar, ¿por qué conviene encerrar un grupo y pesar a todos?", o:["Es más rápido","Porque las aves que atrapas fácil no representan al lote","Para cansarlas","No importa"], a:1, e:"Así evitas una muestra sesgada."}
+]
+},
+{
+id:"m16", num:16, part:"B", title:"Prevención sanitaria práctica",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 7",
+intro:"El módulo 4 te dio la base de la bioseguridad. Aquí vas al detalle: qué enfermedades amenazan al pollo de engorde, qué prevención cuesta poco y rinde mucho, y qué hacer en las primeras horas de un problema. El diagnóstico y los tratamientos siempre los define un médico veterinario.",
+key:["Muchos problemas que parecen enfermedad son fallas de ambiente o equipos: revísalos primero.","La prevención más rentable es barata: todo dentro todo fuera, agua limpia, cama seca y bioseguridad.","Vacunar mal es casi como no vacunar: cuida la cadena de frío y el agua.","Mortalidad que se dispara o signos nerviosos y respiratorios fuertes: aislar y notificar a SENASA."],
+lessons:[
+{t:"Principales riesgos sanitarios", html:`
+<div class="tbl"><table>
+<tr><th>Problema</th><th>Tipo</th><th>Señales frecuentes</th><th>Prevención principal</th></tr>
+<tr><td>Influenza aviar</td><td>Virus, de notificación obligatoria</td><td>Muerte súbita masiva, crestas moradas, hinchazón de cabeza</td><td>Bioseguridad estricta, malla antiaves</td></tr>
+<tr><td>Newcastle</td><td>Virus, de notificación obligatoria</td><td>Problemas respiratorios, signos nerviosos (cuello torcido), diarrea verde, alta mortalidad</td><td>Vacunación y bioseguridad</td></tr>
+<tr><td>Gumboro</td><td>Virus que debilita las defensas</td><td>Aves decaídas, diarrea blanquecina; deja al lote expuesto a otras enfermedades</td><td>Vacunación según plan del veterinario</td></tr>
+<tr><td>Bronquitis infecciosa</td><td>Virus respiratorio</td><td>Estornudos, ronquidos, ojos llorosos</td><td>Vacunación y buena ventilación</td></tr>
+<tr><td>Coccidiosis</td><td>Parásito intestinal</td><td>Diarrea, a veces con sangre; peor conversión</td><td>Cama seca y programa preventivo indicado por el veterinario</td></tr>
+<tr><td>Enteritis necrótica</td><td>Bacteria intestinal, suele seguir a la coccidiosis</td><td>Muertes repentinas, heces oscuras</td><td>Salud intestinal, cama seca</td></tr>
+<tr><td>Colibacilosis</td><td>Bacteria, suele ser secundaria</td><td>Aves decaídas, problemas respiratorios, ombligos infectados en pollitos</td><td>Agua limpia, buena ventilación, menos amoníaco</td></tr>
+<tr><td>Ascitis</td><td>Metabólica</td><td>Abdomen hinchado con líquido, aves moradas; más en altura y con frío</td><td>Ventilación, temperatura, programas de alimento y luz en altura</td></tr>
+<tr><td>Salmonelosis</td><td>Bacteria; importa también por la inocuidad</td><td>A veces sin signos claros</td><td>Pollito de origen confiable, control de roedores, bioseguridad</td></tr>
+</table></div>
+<p>La lista no sirve para diagnosticar: varias enfermedades se parecen entre sí. Sirve para que sepas qué preguntar y cuándo llamar.</p>
+`},
+{t:"Medidas preventivas de bajo costo", html:`
+<p>Ordenadas por lo que rinden frente a lo que cuestan:</p>
+<ol>
+<li><b>Todo dentro, todo fuera</b> y vacío sanitario completo.</li>
+<li><b>Agua limpia y desinfectada:</b> mide el cloro residual al final de la línea con un kit sencillo, según la recomendación técnica de tu veterinario o proveedor.</li>
+<li><b>Cama seca</b> y bebederos bien regulados.</li>
+<li><b>Bioseguridad de entrada:</b> pediluvio renovado a diario, ropa y botas exclusivas, registro de visitas.</li>
+<li><b>Malla y control de roedores.</b></li>
+<li><b>Retiro diario de aves muertas</b> y disposición correcta.</li>
+<li><b>Un solo origen de pollitos</b> por lote.</li>
+<li><b>Vacunación bien hecha.</b></li>
+</ol>
+<h3>Cómo vacunar en el agua sin desperdiciar la vacuna</h3>
+<ul>
+<li>Guarda la vacuna en frío y ábrela justo antes de usarla.</li>
+<li><b>El agua de vacunación no debe tener cloro</b> ni desinfectantes: matan la vacuna. Corta la cloración antes, según indique el veterinario.</li>
+<li>Usa el estabilizador que te indique el veterinario (por ejemplo, leche descremada en polvo) para proteger el virus vacunal.</li>
+<li>Deja a las aves sin agua un rato antes, para que tengan sed y la consuman toda en 1 a 2 horas.</li>
+<li>Calcula el agua según el consumo del lote a esa edad, para que todas las aves tomen su dosis.</li>
+<li>Anota fecha, vacuna, lote del producto y hora.</li>
+</ul>
+`},
+{t:"Manejo básico de signos clínicos", html:`
+<h3>Observa con todos los sentidos</h3>
+<ul>
+<li><b>Mira:</b> postura, plumas erizadas, ojos, distribución, heces, cuántas aves comen y beben.</li>
+<li><b>Escucha:</b> entra de noche con la luz apagada y en silencio; los ronquidos y estornudos se oyen mejor.</li>
+<li><b>Huele:</b> amoníaco, olor a podrido en la cama.</li>
+<li><b>Mide:</b> agua, alimento y mortalidad todos los días; los números avisan antes que los ojos.</li>
+</ul>
+<h3>Lectura básica de las heces</h3>
+<div class="tbl"><table>
+<tr><th>Cómo se ven</th><th>Qué puede indicar</th></tr>
+<tr><td>Marrón, formadas, con una capa blanca (uratos)</td><td>Normal</td></tr>
+<tr><td>Pastosas y más oscuras de vez en cuando</td><td>Normales (heces del ciego)</td></tr>
+<tr><td>Con sangre o anaranjadas</td><td>Posible coccidiosis</td></tr>
+<tr><td>Verdes</td><td>Aves que no comen; puede asociarse a enfermedades graves</td></tr>
+<tr><td>Muy acuosas</td><td>Calor, exceso de sal o problema intestinal</td></tr>
+<tr><td>Con alimento sin digerir</td><td>Problema de salud intestinal</td></tr>
+</table></div>
+<h3>Registra la mortalidad con detalle</h3>
+<p>Anota cada día cuántas aves murieron, dónde estaban y cómo se veían. Si puedes, guarda (en frío) algunas aves recién muertas para que el veterinario las examine: una necropsia a tiempo ahorra muchos tratamientos a ciegas.</p>
+<p>Las aves que no podrán recuperarse se retiran y se sacrifican de forma humanitaria, para evitar sufrimiento y contagio.</p>
+`},
+{t:"Decisiones rápidas ante problemas", html:`
+<h3>Cuándo encender la alarma</h3>
+<ul>
+<li>La mortalidad del día duplica el promedio de los días anteriores.</li>
+<li>El consumo de agua cae más de 10% de un día a otro sin una causa clara.</li>
+<li>Aparecen signos respiratorios o nerviosos en varias aves a la vez.</li>
+<li>El consumo de alimento cae y las aves se ven decaídas.</li>
+</ul>
+<h3>Protocolo de las primeras horas</h3>
+<ol>
+<li><b>Revisa ambiente y equipos primero:</b> agua (¿llega?, ¿está limpia?), temperatura, criadoras, ventilación, comederos. Muchos "brotes" son fallas de manejo.</li>
+<li><b>Observa y anota:</b> edad del lote, número de muertos por día, signos, vacunas aplicadas, cambios recientes de alimento o agua.</li>
+<li><b>Llama al veterinario</b> con esos datos.</li>
+<li><b>Si hay mortalidad alta y repentina o signos que sugieren influenza aviar o Newcastle:</b> aísla el galpón, no saques ni vendas aves, restringe visitas y <b>notifica a SENASA</b>. Es obligatorio.</li>
+<li><b>No mediques por tu cuenta.</b> Un antibiótico mal elegido no cura virus, cuesta dinero y deja residuos.</li>
+<li><b>Revisa la fecha de saca</b> frente al periodo de retiro de cualquier tratamiento.</li>
+</ol>
+<div class="box granja"><span class="bt">Ejemplo</span><p>Día 24: la mortalidad pasa de 1 a 6 aves y el consumo de agua cae 15%. Revisas y una línea de bebederos está tapada en el fondo del galpón. La destapas, el consumo se recupera al día siguiente y la mortalidad vuelve a lo normal. Si no hubiera sido un equipo, el paso siguiente era llamar al veterinario con esos datos.</p></div>
+`}
+],
+tasks:["Definir con tu veterinario el plan de vacunas y prevención","Comprar un kit simple para medir cloro en el agua","Preparar el procedimiento de vacunación en agua","Pegar en el galpón el protocolo de las primeras horas","Anotar el contacto de tu veterinario y de SENASA"],
+quiz:[
+{q:"La mortalidad sube de golpe. ¿Qué revisas primero?", o:["Compras un antibiótico","Ambiente y equipos","Cambias de alimento","Esperas una semana"], a:1, e:"Muchos problemas vienen de agua, temperatura o ventilación."},
+{q:"¿Por qué el agua de vacunación no debe tener cloro?", o:["Cambia el color","Mata a la vacuna","Las aves no la toman","Es más cara"], a:1, e:"El cloro y los desinfectantes inactivan el virus vacunal."},
+{q:"Heces con sangre en varias aves sugieren...", o:["Todo normal","Posible coccidiosis","Exceso de agua","Buen crecimiento"], a:1, e:"Es una señal típica; confirma con el veterinario."},
+{q:"¿Qué enfermedad debilita las defensas y deja al lote expuesto a otras?", o:["Gumboro","Ascitis","Golpe de calor","Pododermatitis"], a:0, e:"Gumboro afecta el sistema inmune, por eso se vacuna."},
+{q:"Sospechas de influenza aviar. ¿Qué haces?", o:["Vendes rápido el lote","Aíslas, no mueves aves y notificas a SENASA","Medicas con antibióticos","Nada"], a:1, e:"Notificar es obligatorio y protege a las granjas de toda la zona."}
+]
+},
+{
+id:"m17", num:17, part:"B", title:"Optimización del cierre de lote",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 8",
+intro:"Los últimos tres días pueden borrar lo ganado en seis semanas: aves golpeadas, peso perdido por un ayuno largo, un camión que no llega. Aquí aprendes a cerrar bien y a aprender de cada lote.",
+key:["Ayuno total de 8 a 12 horas, contado hasta el beneficio, con agua hasta la captura.","Captura de noche o madrugada, con luz tenue y en grupos pequeños.","Pollos tomados por el cuerpo o por ambas patas, nunca de las alas.","Cada lote termina con una ficha de cierre y lecciones aprendidas."],
+lessons:[
+{t:"Evaluación final del lote", html:`
+<h3>La ficha de cierre</h3>
+<div class="tbl"><table>
+<tr><th>Indicador</th><th>Cómo se calcula</th><th>Meta de referencia</th></tr>
+<tr><td>Viabilidad</td><td>Pollos vendidos ÷ pollitos recibidos × 100</td><td>95% o más</td></tr>
+<tr><td>Edad de venta</td><td>Días desde la recepción</td><td>Según peso objetivo</td></tr>
+<tr><td>Peso promedio</td><td>Kg vendidos ÷ pollos vendidos</td><td>Según tabla de la línea</td></tr>
+<tr><td>Uniformidad final</td><td>% de aves dentro de ±10% del promedio</td><td>80% o más</td></tr>
+<tr><td>Conversión</td><td>Kg de alimento ÷ kg vendidos</td><td>1.6 a 1.8</td></tr>
+<tr><td>IEP</td><td>(Viabilidad × peso) ÷ (edad × conversión) × 100</td><td>Más de 300</td></tr>
+<tr><td>Costo por kg</td><td>Costo total ÷ kg vendidos</td><td>Debajo del precio de venta</td></tr>
+<tr><td>Margen por kg y por m²</td><td>Utilidad ÷ kg y ÷ m²</td><td>Mejor que el lote anterior</td></tr>
+<tr><td>Pérdidas en saca</td><td>Muertos en transporte, decomisos, merma</td><td>Lo más bajo posible</td></tr>
+</table></div>
+<h3>Lecciones aprendidas</h3>
+<p>Responde por escrito, en 10 minutos, después de cada lote:</p>
+<ul>
+<li>¿Qué salió mejor que en el lote anterior y por qué?</li>
+<li>¿Qué salió peor y cuál fue la causa más probable?</li>
+<li>¿Qué 1 o 2 cambios haré en el siguiente lote?</li>
+</ul>
+<p>La herramienta <b>Bitácora del lote</b> te deja copiar el resumen para guardarlo.</p>
+`},
+{t:"Manejo previo al despacho", html:`
+<h3>Tres días antes</h3>
+<ul>
+<li>Pesa una muestra para confirmar el peso y avisa al comprador o al centro de beneficio.</li>
+<li>Confirma día, hora, cantidad, forma de pesaje y forma de pago.</li>
+<li>Verifica que haya pasado el periodo de retiro de cualquier medicamento.</li>
+<li>Prepara jabas limpias y desinfectadas, y organiza al equipo de captura.</li>
+</ul>
+<h3>El ayuno</h3>
+<p>Se retira el alimento para que el intestino llegue vacío al beneficio: la carcasa sale más limpia y no pagas alimento que no se convierte en carne.</p>
+<ul>
+<li>El ayuno total recomendado es de <b>8 a 12 horas</b>, contado desde que retiras el alimento <b>hasta el beneficio</b>, incluyendo captura, transporte y espera.</li>
+<li>Con menos horas, el intestino llega lleno y hay riesgo de contaminar la carcasa.</li>
+<li>Con más horas, el pollo pierde peso (en torno a unas décimas de porcentaje por hora) y la carcasa se deteriora.</li>
+<li><b>El agua se mantiene hasta la captura.</b></li>
+</ul>
+<div class="box granja"><span class="bt">Ejemplo de horario</span><p>El beneficio es a las 6:00 a. m. y el viaje toma 2 horas. La captura empieza a las 2:00 a. m. Retiras el alimento a las 8:00 p. m. del día anterior: son 10 horas de ayuno hasta el beneficio.</p></div>
+<h3>Antes de entrar a capturar</h3>
+<ul>
+<li>Sube comederos y bebederos (o retíralos) para que no estorben ni lastimen a las aves.</li>
+<li>Despeja pasillos y la zona de carga.</li>
+<li>Prepara luz tenue o azul: las aves se calman y se mueven menos.</li>
+</ul>
+`},
+{t:"Reducción de pérdidas en la captura", html:`
+<h3>Qué se pierde en la captura</h3>
+<ul>
+<li>Aves muertas por asfixia (amontonamiento) o calor durante la carga y el viaje.</li>
+<li>Hematomas, alas rotas y rasguños que causan decomisos o bajan el precio de la carcasa.</li>
+<li>Peso, si la captura se demora o el ayuno se alarga.</li>
+</ul>
+<h3>Buenas prácticas</h3>
+<ul>
+<li>Captura de noche o en la madrugada, cuando hace fresco y las aves están tranquilas.</li>
+<li>Luz tenue o azul; nada de gritos ni movimientos bruscos.</li>
+<li>Divide el galpón con cercos para formar <b>grupos pequeños</b> y evitar que las aves se amontonen contra las paredes.</li>
+<li>Toma al pollo <b>por el cuerpo o por ambas patas</b>, pocos a la vez, <b>nunca de las alas ni del cuello</b>.</li>
+<li>Colócalos en la jaba, no los lances.</li>
+<li>No sobrecargues las jabas; en calor, pon menos aves por jaba.</li>
+<li>Carga rápido y saca el camión a la sombra y con ventilación; no lo dejes estacionado al sol.</li>
+<li>Paga al equipo de captura por trabajo bien hecho, no solo por rapidez, y supervisa.</li>
+</ul>
+<div class="box idea"><span class="bt">Idea clave</span><p>Cada ave muerta en el camión es una ave que comió seis semanas de alimento y no se cobra. Un lote cuidado en la captura puede ahorrarte más que una mejora en el alimento.</p></div>
+`},
+{t:"Coordinación logística de salida", html:`
+<h3>El plan del día de despacho</h3>
+<div class="tbl"><table>
+<tr><th>Antes</th><th>Durante</th><th>Después</th></tr>
+<tr><td>Confirmar hora del camión, equipo de captura, ruta y centro de beneficio</td><td>Camión fuera del perímetro de la granja; personal externo sin entrar al galpón</td><td>Registrar pollos y kilos vendidos, muertos en carga y pagos</td></tr>
+<tr><td>Balanza revisada; jabas taradas (peso de la jaba vacía)</td><td>Pesaje como se acordó (en tu balanza, en la del comprador o en una de referencia)</td><td>Cobrar o confirmar fecha de pago</td></tr>
+<tr><td>Documentos: guía de remisión, comprobante de pago y el certificado sanitario de movilización si corresponde</td><td>Carga rápida, conteo por jaba</td><td>Retirar la cama e iniciar la limpieza del galpón</td></tr>
+</table></div>
+<h3>Si algo falla</h3>
+<ul>
+<li><b>El camión se retrasa:</b> si el alimento ya fue retirado, evalúa devolverlo por unas horas para no alargar el ayuno más de lo debido.</li>
+<li><b>El comprador no llega:</b> por eso siempre debes tener un comprador de respaldo (módulo 3 y módulo 7).</li>
+<li><b>Hace mucho calor:</b> posterga la captura a horas más frescas y reduce aves por jaba.</li>
+</ul>
+`}
+],
+tasks:["Preparar la ficha de cierre del lote","Calcular el horario del ayuno según la hora de beneficio","Escribir las reglas de captura para tu equipo","Hacer la lista de documentos del despacho","Escribir las lecciones aprendidas del lote"],
+quiz:[
+{q:"¿Cuánto debe durar el ayuno total antes del beneficio?", o:["2 horas","8 a 12 horas","24 horas","36 horas"], a:1, e:"Contado hasta el beneficio, incluyendo captura, viaje y espera."},
+{q:"El beneficio es a las 5:00 a. m. y el viaje dura 1 hora. Si quieres 10 horas de ayuno, ¿a qué hora retiras el alimento?", o:["5:00 p. m.","7:00 p. m.","11:00 p. m.","3:00 a. m."], a:1, e:"El ayuno se cuenta hasta el beneficio: 5:00 a. m. menos 10 horas = 7:00 p. m."},
+{q:"¿Cómo se toma un pollo en la captura?", o:["De las alas","Del cuello","Por el cuerpo o por ambas patas","Como sea, rápido"], a:2, e:"Tomarlo de las alas causa fracturas y hematomas."},
+{q:"¿Para qué sirve dividir el galpón con cercos al capturar?", o:["Para contar más rápido","Para evitar que las aves se amontonen y se asfixien","Para que coman","No sirve"], a:1, e:"Grupos pequeños reducen el amontonamiento contra las paredes."},
+{q:"¿Qué incluye la ficha de cierre?", o:["Solo el precio","Viabilidad, peso, conversión, IEP, costo por kg y pérdidas","Solo la mortalidad","El color de las aves"], a:1, e:"Es la foto completa del lote para compararlo con los anteriores."}
+]
+},
+{
+id:"m18", num:18, part:"B", title:"Análisis de costos en tiempo real",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 9",
+intro:"El módulo 6 te enseñó a calcular el costo al cerrar la campaña. Aquí aprendes a seguirlo mientras el lote crece, para corregir a tiempo y decidir el día de venta con números.",
+key:["Controla a diario lo que se mueve a diario: alimento, gas, mortalidad.","Costo proyectado por kg = costo acumulado + costo que falta ÷ kg esperados.","Retén el lote solo si el precio esperado cubre el costo de los días extra.","Interpreta los resultados frente al mercado, frente a tus metas y frente a tus lotes anteriores."],
+lessons:[
+{t:"Identificación de costos clave", html:`
+<h3>Cuánto pesa cada costo</h3>
+<div class="tbl"><table>
+<tr><th>Costo</th><th class="n">Participación aprox.</th><th>¿Se controla día a día?</th></tr>
+<tr><td>Alimento</td><td class="n">60% a 70%</td><td>Sí: desperdicio, conversión, ambiente</td></tr>
+<tr><td>Pollito BB</td><td class="n">15% a 20%</td><td>Al comprar; luego vía mortalidad</td></tr>
+<tr><td>Gas o energía de calefacción</td><td class="n">2% a 5%</td><td>Sí: cercos, cortinas, regulación</td></tr>
+<tr><td>Mano de obra</td><td class="n">5% a 10%</td><td>Poco</td></tr>
+<tr><td>Vacunas, cama, agua, luz, transporte</td><td class="n">3% a 6%</td><td>Parcialmente</td></tr>
+<tr><td>Depreciación y costos fijos</td><td class="n">3% a 6%</td><td>No en el corto plazo</td></tr>
+</table></div>
+<p>Además está un costo que no aparece en ningún recibo: <b>el galpón vacío</b>. Cada día de vacío más allá de lo necesario es producción que no hiciste mientras los costos fijos siguen corriendo.</p>
+<div class="box idea"><span class="bt">Idea clave</span><p>Pon tu atención diaria donde está el dinero que puedes mover: alimento y mortalidad. Ahí está más del 80% del costo controlable.</p></div>
+`},
+{t:"Control diario de gastos", html:`
+<h3>Qué registrar cada día</h3>
+<ul>
+<li>Kilos de alimento entregados a las aves.</li>
+<li>Aves muertas.</li>
+<li>Gastos del día (gas, cama adicional, medicinas, transporte, jornales).</li>
+<li>Compras recibidas (alimento, gas) con su comprobante.</li>
+</ul>
+<h3>Inventario sencillo de alimento</h3>
+<div class="box idea"><p><b>Alimento en almacén</b> = alimento recibido − alimento entregado a las aves</p></div>
+<p>Cuéntalo cada semana. Si el almacén tiene menos de lo que dice la cuenta, hay pérdidas por robo, roedores, humedad o registros mal hechos.</p>
+<h3>Ejemplo al día 21 (500 pollitos)</h3>
+<div class="tbl"><table>
+<tr><th>Concepto</th><th class="n">S/</th></tr>
+<tr><td>Pollitos (500 × S/ 3.00)</td><td class="n">1,500</td></tr>
+<tr><td>Alimento entregado (600 kg × S/ 2.30)</td><td class="n">1,380</td></tr>
+<tr><td>Gas, cama, vacunas y otros</td><td class="n">380</td></tr>
+<tr><td>Mano de obra proporcional</td><td class="n">345</td></tr>
+<tr><th>Costo acumulado</th><th class="n">3,605</th></tr>
+<tr><td>Aves vivas: 488</td><td class="n">7.39 por ave</td></tr>
+</table></div>
+<p>La <b>Bitácora del lote</b> lleva esta cuenta por ti a medida que registras cada día.</p>
+`},
+{t:"Cálculo del costo por kilo producido", html:`
+<h3>Al cierre</h3>
+<div class="box idea"><p><b>Costo por kg</b> = costo total de la campaña ÷ kg de pollo vivo vendidos</p></div>
+<h3>Durante el ciclo: costo proyectado</h3>
+<div class="box idea"><p><b>Costo proyectado por kg</b> = (costo acumulado + costo que falta) ÷ kg que esperas vender</p></div>
+<p>Siguiendo el ejemplo del día 21:</p>
+<div class="tbl"><table>
+<tr><th>Concepto</th><th class="n">S/</th></tr>
+<tr><td>Costo acumulado al día 21</td><td class="n">3,605</td></tr>
+<tr><td>Alimento que falta (unos 1,730 kg × S/ 2.30)</td><td class="n">3,975</td></tr>
+<tr><td>Otros costos que faltan (gas, captura, agua, luz)</td><td class="n">220</td></tr>
+<tr><td>Mano de obra que falta, incluido el vacío</td><td class="n">575</td></tr>
+<tr><td>Depreciación de la campaña</td><td class="n">370</td></tr>
+<tr><th>Costo total proyectado</th><th class="n">8,745</th></tr>
+<tr><td>Kg esperados (475 pollos × 2.8 kg)</td><td class="n">1,330 kg</td></tr>
+<tr><th>Costo proyectado por kg</th><th class="n">6.58</th></tr>
+</table></div>
+<p>Si el mercado paga S/ 7.00, el margen esperado es de S/ 0.42 por kg. Si el precio cae a S/ 6.50, ya sabes al día 21 que necesitas otro canal o mejorar la conversión para no perder.</p>
+<h3>Cómo afecta la mortalidad</h3>
+<p>Un pollo que muere al día 35 se llevó su pollito, unos 3 kg de alimento y su parte de gastos, y no aporta ningún kilo. Por eso la mortalidad tardía sube mucho el costo por kg.</p>
+`},
+{t:"Interpretación de resultados económicos", html:`
+<h3>Compara contra tres cosas</h3>
+<ul>
+<li><b>El mercado:</b> tu costo por kg frente al precio de referencia de MIDAGRI y al precio que te ofrecen.</li>
+<li><b>Tus metas:</b> lo que esperabas en el plan.</li>
+<li><b>Tus lotes anteriores:</b> si mejoras lote a lote, vas por buen camino aunque el mercado suba y baje.</li>
+</ul>
+<h3>¿Vender hoy o esperar?</h3>
+<p>Al día 42 el precio está bajo (S/ 6.00 por kg) y alguien te dice que en 3 días subirá. Tus 475 pollos ganan unos 0.09 kg por día y cada día extra cuesta unos S/ 0.53 por ave (alimento y otros), es decir S/ 252 por día para el lote.</p>
+<div class="tbl"><table>
+<tr><th>Escenario si esperas 3 días</th><th class="n">Ingreso extra</th><th class="n">Costo extra</th><th class="n">Resultado</th></tr>
+<tr><td>El precio sube a S/ 6.50</td><td class="n">+ S/ 1,499</td><td class="n">− S/ 755</td><td class="n">+ S/ 744</td></tr>
+<tr><td>El precio se queda en S/ 6.00</td><td class="n">+ S/ 770</td><td class="n">− S/ 755</td><td class="n">≈ + S/ 15</td></tr>
+<tr><td>El precio baja a S/ 5.80</td><td class="n">+ S/ 478</td><td class="n">− S/ 755</td><td class="n">− S/ 277</td></tr>
+</table></div>
+<p>Esperar solo conviene si tienes buenas razones para creer que el precio subirá, y aun así cargas riesgos que la tabla no muestra: más calor y mortalidad en aves pesadas, más densidad y peor conversión marginal. Si no tienes certeza, una alternativa es vender una parte con valor agregado (beneficiado) y el resto al precio del día.</p>
+<div class="box idea"><span class="bt">Idea clave</span><p>Decidir con una tabla así, aunque sea a mano, es lo que separa a un criador que apuesta de uno que gestiona.</p></div>
+`}
+],
+tasks:["Registrar alimento, mortalidad y gastos cada día en la bitácora","Contar el alimento en almacén cada semana","Calcular el costo proyectado por kg al día 21","Antes de la saca, hacer la tabla de vender hoy o esperar"],
+quiz:[
+{q:"¿Qué costo controlas más día a día?", o:["La depreciación","El alimento","El alquiler","El seguro"], a:1, e:"Desperdicio, conversión y ambiente cambian el gasto en alimento cada día."},
+{q:"Recibiste 2,400 kg de alimento y entregaste 1,900 kg. ¿Cuánto debería haber en almacén?", o:["400 kg","500 kg","1,900 kg","4,300 kg"], a:1, e:"2,400 − 1,900 = 500 kg. Si hay menos, hay pérdidas."},
+{q:"¿Cómo se calcula el costo proyectado por kg durante el ciclo?", o:["Costo del día ÷ aves","(Costo acumulado + costo que falta) ÷ kg esperados","Precio − alimento","Pollito + alimento"], a:1, e:"Te dice antes de vender si el lote va a ganar o perder."},
+{q:"¿Por qué la mortalidad tardía encarece tanto el kilo?", o:["No lo encarece","El ave muerta consumió pollito, alimento y gastos sin aportar kilos","Porque baja el precio","Porque sube el gas"], a:1, e:"Todo lo invertido en ella se reparte entre menos kilos vendidos."},
+{q:"Si no tienes certeza de que el precio subirá, ¿qué es lo más prudente?", o:["Esperar una semana","Vender o vender una parte con valor agregado","Soltar a los pollos","Comprar más pollitos"], a:1, e:"Cada día extra cuesta y suma riesgos; sin certeza, no apuestes el lote."}
+]
+},
+{
+id:"m19", num:19, part:"B", title:"Estrategias para escalar la rentabilidad",
+src:"Diplomado en Producción Rentable de Pollo de Engorde (Instituto Appert), módulo 10",
+intro:"Cuando ya dominas un lote, el siguiente paso es mejorar cada campaña, decidir con datos y crecer sin multiplicar el riesgo. Este módulo cierra la Parte B y conecta con tu plan de negocio.",
+key:["Uno o dos cambios por lote, medidos, valen más que diez cambios a la vez.","Tu tablero: IEP, conversión, mortalidad, costo por kg y margen por m² al año.","Invierte cuando el ahorro esperado recupera la inversión en un plazo razonable.","Crece por etapas: primero eficiencia, luego valor agregado, luego escala."],
+lessons:[
+{t:"Mejora continua en producción", html:`
+<h3>El ciclo de cada campaña</h3>
+<ul class="timeline">
+<li><b>Planificar:</b> elige 1 o 2 cosas que vas a mejorar y cómo las medirás (por ejemplo, buche lleno a las 24 horas o conversión).</li>
+<li><b>Hacer:</b> aplica el cambio en el lote.</li>
+<li><b>Verificar:</b> compara el indicador con lotes anteriores.</li>
+<li><b>Actuar:</b> si funcionó, lo vuelves norma; si no, lo descartas o lo ajustas.</li>
+</ul>
+<p>Cambiar muchas cosas a la vez no te deja saber cuál funcionó.</p>
+<h3>Ideas de mejora por orden de impacto</h3>
+<ol>
+<li>Arranque (módulo 12): temperatura del piso, prueba del buche.</li>
+<li>Desperdicio de alimento y regulación de comederos (módulo 13).</li>
+<li>Ventilación mínima y cama seca (módulos 14 y 15).</li>
+<li>Captura y ayuno (módulo 17).</li>
+<li>Días de vacío: acortar sin sacrificar la limpieza (módulo 11).</li>
+</ol>
+`},
+{t:"Toma de decisiones basada en datos", html:`
+<h3>Tu tablero de lotes</h3>
+<div class="tbl"><table>
+<tr><th>Lote</th><th class="n">Viabilidad</th><th class="n">Peso (kg)</th><th class="n">Edad</th><th class="n">Conversión</th><th class="n">IEP</th><th class="n">Costo por kg</th></tr>
+<tr><td>1</td><td class="n">93%</td><td class="n">2.6</td><td class="n">43</td><td class="n">1.88</td><td class="n">299</td><td class="n">S/ 6.95</td></tr>
+<tr><td>2</td><td class="n">95%</td><td class="n">2.7</td><td class="n">42</td><td class="n">1.81</td><td class="n">337</td><td class="n">S/ 6.75</td></tr>
+<tr><td>3</td><td class="n">96%</td><td class="n">2.8</td><td class="n">42</td><td class="n">1.74</td><td class="n">368</td><td class="n">S/ 6.55</td></tr>
+</table></div>
+<p>Con un tablero así puedes contestar preguntas con evidencia: ¿mejoró el cambio de alimento?, ¿los lotes de verano rinden menos?, ¿conviene un segundo galpón?</p>
+<h3>Ejemplo: ¿compro ventiladores?</h3>
+<p>Ventiladores por S/ 3,000. En tus lotes de verano estimas que bajarían la mortalidad 3 puntos y mejorarían la conversión en 0.05:</p>
+<ul>
+<li>15 aves más vendidas × 2.8 kg × S/ 7.00 ≈ S/ 294 por campaña.</li>
+<li>0.05 × 1,330 kg × S/ 2.30 ≈ S/ 153 de alimento ahorrado.</li>
+<li>Menos unos S/ 100 de electricidad: unos <b>S/ 350 netos por campaña de verano</b>.</li>
+<li>Con 3 campañas de verano al año: S/ 1,050 al año. Recuperas la inversión en unos 3 años.</li>
+</ul>
+<p>Con un galpón el doble de grande, la misma inversión se recupera en la mitad del tiempo. Los números, no la intuición, te dicen cuándo invertir.</p>
+`},
+{t:"Diversificación del negocio avícola", html:`
+<h3>Formas de ampliar ingresos</h3>
+<div class="tbl"><table>
+<tr><th>Opción</th><th>Qué aporta</th><th>Qué exige</th></tr>
+<tr><td>Venta beneficiada directa</td><td>Mejor precio por kg y menos dependencia del precio del día</td><td>Centro de beneficio autorizado, cadena de frío, ventas</td></tr>
+<tr><td>Contrato con integradora + lote independiente</td><td>Ingreso estable más una parte con margen</td><td>Dos tipos de gestión</td></tr>
+<tr><td>Pollo de campo</td><td>Margen alto, marca propia</td><td>Más días, terreno, clientes dispuestos a pagar más</td></tr>
+<tr><td>Pollinaza compostada</td><td>Ingreso extra con un residuo</td><td>Espacio y manejo del compostaje</td></tr>
+<tr><td>Gallinas ponedoras</td><td>Ingreso diario y estable</td><td>Otro manejo y otro mercado (ver el curso de ponedoras)</td></tr>
+<tr><td>Productos procesados (marinados, embutidos)</td><td>Valor agregado</td><td>Permisos sanitarios adicionales; consulta a la autoridad competente antes</td></tr>
+</table></div>
+<div class="box ojo"><span class="bt">Ojo</span><p>Diversificar antes de dominar el lote básico divide tu atención. Primero sé eficiente en lo principal.</p></div>
+`},
+{t:"Innovación y tecnificación", html:`
+<h3>Una escalera de tecnificación</h3>
+<div class="tbl"><table>
+<tr><th>Nivel</th><th>Qué incluye</th><th>Para quién</th></tr>
+<tr><td>1. Medir</td><td>Termohigrómetros, balanza, kit de cloro, bitácora digital</td><td>Todos, desde el primer lote</td></tr>
+<tr><td>2. Ahorrar trabajo y pérdidas</td><td>Bebederos de niple, tolvas, criadoras eficientes, cortinas en buen estado, temporizadores</td><td>Desde los primeros lotes</td></tr>
+<tr><td>3. Controlar el ambiente</td><td>Ventiladores con termostato, aislamiento de techo, cortinas con manivela o motor</td><td>Cuando el calor o el frío limitan los resultados</td></tr>
+<tr><td>4. Automatizar</td><td>Controlador ambiental, sensores de temperatura, humedad y amoníaco, alarmas al celular</td><td>Granjas con varios galpones o personal limitado</td></tr>
+<tr><td>5. Galpón de ambiente controlado</td><td>Ventilación de túnel, paneles de enfriamiento</td><td>Escala grande</td></tr>
+</table></div>
+<p>Antes de cada nivel, usa el método del ejemplo de los ventiladores: qué indicador mejora, cuánto vale esa mejora por campaña y en cuánto tiempo recuperas la inversión.</p>
+<div class="box idea"><span class="bt">Para cerrar</span><p>Vuelve al módulo 9 y actualiza tu plan de negocio con lo aprendido en la Parte B: tus metas técnicas (viabilidad, conversión, IEP), tu calendario de campañas y tus inversiones por etapa.</p></div>
+`}
+],
+tasks:["Elegir 1 o 2 mejoras para el próximo lote y cómo medirlas","Armar tu tablero de lotes","Evaluar con números una inversión que te interese","Actualizar tu plan de negocio con metas técnicas"],
+quiz:[
+{q:"¿Por qué conviene hacer solo 1 o 2 cambios por lote?", o:["Por pereza","Para saber cuál cambio funcionó","Porque es obligatorio","No conviene"], a:1, e:"Si cambias todo a la vez, no sabes qué causó la mejora o el problema."},
+{q:"Lote con 95% de viabilidad, 2.7 kg, 42 días y conversión 1.81. ¿IEP aproximado?", o:["210","337","410","500"], a:1, e:"(95 × 2.7) ÷ (42 × 1.81) × 100 = 256.5 ÷ 76.02 × 100 ≈ 337."},
+{q:"Una inversión de S/ 3,000 deja S/ 1,500 netos al año. ¿En cuánto la recuperas?", o:["6 meses","2 años","5 años","Nunca"], a:1, e:"3,000 ÷ 1,500 = 2 años."},
+{q:"¿Cuál es el primer nivel de tecnificación?", o:["Galpón de túnel","Medir: termohigrómetros, balanza y registros","Alarmas al celular","Embutidos"], a:1, e:"Sin medir no sabes qué mejorar ni si una inversión funcionó."},
+{q:"¿Cuándo conviene diversificar?", o:["Desde el primer día","Después de dominar el lote básico","Nunca","Solo con préstamo"], a:1, e:"Primero eficiencia en lo principal; luego valor agregado y nuevos negocios."}
+]
+}
+];
+
+MODULES.forEach(m=>{ if(!m.part) m.part="A"; });
+MODULES.push(...MODULES_B);
+GLOSSARY.push(
+ ["Amoníaco","Gas irritante que se forma en la cama húmeda; idealmente menos de 10 ppm."],
+ ["Biofilm","Película de microbios que se forma dentro de tuberías y tanques de agua."],
+ ["Buche","Bolsa del cuello donde el ave acumula lo que come y bebe; se palpa para evaluar el arranque."],
+ ["Conversión marginal","Alimento necesario para producir el siguiente kilo; sube con la edad."],
+ ["Costo proyectado por kg","Costo acumulado más el que falta, dividido entre los kg que esperas vender."],
+ ["Crianza por contrato","Modelo en que la integradora pone pollito y alimento y el criador pone galpón y manejo, a cambio de una tarifa."],
+ ["Estrés térmico","Sobrecalentamiento del ave por calor y humedad; causa jadeo y mortalidad."],
+ ["Margen sobre alimento","Precio por kg menos el costo de alimento por kg producido."],
+ ["Uniformidad","Porcentaje de aves con peso dentro de ±10% del promedio; meta 80% o más."],
+ ["Ventilación mínima","Renovación de aire necesaria aunque haga frío, para sacar humedad y gases."]
+);
+GLOSSARY.sort((a,b)=>a[0].localeCompare(b[0],"es"));
+PLAN_FIELDS.find(f=>f.id==="operaciones").h = "Ubicación, galpón, pollos por lote, campañas por año, línea genética, proveedores, plan sanitario y bioseguridad. Agrega tus metas técnicas de la Parte B: viabilidad, peso, conversión, IEP y uniformidad.";
 </script>
 <script>
 (function(){
@@ -1088,15 +2090,20 @@ function totalProgress(){
   return MODULES.reduce((a,m)=>a+modProgress(m),0) / MODULES.length;
 }
 
+const PARTS = [["A","Parte A: negocio y plan"],["B","Parte B: producción rentable"]];
 function renderNav(){
   let h = `<div class="nav-group">Empieza aquí</div>
   <button class="nav-btn" data-go="inicio" ${current.view==="inicio"?'aria-current="page"':""}>${egg(totalProgress())}<span>Inicio y cómo usar el curso</span></button>
-  <div class="nav-group">Módulos</div>`;
-  MODULES.forEach(m=>{
-    h += `<button class="nav-btn" data-go="${m.id}" ${current.view===m.id?'aria-current="page"':""}>${egg(modProgress(m))}<span class="num">${m.num}</span><span>${m.title}</span></button>`;
+`;
+  PARTS.forEach(([p,label])=>{
+    h += `<div class="nav-group">${label}</div>`;
+    MODULES.filter(m=>m.part===p).forEach(m=>{
+      h += `<button class="nav-btn" data-go="${m.id}" ${current.view===m.id?'aria-current="page"':""}>${egg(modProgress(m))}<span class="num">${m.num}</span><span>${m.title}</span></button>`;
+    });
   });
   h += `<div class="nav-group">Herramientas</div>
   <button class="nav-btn" data-go="calc" ${current.view==="calc"?'aria-current="page"':""}><span class="num">S/</span><span>Calculadora de rentabilidad</span></button>
+  <button class="nav-btn" data-go="bitacora" ${current.view==="bitacora"?'aria-current="page"':""}><span class="num">▤</span><span>Bitácora del lote</span></button>
   <button class="nav-btn" data-go="plan" ${current.view==="plan"?'aria-current="page"':""}><span class="num">✎</span><span>Mi plan de negocio</span></button>
   <button class="nav-btn" data-go="glosario" ${current.view==="glosario"?'aria-current="page"':""}><span class="num">Aa</span><span>Glosario</span></button>`;
   nav.innerHTML = h;
@@ -1123,11 +2130,12 @@ toggle.addEventListener("click", ()=>{
 /* ---------- Inicio ---------- */
 function viewInicio(){
   const p = Math.round(totalProgress()*100);
-  let cards = MODULES.map(m=>`<button data-go="${m.id}">${egg(modProgress(m))}<strong>${m.num}. ${m.title}</strong><span>${m.lessons.length} lecciones y quiz</span></button>`).join("");
+  const card = m=>`<button data-go="${m.id}">${egg(modProgress(m))}<strong>${m.num}. ${m.title}</strong><span>${m.lessons.length} lecciones y quiz</span></button>`;
+  const cards = PARTS.map(([p,label])=>`<h3 style="margin-top:1.6rem">${label}</h3><div class="map">${MODULES.filter(m=>m.part===p).map(card).join("")}</div>`).join("");
   return `<section class="hero">
     <div>
       <h1>De cero a tu granja de pollos de engorde</h1>
-      <p class="lead">Un curso práctico que resume los temas de los diplomas de ESAN en Gestión de Negocios Avícolas y en Planes de Negocios para Proyectos Avícolas, adaptado a una granja pequeña de pollos de engorde en el Perú.</p>
+      <p class="lead">Un curso práctico en dos partes, adaptado a una granja pequeña en el Perú. La Parte A resume los diplomas de ESAN en Gestión de Negocios Avícolas y en Planes de Negocios para Proyectos Avícolas. La Parte B profundiza en el manejo técnico siguiendo el temario del Diplomado en Producción Rentable de Pollo de Engorde del Instituto Appert.</p>
       <div class="row">
         <button class="btn" data-go="${S.last && S.last.startsWith("m") ? S.last : "m1"}">${p>0?"Continuar el curso":"Empezar el módulo 1"}</button>
         <button class="btn ghost" data-go="calc">Abrir la calculadora</button>
@@ -1138,11 +2146,11 @@ function viewInicio(){
   <div class="reading">
     <h2>Cómo usar este curso</h2>
     <p>Cada módulo tiene lecciones cortas, recuadros con ideas clave, tareas para hacer en el campo y un quiz de repaso. El huevo al lado de cada módulo se llena a medida que marcas lecciones como leídas y respondes el quiz. Tu avance, tus respuestas y tu plan se guardan en este navegador.</p>
-    <p>El orden recomendado es del 1 al 9: primero el mercado, luego cómo vender, después cómo criar y, al final, los números y el plan. El módulo 9 te guía para armar tu plan de negocio en la plantilla del menú, apoyándote en la calculadora.</p>
+    <p>El orden recomendado es seguir la numeración. La Parte A (módulos 1 a 9) arma el negocio: mercado, ventas, producción básica, números y plan. La Parte B (módulos 10 a 19) te lleva al galpón: preparación, arranque, alimento, ambiente, sanidad, cierre del lote y costos en tiempo real. Si ya tienes tu plan claro, puedes ir directo a la Parte B.</p><p>Las herramientas del menú te acompañan: la <b>calculadora</b> para planificar, la <b>bitácora del lote</b> para registrar cada día de la campaña y la <b>plantilla</b> para escribir tu plan de negocio.</p>
     <div class="box ojo"><span class="bt">Antes de empezar</span><p>Las cifras técnicas y de precios son referencias para aprender. Reemplázalas siempre por cotizaciones reales de tu zona, la guía de manejo de tu línea genética y la asesoría de un médico veterinario y un contador.</p></div>
   </div>
   <h2 style="margin-top:2rem">Mapa del curso</h2>
-  <div class="map">${cards}</div>`;
+  ${cards}`;
 }
 
 /* ---------- Módulo ---------- */
@@ -1157,7 +2165,7 @@ function viewModule(m){
   const idx = MODULES.indexOf(m);
   return `<header class="mod-head">
       <div class="bignum" aria-hidden="true">${m.num}</div>
-      <div class="src">Basado en: ${m.src}</div>
+      <div class="src">${m.part==="B"?"Parte B":"Parte A"} · Basado en: ${m.src}</div>
       <h2>${m.title}</h2>
       <p class="muted" style="margin:0">${m.intro}</p>
     </header>
@@ -1167,6 +2175,7 @@ function viewModule(m){
       <button class="btn ghost small" data-lesson="${li-1}" ${li===0?"disabled":""}>Lección anterior</button>
       <button class="btn small" id="markRead">${isRead && li===m.lessons.length-1 ? "Ir al quiz" : nextLabel}</button>
     </div>
+    ${m.key?`<section class="panel reading keypanel"><h3>Lo esencial del módulo</h3><ul>${m.key.map(x=>`<li>${x}</li>`).join("")}</ul></section>`:""}
     <section class="panel reading" id="tareas">
       <h3>Tareas de campo</h3>
       <p class="muted">Lo que aprendes se vuelve real cuando lo haces. Marca cada tarea al completarla.</p>
@@ -1348,6 +2357,162 @@ function calcSummary(){
   `Al año (${fm(r.campAnio,1)} campañas): utilidad ${S_(r.utilAnio)}. Recuperación: ${r.payback? fm(r.payback,1)+" meses":"no se recupera con estos supuestos"}. Escenario pesimista por campaña: ${S_(p.util)}.`;
 }
 
+/* ---------- Bitácora del lote ---------- */
+const REF = [[0,42],[7,190],[14,480],[21,950],[28,1550],[35,2200],[42,2850],[49,3450]];
+function refPeso(d){
+  for(let i=1;i<REF.length;i++){ if(d<=REF[i][0]){ const [d0,p0]=REF[i-1],[d1,p1]=REF[i]; return p0+(p1-p0)*(d-d0)/(d1-d0);} }
+  return REF[REF.length-1][1];
+}
+const BSET = [
+ {k:"fecha",l:"Fecha de recepción",t:"date",v:""},
+ {k:"aves",l:"Pollitos recibidos",t:"number",v:500},
+ {k:"pesoIni",l:"Peso promedio de llegada (g)",t:"number",v:42},
+ {k:"pBB",l:"Precio del pollito (S/)",t:"number",v:3.0},
+ {k:"pAlim",l:"Precio promedio del alimento (S/ por kg)",t:"number",v:2.3},
+ {k:"area",l:"Área de crianza final (m²)",t:"number",v:44}
+];
+const BDAY = [
+ {k:"d",l:"Día de edad",t:"number"},
+ {k:"muertos",l:"Muertos del día",t:"number"},
+ {k:"alim",l:"Alimento dado (kg)",t:"number"},
+ {k:"agua",l:"Agua consumida (L)",s:"Opcional",t:"number"},
+ {k:"tmax",l:"Temp. máxima (°C)",s:"Opcional",t:"number"},
+ {k:"tmin",l:"Temp. mínima (°C)",s:"Opcional",t:"number"},
+ {k:"peso",l:"Peso promedio de muestra (g)",s:"Opcional, una vez por semana",t:"number"},
+ {k:"gasto",l:"Otros gastos del día (S/)",s:"Gas, cama, vacunas, jornales",t:"number"},
+ {k:"nota",l:"Nota",s:"Opcional",t:"text"}
+];
+function bit(){ S.bit = S.bit || {setup:{}, days:[]}; const s={}; BSET.forEach(f=>s[f.k]=f.v); S.bit.setup=Object.assign(s,S.bit.setup); return S.bit; }
+function bitRows(){
+  const B = bit(), st = B.setup, aves = +st.aves||0;
+  const days = [...B.days].sort((a,b)=>a.d-b.d);
+  let cumM=0, cumA=0, cumG=0, prevVivos=aves, prevAgua=null, lastPeso=null, mHist=[];
+  return days.map(r=>{
+    const muertos=+r.muertos||0, alim=+r.alim||0, agua=r.agua===""||r.agua==null?null:+r.agua, gasto=+r.gasto||0;
+    cumM+=muertos; cumA+=alim; cumG+=gasto;
+    const vivos = aves-cumM;
+    const mortDia = prevVivos>0 ? muertos/prevVivos*100 : 0;
+    const mortAc = aves>0 ? cumM/aves*100 : 0;
+    const gAve = vivos>0 ? alim*1000/vivos : 0;
+    const ratio = (agua!=null && alim>0) ? agua/alim : null;
+    const peso = r.peso===""||r.peso==null ? null : +r.peso;
+    if (peso) lastPeso = {d:r.d, g:peso};
+    const ref = refPeso(+r.d);
+    const pctRef = peso ? peso/ref*100 : null;
+    const kgVivo = lastPeso ? vivos*lastPeso.g/1000 : null;
+    const conv = (peso && kgVivo>0) ? cumA/kgVivo : null;
+    const costo = aves*(+st.pBB||0) + cumA*(+st.pAlim||0) + cumG;
+    const alerts = [];
+    const avgPrev = mHist.length ? mHist.reduce((a,b)=>a+b,0)/mHist.length : 0;
+    if (r.d>7 && (mortDia>0.3 || (muertos>=3 && muertos>2*avgPrev))) alerts.push("Mortalidad del día alta");
+    mHist.push(muertos);
+    if (r.d<=7 && mortAc>1) alerts.push("Mortalidad de la primera semana sobre 1%");
+    if (agua!=null && prevAgua!=null && prevAgua>0 && agua < prevAgua*0.9) alerts.push("El agua cayó más de 10%");
+    if (pctRef!=null && pctRef<90) alerts.push("Peso más de 10% bajo la referencia");
+    if (+r.d>=21 && r.tmax!=="" && r.tmax!=null && +r.tmax>=32) alerts.push("Riesgo de calor");
+    prevVivos = vivos; if (agua!=null) prevAgua = agua;
+    return {r, vivos, mortDia, mortAc, cumA, gAve, ratio, peso, ref, pctRef, conv, costo, costoAve: vivos>0?costo/vivos:0, kgVivo, costoKg: kgVivo? costo/kgVivo : null, alerts, cumG};
+  });
+}
+function viewBit(){
+  const B = bit(), st = B.setup, rows = bitRows(), last = rows[rows.length-1];
+  const nextD = last ? (+last.r.d)+1 : 1;
+  const k = (v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  const lastPesoRow = [...rows].reverse().find(x=>x.peso);
+  return `<header class="mod-head"><div class="src">Herramienta de la Parte B (módulos 10, 15, 17 y 18)</div><h2>Bitácora del lote</h2>
+  <p class="muted" style="margin:0">Registra cada día y la bitácora calcula mortalidad, consumo, conversión, peso frente a la referencia y costo acumulado. Se guarda en este navegador.</p></header>
+  <section class="panel"><h3>Datos del lote</h3><div class="formgrid">
+   ${BSET.map(f=>`<div class="field"><label for="bs_${f.k}">${f.l}</label><input id="bs_${f.k}" data-bs="${f.k}" type="${f.t}" ${f.t==="number"?'inputmode="decimal" step="any" min="0"':""} value="${esc(String(st[f.k]??""))}"></div>`).join("")}
+  </div></section>
+  ${last?`<h3>Estado al día ${last.r.d}</h3><div class="kpis">
+   ${k(fm(last.vivos),"aves vivas")}
+   ${k(fm(last.mortAc,2)+"%","mortalidad acumulada")}
+   ${k(fm(last.cumA)+" kg","alimento acumulado")}
+   ${k(fm(last.gAve)+" g","consumo por ave hoy")}
+   ${k(lastPesoRow? fm(lastPesoRow.peso)+" g":"—", lastPesoRow? "peso al día "+lastPesoRow.r.d+" ("+fm(lastPesoRow.pctRef)+"% de la ref.)":"peso: registra una muestra")}
+   ${k(lastPesoRow && lastPesoRow.conv? fm(lastPesoRow.conv,2):"—","conversión al último pesaje")}
+   ${k(S_(last.costo),"costo acumulado")}
+   ${k(S_(last.costoAve,2),"costo por ave viva")}
+   ${k(last.costoKg? S_(last.costoKg,2):"—","costo por kg vivo a la fecha")}
+   ${k(lastPesoRow && st.area>0? fm(last.vivos*lastPesoRow.peso/1000/st.area,1)+" kg":"—","peso vivo por m²")}
+  </div>`:""}
+  <section class="panel"><h3>Registrar día</h3><div class="formgrid">
+   ${BDAY.map(f=>`<div class="field"><label for="bd_${f.k}">${f.l}</label>${f.s?`<small>${f.s}</small>`:""}<input id="bd_${f.k}" data-bd="${f.k}" type="${f.t}" ${f.t==="number"?'inputmode="decimal" step="any" min="0"':""} value="${f.k==="d"?nextD:""}"></div>`).join("")}
+  </div><div class="row" style="margin-top:1rem"><button class="btn small" id="addDay">Guardar día</button><span class="saved" id="bitMsg"></span></div></section>
+  ${rows.length?`<div class="tbl"><table class="bit">
+   <tr><th class="n">Día</th><th class="n">Muertos</th><th class="n">Vivos</th><th class="n">Mort. acum.</th><th class="n">Alimento kg</th><th class="n">g/ave</th><th class="n">Agua:alim.</th><th class="n">Peso g</th><th class="n">Ref. g</th><th class="n">Costo acum.</th><th>Alertas</th><th></th></tr>
+   ${rows.map(x=>`<tr class="${x.alerts.length?"warn":""}"><td class="n">${x.r.d}</td><td class="n">${x.r.muertos||0}</td><td class="n">${fm(x.vivos)}</td><td class="n">${fm(x.mortAc,2)}%</td><td class="n">${fm(+x.r.alim||0,1)}</td><td class="n">${fm(x.gAve)}</td><td class="n">${x.ratio!=null?fm(x.ratio,2):"—"}</td><td class="n">${x.peso?fm(x.peso):"—"}</td><td class="n">${fm(x.ref)}</td><td class="n">${S_(x.costo)}</td><td>${x.alerts.join("; ")}${x.r.nota?`<div class="muted">${esc(x.r.nota)}</div>`:""}</td><td><button class="btn ghost small" data-del="${x.r.d}" aria-label="Quitar día ${x.r.d}" title="Quitar">✕</button></td></tr>`).join("")}
+  </table></div>
+  <p class="muted" style="font-size:.9rem">La referencia de peso es aproximada para líneas como Cobb 500 o Ross 308 con sexos mezclados; usa la tabla de tu línea genética si la tienes. Las alertas son avisos para revisar, no diagnósticos.</p>`:`<p class="muted">Todavía no hay días registrados.</p>`}
+  <div class="row no-print" style="margin:1rem 0 2rem">
+   <button class="btn ghost small" id="copyBit" ${rows.length?"":"disabled"}>Copiar resumen del lote</button>
+   <button class="btn ghost small" id="resetBit">Empezar un lote nuevo</button>
+   <span class="saved" id="bitMsg2"></span>
+  </div>
+  <section class="panel" id="unif"><h3>Calculadora de uniformidad</h3>
+   <p class="muted">Pega los pesos de tu muestra en gramos, separados por espacios, comas o saltos de línea.</p>
+   <textarea id="pesos" class="unif-in" placeholder="Ejemplo: 980 1020 1105 950 1000 ...">${esc(B.pesos||"")}</textarea>
+   <div id="unifOut" style="margin-top:.8rem"></div>
+  </section>`;
+}
+function unif(){
+  const B = bit(); const txt = $("#pesos").value; B.pesos = txt; save();
+  const v = (txt.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(",",".")) ).filter(x=>x>0);
+  const out = $("#unifOut");
+  if (v.length<5){ out.innerHTML = `<p class="muted">Ingresa al menos 5 pesos.</p>`; return; }
+  const n=v.length, avg=v.reduce((a,b)=>a+b,0)/n, sd=Math.sqrt(v.reduce((a,b)=>a+(b-avg)**2,0)/(n-1)), cv=sd/avg*100;
+  const inR=v.filter(x=>x>=avg*0.9 && x<=avg*1.1).length, u=inR/n*100;
+  out.innerHTML = `<div class="kpis">
+   <div class="kpi"><b>${fm(n)}</b><span>aves pesadas</span></div>
+   <div class="kpi"><b>${fm(avg)} g</b><span>peso promedio</span></div>
+   <div class="kpi"><b>${fm(u)}%</b><span>uniformidad (±10%)</span></div>
+   <div class="kpi"><b>${fm(cv,1)}%</b><span>coeficiente de variación</span></div>
+   <div class="kpi"><b>${fm(Math.min(...v))}–${fm(Math.max(...v))} g</b><span>mínimo y máximo</span></div></div>
+   <p class="${u>=80?"pos":"neg"}" style="font-family:var(--display);font-weight:700">${u>=80?"Lote parejo: cumple la meta de 80% o más.":"Por debajo de la meta de 80%: revisa espacio en comederos y bebederos, arranque y sanidad (módulo 15)."}</p>`;
+}
+function bitSummary(){
+  const st=bit().setup, rows=bitRows(), last=rows[rows.length-1]; if(!last) return "";
+  const lp=[...rows].reverse().find(x=>x.peso);
+  return `Lote recibido ${st.fecha||"(sin fecha)"} con ${st.aves} pollitos.\n`+
+   `Día ${last.r.d}: ${fm(last.vivos)} aves vivas, mortalidad acumulada ${fm(last.mortAc,2)}%, alimento acumulado ${fm(last.cumA)} kg.\n`+
+   (lp?`Último pesaje (día ${lp.r.d}): ${fm(lp.peso)} g (${fm(lp.pctRef)}% de la referencia)${lp.conv?", conversión "+fm(lp.conv,2):""}.\n`:"")+
+   `Costo acumulado ${S_(last.costo)}; ${S_(last.costoAve,2)} por ave viva${last.costoKg?"; "+S_(last.costoKg,2)+" por kg vivo":""}.`;
+}
+function bindBit(){
+  main.querySelectorAll("[data-bs]").forEach(i=>i.addEventListener("change",()=>{
+    const B=bit(); B.setup[i.dataset.bs] = i.type==="number" ? (i.value===""?"":parseFloat(i.value)) : i.value; save(); render();
+  }));
+  $("#addDay").addEventListener("click",()=>{
+    const r={}; BDAY.forEach(f=>{ const el=$("#bd_"+f.k); r[f.k]= f.t==="number" ? (el.value===""?"":parseFloat(el.value)) : el.value.trim(); });
+    if (r.d===""||isNaN(r.d)||r.d<0){ $("#bitMsg").textContent="Indica el día de edad."; return; }
+    if (r.alim===""){ $("#bitMsg").textContent="Indica el alimento dado (puede ser 0)."; return; }
+    const B=bit(); B.days = B.days.filter(x=>+x.d!==+r.d); B.days.push(r); save(); render();
+    const m=$("#bitMsg"); if(m) m.textContent="Día "+r.d+" guardado";
+  });
+  main.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    const B=bit(); B.days=B.days.filter(x=>+x.d!==+b.dataset.del); save(); render();
+  }));
+  const c=$("#copyBit"); if(c) c.addEventListener("click", async ()=>{
+    try{ await navigator.clipboard.writeText(bitSummary()); $("#bitMsg2").textContent="Resumen copiado"; }
+    catch(e){ $("#bitMsg2").textContent=bitSummary(); }
+  });
+  const v=$("#csvBit"); if(v) v.addEventListener("click",()=>{
+    const head=["dia","muertos","vivos","mortalidad_acum_%","alimento_kg","g_por_ave","agua_L","peso_g","ref_g","costo_acum_S/","nota"];
+    const lines=[head.join(",")].concat(bitRows().map(x=>[x.r.d,x.r.muertos||0,Math.round(x.vivos),x.mortAc.toFixed(2),x.r.alim||0,Math.round(x.gAve),x.r.agua??"",x.peso??"",Math.round(x.ref),x.costo.toFixed(2),'"'+String(x.r.nota||"").replace(/"/g,'""')+'"'].join(",")));
+    try{
+      const blob=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="bitacora-lote.csv"; document.body.appendChild(a); a.click(); a.remove();
+      $("#bitMsg2").textContent="Descarga iniciada";
+    }catch(e){ $("#bitMsg2").textContent="Tu navegador no permitió la descarga; usa Copiar resumen."; }
+  });
+  const rs=$("#resetBit"); let armed=false;
+  rs.addEventListener("click",()=>{
+    if(!armed){ armed=true; rs.textContent="Toca otra vez para borrar este lote"; return; }
+    S.bit=null; save(); render();
+  });
+  const p=$("#pesos"); p.addEventListener("input", unif); unif();
+}
+
 /* ---------- Plan ---------- */
 function esc(t){ return (t||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function viewPlan(){
@@ -1398,13 +2563,14 @@ function render(){
   if (m){ main.innerHTML = viewModule(m); bindModule(m); }
   else if (v==="calc"){ main.innerHTML = viewCalc(); bindCalc(); }
   else if (v==="plan"){ main.innerHTML = viewPlan(); bindPlan(); }
+  else if (v==="bitacora"){ main.innerHTML = viewBit(); bindBit(); }
   else if (v==="glosario"){ main.innerHTML = viewGloss(); }
   else { current.view="inicio"; main.innerHTML = viewInicio(); }
   renderNav();
 }
-(function(){const h=decodeURIComponent(location.hash.slice(1));if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","glosario","inicio"].includes(h)))current={view:h,lesson:0};})();
+(function(){const h=decodeURIComponent(location.hash.slice(1));if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","bitacora","glosario","inicio"].includes(h)))current={view:h,lesson:0};})();
 render();
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","glosario","inicio"].includes(h)))go(h);});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&(MODULES.some(m=>m.id===h)||["calc","plan","bitacora","glosario","inicio"].includes(h)))go(h);});
 })();
 
 </script>
