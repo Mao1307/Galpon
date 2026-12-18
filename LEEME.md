@@ -55,9 +55,20 @@ Sin señal dirá **"Sin señal · se sube luego"**: sigue registrando, todo se s
 ábrela ahí una vez, entra con tu cuenta para que suba tus proyectos, y luego usa la dirección de Vercel.
 También puedes pasar los datos con **Descargar respaldo** y **Restaurar respaldo**.
 
+### Cuentas y administración
+- Cualquiera puede crear su cuenta, pero queda **en revisión** hasta que el administrador la apruebe.
+  Mientras tanto usa la app normalmente: sus proyectos se guardan en su celular y se suben solos al ser aprobada.
+- El administrador ve en Proyectos la tarjeta **Cuentas de Mi Galpón**: lista de cuentas con fecha de registro,
+  último ingreso y número de lotes, y botones para **Aprobar**, **Suspender**, **Reactivar** y **Eliminar**.
+- **Suspender** bloquea el ingreso y deja de guardar en la nube; los datos se conservan. **Eliminar** borra la cuenta
+  y todos sus datos en la nube (no se puede deshacer).
+- El administrador no ve los lotes de los demás: solo cuántos tienen y cuándo registraron por última vez.
+- Para nombrar otro administrador hay que hacerlo en Supabase (tabla `profiles`, columna `role` = `admin`).
+
 ### Si algo falla
 | Mensaje | Qué hacer |
 |---|---|
+| "Tu cuenta está esperando aprobación" | El administrador debe aprobarla en **Cuentas de Mi Galpón** |
 | "Primero confirma tu correo" | Abre el enlace del correo (revisa spam) y pulsa **Entrar** |
 | "Correo o contraseña incorrectos" | Revisa los datos o usa **Olvidé mi contraseña** |
 | "Demasiados intentos" | El plan gratuito limita los correos por hora; espera unos minutos |
@@ -85,8 +96,8 @@ Aunque uses la nube, puedes descargar un **respaldo** (archivo `.json`) desde Pr
 Incluye tus proyectos y el avance de los cursos. Se recupera con **Restaurar respaldo**.
 
 ## 6. Próximas actualizaciones
-Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v7'`
-a `v8`, `v9`, etc. **No reemplaces `supabase-config.js`**.
+Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v8'`
+a `v9`, `v10`, etc. **No reemplaces `supabase-config.js`**.
 
 ---
 Los valores de crecimiento, alimento, postura, vacunas y precios son referenciales (guías de Aviagen,

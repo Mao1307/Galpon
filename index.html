@@ -640,7 +640,9 @@ function totals(p){
 }
 
 /* ================= almacenamiento ================= */
-const S={projects:{},deleted:{},user:null,sb:null,chan:null,cloudOn:false,online:navigator.onLine};
+const S={projects:{},deleted:{},user:null,profile:null,admin:{list:null,loading:false,filter:'pending'},sb:null,chan:null,cloudOn:false,online:navigator.onLine};
+const isActive=()=>!!(S.profile&&S.profile.status==='active');
+const isAdmin=()=>isActive()&&S.profile.role==='admin';
 const CACHE='migalpon.v1',PENDING='migalpon.pending';
 function cacheLoad(){try{const r=localStorage.getItem(CACHE);if(r){const o=JSON.parse(r);S.projects=o.projects||{};S.deleted=o.deleted||{};}}catch(e){}}
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({projects:S.projects,deleted:S.deleted,savedAt:Date.now()}));if(!S.user)setSync('local');}catch(e){setSync('error','Memoria llena: descarga un respaldo');}}
@@ -649,14 +651,14 @@ function setSync(k,msg){const el=$('#sync');el.hidden=(k==='local');el.className
 const pending=new Set((()=>{try{return JSON.parse(localStorage.getItem(PENDING)||'[]');}catch(e){return [];}})());
 function savePending(){try{localStorage.setItem(PENDING,JSON.stringify([...pending]));}catch(e){}}
 let lastErr=null;
-function cloudStatus(){if(!S.user)return setSync('local');if(!navigator.onLine)return setSync('offline');if(lastErr)return setSync('error',lastErr);setSync(pending.size?'saving':'cloud');}
+function cloudStatus(){if(!S.user)return setSync('local');if(!navigator.onLine)return setSync('offline');if(!isActive())return setSync('local');if(lastErr)return setSync('error',lastErr);setSync(pending.size?'saving':'cloud');}
 let pushTimer=null,pushing=false;
 function persist(p){p.updatedAt=Date.now();S.projects[p.id]=p;delete S.deleted[p.id];cacheSave();queuePush(p.id);}
 function removeProject(id){delete S.projects[id];S.deleted[id]=Date.now();cacheSave();queuePush(id);}
 function queuePush(id){pending.add(id);savePending();if(!S.user)return;cloudStatus();clearTimeout(pushTimer);pushTimer=setTimeout(pushAll,700);}
 function rowFor(id){const p=S.projects[id];return p?{id,data:JSON.parse(JSON.stringify(p)),deleted:false,updated_at:p.updatedAt||Date.now()}:{id,data:null,deleted:true,updated_at:S.deleted[id]||Date.now()};}
 async function pushAll(){
-  if(!S.user||!S.sb||pushing)return;
+  if(!S.user||!S.sb||pushing||!isActive())return;
   if(!navigator.onLine){cloudStatus();return;}
   pushing=true;
   try{
@@ -678,7 +680,7 @@ function mergeCloudDoc(v){
 }
 // Baja todo lo de la nube, lo junta con lo del celular y sube lo que falte.
 async function pullAll(){
-  if(!S.user||!S.sb||!navigator.onLine)return;
+  if(!S.user||!S.sb||!navigator.onLine||!isActive())return;
   const {data,error}=await S.sb.from('projects').select('id,data,deleted,updated_at');
   if(error)throw error;
   const cloud={};for(const r of data||[]){const d=rowToDoc(r);if(d)cloud[d.id]=d;}
@@ -687,10 +689,21 @@ async function pullAll(){
   for(const [id,t] of Object.entries(S.deleted)){const cv=cloud[id];if(cv&&!cv.deleted&&t>(cv.updatedAt||0))pending.add(id);}
   savePending();cacheSave();rerenderSafe();
 }
+// Lee el estado de la cuenta (pendiente, activa o suspendida) y el rol.
+async function loadProfile(){
+  const {data,error}=await S.sb.from('profiles').select('status,role,email').eq('id',S.user.id).maybeSingle();
+  if(error)throw error;
+  S.profile=data||{status:'pending',role:'user'};
+  return S.profile;
+}
 async function startSync(user){
   if(S.user&&S.user.id===user.id){S.user=user;return;}
-  S.user=user;setSync('saving','Sincronizando…');
+  S.user=user;S.profile=null;setSync('saving','Sincronizando…');
   try{
+    await loadProfile();
+    if(!isActive()){cloudStatus();rerenderSafe();return;}
+    S.sb.rpc('touch_last_seen').then(()=>{},()=>{});
+    if(isAdmin())loadAdminList();
     await pullAll();await pushAll();
     if(S.chan)S.sb.removeChannel(S.chan);
     S.chan=S.sb.channel('projects-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'projects',filter:'user_id=eq.'+user.id},pl=>{
@@ -700,8 +713,10 @@ async function startSync(user){
   }catch(e){console.warn(e);setSync(navigator.onLine?'error':'offline',navigator.onLine?'Error al sincronizar':undefined);}
 }
 let resyncT=null;
-function resync(){clearTimeout(resyncT);resyncT=setTimeout(async()=>{try{await pullAll();await pushAll();syncAcademia();}catch(e){console.warn(e);}},300);}
-function stopSync(){if(S.chan&&S.sb)S.sb.removeChannel(S.chan);S.chan=null;S.user=null;lastErr=null;setSync('local');}
+function resync(){clearTimeout(resyncT);resyncT=setTimeout(async()=>{try{
+  if(S.user&&!isActive()){await loadProfile();if(isActive()){const u=S.user;S.user=null;await startSync(u);toast('Tu cuenta fue aprobada');}else{rerenderSafe();}return;}
+  await pullAll();await pushAll();syncAcademia();if(isAdmin()&&st.view==='admin')loadAdminList();}catch(e){console.warn(e);}},300);}
+function stopSync(){if(S.chan&&S.sb)S.sb.removeChannel(S.chan);S.chan=null;S.user=null;S.profile=null;S.admin.list=null;lastErr=null;setSync('local');}
 async function initCloud(){
   const cfg=window.SUPABASE_CONFIG;
   if(!cfg||!cfg.url||!cfg.key||/PEGA/i.test(cfg.url+cfg.key)||!window.supabase){S.cloudOn=false;return;}
@@ -746,10 +761,68 @@ async function resetPass(){
 function accountCard(){
   if(!S.cloudOn)return '<div class="card flat stack" style="gap:6px"><h3>Guardado en la nube: no activado</h3><p class="small muted">Tus proyectos se guardan solo en este celular. Para guardarlos en línea, completa supabase-config.js siguiendo el archivo LEEME.md.</p></div>';
   if(S.cloudOn!==true)return '<div class="alert r"><div><b>No se pudo conectar con la nube.</b> '+(navigator.onLine?'Revisa los datos de supabase-config.js.':'No hay señal; tus datos siguen guardados en este celular.')+'</div></div>';
-  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
-  return '<div class="card stack" style="gap:10px"><div><h2>Guarda tus datos en línea</h2><p class="small muted">Entra con tu correo y tus proyectos se guardan en la nube y se ven en todos tus equipos. Los que ya tienes en este celular se suben solos.</p></div>'+
-  (S.awaitConfirm?'<div class="alert y"><div><b>Confirma tu correo.</b> Te enviamos un enlace a '+esc(S.awaitConfirm)+'. Ábrelo y luego vuelve aquí y pulsa "Entrar". Revisa también la carpeta de spam.</div></div>':'')+
+  if(S.user&&!S.profile)return '<div class="card stack" style="gap:8px"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'')+'</b><p class="small muted">Revisando tu cuenta…</p></div>';
+  if(S.user&&S.profile.status==='pending')return '<div class="card stack" style="gap:10px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'')+'</b></div><span class="pill y">En revisión</span></div><div class="alert y"><div><b>Tu cuenta está esperando aprobación.</b> Mientras tanto puedes usar la app normalmente: tus proyectos se guardan en este celular y se suben solos cuando el administrador apruebe tu cuenta.</div></div><div class="row"><button class="btn sm" data-act="recheck">Revisar de nuevo</button><button class="btn ghost sm" data-act="logout">Cerrar sesión</button></div></div>';
+  if(S.user&&S.profile.status==='suspended')return '<div class="card stack" style="gap:10px"><div class="eyebrow">Cuenta en la nube</div><div class="alert r"><div><b>Tu cuenta está suspendida.</b> Tus proyectos de este celular siguen aquí, pero no se guardan en la nube. Habla con el administrador.</div></div><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
+  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube'+(isAdmin()?' · Administrador':'')+'</div><b>'+esc(S.user.email||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
+  return '<div class="card stack" style="gap:10px"><div><h2>Guarda tus datos en línea</h2><p class="small muted">Entra con tu correo y tus proyectos se guardan en la nube y se ven en todos tus equipos. Los que ya tienes en este celular se suben solos. Las cuentas nuevas se activan cuando el administrador las aprueba.</p></div>'+
+  (S.awaitConfirm?'<div class="alert y"><div><b>Confirma tu correo.</b> Te enviamos un enlace a '+esc(S.awaitConfirm)+'. Ábrelo y luego vuelve aquí y pulsa "Entrar". Revisa también la carpeta de spam. Después, el administrador aprobará tu cuenta.</div></div>':'')+
   '<div class="grid2"><label class="f">Correo<input type="text" inputmode="email" autocomplete="email" id="acc-email"'+(S.awaitConfirm?' value="'+esc(S.awaitConfirm)+'"':'')+'></label><label class="f">Contraseña<input type="password" autocomplete="current-password" id="acc-pass"></label></div><div class="row"><button class="btn primary" data-act="login-email">Entrar</button><button class="btn ghost" data-act="signup-email">Crear cuenta</button><button class="btn ghost sm" data-act="reset-pass">Olvidé mi contraseña</button></div></div>';
+}
+/* ================= administración de cuentas ================= */
+async function loadAdminList(){
+  if(!isAdmin()||S.admin.loading)return;
+  S.admin.loading=true;
+  try{const {data,error}=await S.sb.rpc('admin_list_users');if(error)throw error;S.admin.list=data||[];S.admin.err=null;}
+  catch(e){console.warn(e);S.admin.err=navigator.onLine?'No se pudo cargar la lista de cuentas':'Sin señal: no se puede cargar la lista';}
+  finally{S.admin.loading=false;rerenderSafe();}
+}
+const ST_LABEL={pending:['En revisión','y'],active:['Activa','g'],suspended:['Suspendida','r']};
+function fTs(x){if(!x)return '—';const d=new Date(typeof x==='number'?x:x);if(isNaN(d))return '—';return d.toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'});}
+function agoTs(x){if(!x)return 'nunca';const d=new Date(typeof x==='number'?x:x);const m=Math.round((Date.now()-d)/60000);if(m<2)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';const dd=Math.round(h/24);return 'hace '+dd+' '+plural(dd,'día','días');}
+function adminCard(){
+  if(!isAdmin())return '';
+  const n=(S.admin.list||[]).filter(u=>u.status==='pending').length;
+  return '<button class="card pcard" data-act="admin" style="text-align:left"><div class="row"><div class="grow"><div class="eyebrow">Administrador</div><h2>Cuentas de Mi Galpón</h2></div>'+(n?'<span class="pill y">'+n+' '+plural(n,'por aprobar','por aprobar')+'</span>':'<span class="pill">'+((S.admin.list||[]).length||'—')+' '+plural((S.admin.list||[]).length,'cuenta','cuentas')+'</span>')+'</div><p class="small muted">Aprueba, suspende o elimina cuentas y mira su actividad.</p></button>';
+}
+function viewAdmin(){
+  if(!isAdmin())return '<div style="padding-top:16px"><button class="btn ghost sm" data-act="home">← Proyectos</button></div><div class="card" style="margin-top:12px"><p>Solo el administrador puede ver esta sección.</p></div>';
+  const L=S.admin.list,f=S.admin.filter;
+  let h='<div style="padding-top:16px"><button class="btn ghost sm" data-act="home">← Proyectos</button></div><div class="stack" style="padding-top:12px">';
+  h+='<div class="row"><div class="grow"><div class="eyebrow">Administrador</div><h1>Cuentas</h1></div><button class="btn sm" data-act="adminreload">Actualizar</button></div>';
+  if(S.admin.err)h+='<div class="alert r"><div><b>'+esc(S.admin.err)+'.</b> Pulsa "Actualizar" para intentar de nuevo.</div></div>';
+  if(!L){return h+'<div class="card"><p class="muted">Cargando cuentas…</p></div></div>';}
+  const cnt=k=>L.filter(u=>k==='all'||u.status===k).length;
+  const tabs=[['pending','Por aprobar'],['active','Activas'],['suspended','Suspendidas'],['all','Todas']];
+  h+='<div class="row" style="flex-wrap:wrap;gap:6px">'+tabs.map(([k,n])=>'<button class="btn sm'+(f===k?' primary':'')+'" data-act="adminfilter" data-v="'+k+'">'+n+' ('+cnt(k)+')</button>').join('')+'</div>';
+  const rows=L.filter(u=>f==='all'||u.status===f);
+  if(!rows.length)h+='<div class="card flat"><p class="muted">'+(f==='pending'?'No hay cuentas esperando aprobación.':'No hay cuentas en esta lista.')+'</p></div>';
+  for(const u of rows){
+    const [lab,cl]=ST_LABEL[u.status]||[u.status,''],me=S.user&&u.id===S.user.id;
+    h+='<div class="card stack" style="gap:8px"><div class="row" style="align-items:flex-start"><div class="grow" style="min-width:0"><b style="word-break:break-all">'+esc(u.email||'(sin correo)')+'</b>'+(u.role==='admin'?' <span class="pill">Administrador</span>':'')+(me?' <span class="pill">Tú</span>':'')+'</div><span class="pill '+cl+'">'+lab+'</span></div>';
+    h+='<div class="small muted">Registrada: '+fTs(u.created_at)+(u.email_confirmed?'':' · <b style="color:var(--yolk)">correo sin confirmar</b>')+'<br>Último ingreso: '+agoTs(u.last_seen_at||u.last_sign_in_at)+' · Lotes: <span class="num">'+(u.lotes||0)+'</span>'+(u.ultima_actividad?' · Último registro: '+agoTs(Number(u.ultima_actividad)):'')+'</div>';
+    if(!me){
+      const id=u.id;let act='';
+      if(u.status==='pending')act+='<button class="btn sm primary" data-act="ustatus" data-id="'+id+'" data-v="active">Aprobar</button>';
+      if(u.status==='active')act+='<button class="btn sm" data-act="ustatus" data-id="'+id+'" data-v="suspended">Suspender</button>';
+      if(u.status==='suspended')act+='<button class="btn sm primary" data-act="ustatus" data-id="'+id+'" data-v="active">Reactivar</button>';
+      act+=st.confirm==='deluser-'+id?'<button class="btn sm danger solid" data-act="deluser" data-id="'+id+'">Sí, eliminar cuenta y sus datos</button><button class="btn sm" data-act="confirm" data-v="">Cancelar</button>':'<button class="btn sm danger" data-act="confirm" data-v="deluser-'+id+'">Eliminar</button>';
+      h+='<div class="row" style="flex-wrap:wrap;gap:6px">'+act+'</div>';
+      if(st.confirm==='deluser-'+id)h+='<p class="tiny muted">Se borran la cuenta, sus lotes y el avance de sus cursos en la nube. No se puede deshacer.</p>';
+    }
+    h+='</div>';
+  }
+  h+='<p class="note">Suspender bloquea el ingreso y deja de guardar en la nube; los datos se conservan y vuelven al reactivar. Eliminar borra la cuenta y todos sus datos en la nube.</p></div>';
+  return h;
+}
+async function adminSetStatus(id,v){
+  try{const {error}=await S.sb.rpc('admin_set_status',{target:id,new_status:v});if(error)throw error;
+    toast(v==='active'?'Cuenta activada':'Cuenta suspendida');await loadAdminList();}
+  catch(e){console.warn(e);toast(e&&e.message?e.message:'No se pudo cambiar la cuenta');}
+}
+async function adminDelete(id){
+  try{const {error}=await S.sb.rpc('admin_delete_user',{target:id});if(error)throw error;st.confirm=null;toast('Cuenta eliminada');await loadAdminList();}
+  catch(e){console.warn(e);toast(e&&e.message?e.message:'No se pudo eliminar la cuenta');}
 }
 let needRender=false;
 function rerenderSafe(){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){needRender=true;return;}render();}
@@ -777,6 +850,7 @@ function render(){
   if(st.view==='project'&&!cur()){st.view='home';}
   if(st.view==='home'){app.innerHTML=viewHome();tabs.hidden=true;}
   else if(st.view==='wizard'){app.innerHTML=viewWizard();tabs.hidden=true;}
+  else if(st.view==='admin'){app.innerHTML=viewAdmin();tabs.hidden=true;}
   else{
     const p=cur();
     tabs.hidden=false;tabs.innerHTML='<div class="in">'+TABS.map(([k,n])=>'<button data-act="tab" data-v="'+k+'" class="'+(st.tab===k?'on':'')+'" aria-label="'+n+'">'+IC[k]+n+'</button>').join('')+'</div>';
@@ -812,6 +886,7 @@ function viewHome(){
       '<div class="row small muted"><span class="num">'+aliveEnd(p,inCycle?d:p.startDate)+' aves</span>'+(inCycle?'<span>·</span><span class="num">Tareas de hoy: '+Math.min(done,tk.length)+'/'+tk.length+'</span><span>·</span><span class="num">Alimento hoy: '+nf(planKg(p,d),1)+' kg</span>':'')+'</div></button>';
     }
   }
+  h+=adminCard();
   h+=academiaSection();
   h+=accountCard();
   h+=backupCard();
@@ -858,7 +933,7 @@ function mergeCourse(a,b){
   return o;
 }
 async function syncAcademia(){
-  if(!S.user||!S.sb||!navigator.onLine)return;
+  if(!S.user||!S.sb||!navigator.onLine||!isActive())return;
   try{
     const {data:row,error}=await S.sb.from('user_meta').select('data').eq('key','academia').maybeSingle();
     if(error)throw error;
@@ -1328,6 +1403,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,v=b.dataset.v,p=cur();
   switch(act){
     case'home':st.view='home';st.confirm=null;break;
+    case'admin':st.view='admin';st.confirm=null;window.scrollTo(0,0);loadAdminList();break;
+    case'adminreload':loadAdminList();break;
+    case'adminfilter':S.admin.filter=v;st.confirm=null;break;
+    case'ustatus':adminSetStatus(b.dataset.id,v);return;
+    case'deluser':adminDelete(b.dataset.id);return;
+    case'recheck':toast('Revisando…');resync();return;
     case'new':st.wiz=newWiz();st.view='wizard';break;
     case'example':{const x=createExample();st.pid=x.id;st.view='project';st.tab='hoy';st.day=todayStr();break;}
     case'open':st.pid=b.dataset.id;st.view='project';st.tab='hoy';st.day=todayStr();st.confirm=null;break;
@@ -1357,7 +1438,7 @@ document.addEventListener('click',e=>{
         case'login-email':loginEmail(false);return;
     case'signup-email':loginEmail(true);return;
     case'reset-pass':resetPass();return;
-    case'logout':S.sb.auth.signOut().then(()=>{stopSync();render();toast('Sesión cerrada');});return;
+    case'logout':S.sb.auth.signOut().then(()=>{stopSync();st.view='home';render();toast('Sesión cerrada');});return;
     case'pdf':exportPDF(p);return;
     default:return;
   }
