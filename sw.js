@@ -1,10 +1,11 @@
 // Mi Galpón — service worker: permite usar la app sin internet.
 // Cuando subas una versión nueva, cambia el número (v2 → v3…).
-const VERSION = 'mi-galpon-v5';
+const VERSION = 'mi-galpon-v6';
 const CORE = [
   './',
   './index.html',
-  './firebase-config.js',
+  './supabase-config.js',
+  './vendor/supabase.js',
   './manifest.webmanifest',
   './academia/ponedoras.html',
   './academia/engorde.html',
@@ -15,7 +16,6 @@ const CORE = [
   './vendor/jspdf.umd.min.js',
   './vendor/jspdf.plugin.autotable.min.js'
 ];
-const FB_SDK = 'https://www.gstatic.com/firebasejs/';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -51,12 +51,12 @@ self.addEventListener('fetch', (e) => {
     const key = url.pathname.includes('/academia/') ? './academia/' + url.pathname.split('/academia/')[1] : './index.html';
     e.respondWith(networkFirst(req, key)); return;
   }
-  if (url.origin === self.location.origin && url.pathname.endsWith('/firebase-config.js')) { e.respondWith(networkFirst(req)); return; }
+  if (url.origin === self.location.origin && url.pathname.endsWith('/supabase-config.js')) { e.respondWith(networkFirst(req)); return; }
 
-  // Programas de Firebase, tipografías y archivos propios: copia guardada primero.
+  // Tipografías y archivos propios: copia guardada primero.
   const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
-  if (req.url.startsWith(FB_SDK) || isFont || url.origin === self.location.origin) {
+  if (isFont || url.origin === self.location.origin) {
     e.respondWith(cacheFirst(req));
   }
-  // Todo lo demás (la base de datos de Firebase) va directo a internet.
+  // Todo lo demás (la base de datos en Supabase) va directo a internet.
 });

@@ -2,7 +2,7 @@
 
 App para planificar y llevar día a día criaderos de pollos de engorde y gallinas ponedoras en Lima.
 Incluye la **Academia avícola** con sus dos cursos. Se instala en el celular, **funciona sin internet**
-y, si activas Firebase, **guarda todo en línea** con tu cuenta de Google.
+y **guarda todo en línea** (Supabase) para verlo desde cualquier equipo.
 
 ## Qué hay en esta carpeta
 
@@ -10,93 +10,57 @@ y, si activas Firebase, **guarda todo en línea** con tu cuenta de Google.
 |---|---|
 | `index.html` | La app |
 | `academia/ponedoras.html`, `academia/engorde.html` | Tus dos cursos, integrados a la app |
-| `firebase-config.js` | Datos de tu base de datos en línea (lo llenas tú, paso 3) |
+| `supabase-config.js` | Datos de conexión a tu base de datos en línea |
 | `manifest.webmanifest`, `icons/` | Nombre e ícono para instalarla |
 | `sw.js` | Guarda la app en el celular para usarla sin señal |
-| `vendor/` | Generador de PDF (funciona sin internet) |
+| `vendor/` | Generador de PDF y conexión a Supabase (funcionan sin internet) |
 
 ---
 
-## 1. Actualizar tu repositorio de GitHub
+## 1. Dónde está publicada
 
-Ya tienes la app publicada en GitHub Pages. Para pasar a esta versión:
+La app se publica en **Vercel** desde este repositorio de GitHub. Cada vez que subes un cambio
+a la rama `main`, Vercel publica la versión nueva sola en 1–2 minutos.
 
-1. Entra a tu repositorio en github.com → **Add file → Upload files**.
-2. Arrastra **todo el contenido** de esta carpeta, incluidas las carpetas `academia`, `icons` y `vendor`.
-   Si te pregunta, acepta reemplazar los archivos existentes. Pulsa **Commit changes**.
-3. Espera 1–2 minutos y abre la app con internet. La versión nueva se carga sola
-   (si no la ves, cierra la app por completo y ábrela otra vez).
+## 2. Base de datos en línea (Supabase)
 
-Tus proyectos actuales **no se pierden**: siguen guardados en el celular.
+Tus proyectos y el avance de los cursos se guardan en **Supabase** (proyecto `mi-galpon`, región São Paulo, plan gratuito).
+Los datos de conexión están en `supabase-config.js`. No son una contraseña: es normal que sean visibles.
+Lo que protege tus datos son las reglas de la base de datos (RLS): **cada cuenta solo puede ver y cambiar lo suyo**.
 
----
+Tablas:
+| Tabla | Qué guarda |
+|---|---|
+| `projects` | Un registro por proyecto (lote) de cada cuenta |
+| `user_meta` | El avance de los cursos de la Academia |
 
-## 2. Crear tu base de datos en Firebase (una sola vez, gratis)
+### Ajuste recomendado (una sola vez)
+En **supabase.com → proyecto mi-galpon → Authentication → URL Configuration**, pon en **Site URL**
+la dirección de la app en Vercel (por ejemplo `https://galpon.vercel.app`) y agrégala también en **Redirect URLs**.
+Así el enlace del correo de confirmación te devuelve a la app.
 
-Firebase es un servicio de Google. El plan gratuito ("Spark") alcanza de sobra para esta app.
+## 3. Usar la app en varios equipos
 
-### 2.1 Crear el proyecto
-1. Entra a **https://console.firebase.google.com** con tu cuenta de Gmail.
-2. **Crear un proyecto** → ponle un nombre, por ejemplo `mi-galpon` → puedes desactivar Google Analytics → **Crear proyecto**.
+1. Abre la app con internet. En **Proyectos** aparece **"Guarda tus datos en línea"**.
+2. La primera vez: escribe tu correo y una contraseña → **Crear cuenta**. Abre el correo de confirmación,
+   pulsa el enlace, vuelve a la app y pulsa **Entrar**.
+3. Tus proyectos del celular se suben solos. Arriba verás **"Guardado en la nube"**.
+4. En otro celular o computadora, abre la misma dirección y **Entrar** con el mismo correo y contraseña.
+   Los cambios aparecen en los otros equipos casi al instante.
 
-### 2.2 Activar el inicio de sesión
-1. En el menú izquierdo: **Compilación (Build) → Authentication → Comenzar**.
-2. En **Método de acceso**: activa **Google** (elige tu correo de asistencia y guarda).
-   Opcional: activa también **Correo electrónico/contraseña**.
-3. En **Configuración → Dominios autorizados → Agregar dominio**, escribe la dirección de tu app
-   **sin** `https://` ni carpetas. Ejemplo: `tuusuario.github.io`
+Sin señal dirá **"Sin señal · se sube luego"**: sigue registrando, todo se sube cuando vuelva la conexión.
 
-### 2.3 Crear la base de datos
-1. Menú izquierdo: **Compilación → Firestore Database → Crear base de datos**.
-2. Ubicación: la más cercana es **southamerica-east1 (São Paulo)**. Elige **modo de producción**.
-3. Abre la pestaña **Reglas**, borra lo que hay, pega esto y pulsa **Publicar**:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
-```
-
-Estas reglas hacen que **solo tú** puedas leer y escribir tus datos.
-
-### 2.4 Copiar los datos de conexión
-1. Arriba a la izquierda, engranaje ⚙ → **Configuración del proyecto**.
-2. En **Tus apps**, pulsa el ícono **`</>`** (Web). Nombre: `Mi Galpón`. No marques Hosting. **Registrar app**.
-3. Firebase te muestra un bloque así:
-   ```
-   const firebaseConfig = {
-     apiKey: "AIza...",
-     authDomain: "mi-galpon-xxxx.firebaseapp.com",
-     projectId: "mi-galpon-xxxx",
-     ...
-   };
-   ```
-   Déjalo a la vista para el siguiente paso.
-
-## 3. Conectar la app con Firebase
-
-1. En tu repositorio de GitHub abre **`firebase-config.js`** y pulsa el lápiz ✏️ (Edit).
-2. Reemplaza cada `PEGA_AQUI` por el valor correspondiente que te dio Firebase (dentro de las comillas).
-3. **Commit changes**.
-4. Abre la app con internet. En la pantalla de Proyectos aparece **"Guarda tus datos en línea"** →
-   **Entrar con Google**. Tus proyectos del celular se suben solos.
-
-Desde ahí, arriba verás **"Guardado en la nube"**. Si no tienes señal dirá
-**"Sin señal · se sube luego"**: sigue registrando, todo se sube cuando vuelva la conexión.
-En otro celular o computadora, abre la misma dirección y entra con la misma cuenta.
+**Ojo:** cada dirección web guarda sus datos aparte en el celular. Si usabas la app desde GitHub Pages,
+ábrela ahí una vez, entra con tu cuenta para que suba tus proyectos, y luego usa la dirección de Vercel.
+También puedes pasar los datos con **Descargar respaldo** y **Restaurar respaldo**.
 
 ### Si algo falla
 | Mensaje | Qué hacer |
 |---|---|
-| "Falta agregar tu dirección… Dominios autorizados" | Paso 2.2, punto 3 |
-| "Revisa las reglas de Firebase" | Paso 2.3, punto 3: pega las reglas y **Publicar** |
-| "No se pudo conectar con Firebase" | Revisa que `firebase-config.js` no tenga comillas o comas borradas |
-| El botón de Google no hace nada | Prueba "Entrar" con correo y contraseña (actívalo en 2.2) |
+| "Primero confirma tu correo" | Abre el enlace del correo (revisa spam) y pulsa **Entrar** |
+| "Correo o contraseña incorrectos" | Revisa los datos o usa **Olvidé mi contraseña** |
+| "Demasiados intentos" | El plan gratuito limita los correos por hora; espera unos minutos |
+| "No se pudo conectar con la nube" | Revisa que `supabase-config.js` no tenga comillas o comas borradas |
 
 ---
 
@@ -117,8 +81,8 @@ Aunque uses la nube, puedes descargar un **respaldo** (archivo `.json`) desde Pr
 Incluye tus proyectos y el avance de los cursos. Se recupera con **Restaurar respaldo**.
 
 ## 6. Próximas actualizaciones
-Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v5'`
-a `v6`, `v7`, etc. **No reemplaces `firebase-config.js`** si ya lo llenaste.
+Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v6'`
+a `v7`, `v8`, etc. **No reemplaces `supabase-config.js`**.
 
 ---
 Los valores de crecimiento, alimento, postura, vacunas y precios son referenciales (guías de Aviagen,

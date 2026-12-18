@@ -7,7 +7,8 @@
 <meta name="description" content="Plan y control diario de crianza de pollos de engorde y gallinas ponedoras en Lima.">
 <meta name="theme-color" content="#2E6A4C">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="firebase-config.js"></script>
+<script src="supabase-config.js"></script>
+<script src="vendor/supabase.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -639,30 +640,35 @@ function totals(p){
 }
 
 /* ================= almacenamiento ================= */
-const S={projects:{},deleted:{},user:null,fs:null,unsub:null,cloudOn:false,online:navigator.onLine};
-const CACHE='migalpon.v1';
+const S={projects:{},deleted:{},user:null,sb:null,chan:null,cloudOn:false,online:navigator.onLine};
+const CACHE='migalpon.v1',PENDING='migalpon.pending';
 function cacheLoad(){try{const r=localStorage.getItem(CACHE);if(r){const o=JSON.parse(r);S.projects=o.projects||{};S.deleted=o.deleted||{};}}catch(e){}}
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({projects:S.projects,deleted:S.deleted,savedAt:Date.now()}));if(!S.user)setSync('local');}catch(e){setSync('error','Memoria llena: descarga un respaldo');}}
 function setSync(k,msg){const el=$('#sync');el.className='sync '+k;el.querySelector('span').textContent=msg||({cloud:'Guardado en la nube',saving:'Guardando…',offline:'Sin señal · se sube luego',local:'Guardado en este celular',error:'No se pudo guardar'})[k];}
-function cloudStatus(){if(!S.user)return setSync('local');if(!navigator.onLine)return setSync('offline');setSync(pending.size?'saving':'cloud');}
-const pending=new Set();let pushTimer=null;
+// Cambios que faltan subir: se guardan en el celular para no perderlos si cierras la app sin señal.
+const pending=new Set((()=>{try{return JSON.parse(localStorage.getItem(PENDING)||'[]');}catch(e){return [];}})());
+function savePending(){try{localStorage.setItem(PENDING,JSON.stringify([...pending]));}catch(e){}}
+let lastErr=null;
+function cloudStatus(){if(!S.user)return setSync('local');if(!navigator.onLine)return setSync('offline');if(lastErr)return setSync('error',lastErr);setSync(pending.size?'saving':'cloud');}
+let pushTimer=null,pushing=false;
 function persist(p){p.updatedAt=Date.now();S.projects[p.id]=p;delete S.deleted[p.id];cacheSave();queuePush(p.id);}
 function removeProject(id){delete S.projects[id];S.deleted[id]=Date.now();cacheSave();queuePush(id);}
-function queuePush(id){if(!S.user)return;pending.add(id);cloudStatus();clearTimeout(pushTimer);pushTimer=setTimeout(pushAll,700);}
-const projRef=id=>S.fs.collection('users').doc(S.user.uid).collection('projects').doc(id);
+function queuePush(id){pending.add(id);savePending();if(!S.user)return;cloudStatus();clearTimeout(pushTimer);pushTimer=setTimeout(pushAll,700);}
+function rowFor(id){const p=S.projects[id];return p?{id,data:JSON.parse(JSON.stringify(p)),deleted:false,updated_at:p.updatedAt||Date.now()}:{id,data:null,deleted:true,updated_at:S.deleted[id]||Date.now()};}
 async function pushAll(){
-  if(!S.user||!S.fs)return;
-  for(const id of [...pending]){
-    pending.delete(id);
-    try{
-      const p=S.projects[id];
-      const body=p?JSON.parse(JSON.stringify(p)):{id,deleted:true,updatedAt:S.deleted[id]||Date.now()};
-      // Firestore guarda la escritura aunque no haya señal y la sube cuando vuelve.
-      projRef(id).set(body).catch(e=>{console.warn(e);setSync('error',e&&e.code==='permission-denied'?'Revisa las reglas de Firebase':'No se pudo guardar');});
-    }catch(e){console.warn(e);}
-  }
-  cloudStatus();
+  if(!S.user||!S.sb||pushing)return;
+  if(!navigator.onLine){cloudStatus();return;}
+  pushing=true;
+  try{
+    const ids=[...pending];if(!ids.length){lastErr=null;return;}
+    const rows=ids.map(rowFor);
+    const {error}=await S.sb.from('projects').upsert(rows,{onConflict:'user_id,id'});
+    if(error){console.warn(error);lastErr=navigator.onLine?'No se pudo guardar':null;}
+    else{lastErr=null;rows.forEach(r=>{/* si cambió mientras subía, queda pendiente */if(rowFor(r.id).updated_at===r.updated_at)pending.delete(r.id);});savePending();if(pending.size){clearTimeout(pushTimer);pushTimer=setTimeout(pushAll,700);}}
+  }catch(e){console.warn(e);lastErr=navigator.onLine?'No se pudo guardar':null;}
+  finally{pushing=false;cloudStatus();}
 }
+function rowToDoc(r){if(!r||!r.id)return null;if(r.deleted)return{id:r.id,deleted:true,updatedAt:Number(r.updated_at)||0};const d=r.data||{};d.id=r.id;d.updatedAt=Number(r.updated_at)||d.updatedAt||0;return d;}
 function mergeCloudDoc(v){
   if(!v||!v.id)return false;const lp=S.projects[v.id],del=S.deleted[v.id]||0;
   if(v.deleted){if(lp&&(v.updatedAt||0)>=(lp.updatedAt||0)){delete S.projects[v.id];S.deleted[v.id]=v.updatedAt;return true;}return false;}
@@ -670,53 +676,80 @@ function mergeCloudDoc(v){
   if(!lp||(v.updatedAt||0)>(lp.updatedAt||0)){S.projects[v.id]=v;return true;}
   return false;
 }
+// Baja todo lo de la nube, lo junta con lo del celular y sube lo que falte.
+async function pullAll(){
+  if(!S.user||!S.sb||!navigator.onLine)return;
+  const {data,error}=await S.sb.from('projects').select('id,data,deleted,updated_at');
+  if(error)throw error;
+  const cloud={};for(const r of data||[]){const d=rowToDoc(r);if(d)cloud[d.id]=d;}
+  for(const d of Object.values(cloud))mergeCloudDoc(d);
+  for(const [id,p] of Object.entries(S.projects)){const cv=cloud[id];if(!cv||(p.updatedAt||0)>(cv.updatedAt||0))pending.add(id);}
+  for(const [id,t] of Object.entries(S.deleted)){const cv=cloud[id];if(cv&&!cv.deleted&&t>(cv.updatedAt||0))pending.add(id);}
+  savePending();cacheSave();rerenderSafe();
+}
 async function startSync(user){
+  if(S.user&&S.user.id===user.id){S.user=user;return;}
   S.user=user;setSync('saving','Sincronizando…');
   try{
-    const col=S.fs.collection('users').doc(user.uid).collection('projects');
-    const snap=await col.get();const seen=new Set();
-    snap.forEach(d=>{const v=d.data();seen.add(v.id);mergeCloudDoc(v);});
-    for(const [id,p] of Object.entries(S.projects)){const cd=snap.docs.find(d=>d.id===id);const cv=cd&&cd.data();if(!cv||(p.updatedAt||0)>(cv.updatedAt||0))pending.add(id);}
-    for(const [id,t] of Object.entries(S.deleted)){const cd=snap.docs.find(d=>d.id===id);const cv=cd&&cd.data();if(cv&&!cv.deleted&&t>(cv.updatedAt||0))pending.add(id);}
-    cacheSave();rerenderSafe();pushAll();
-    if(S.unsub)S.unsub();
-    S.unsub=col.onSnapshot({includeMetadataChanges:false},qs=>{let ch=false;qs.docChanges().forEach(c=>{if(c.type!=='removed'&&mergeCloudDoc(c.doc.data()))ch=true;});if(ch){cacheSave();rerenderSafe();}if(!qs.metadata.hasPendingWrites)cloudStatus();},e=>{console.warn(e);setSync('error',e&&e.code==='permission-denied'?'Revisa las reglas de Firebase':'Error de conexión');});
+    await pullAll();await pushAll();
+    if(S.chan)S.sb.removeChannel(S.chan);
+    S.chan=S.sb.channel('projects-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'projects',filter:'user_id=eq.'+user.id},pl=>{
+      if(pl.eventType==='DELETE')return;const d=rowToDoc(pl.new);if(d&&mergeCloudDoc(d)){cacheSave();rerenderSafe();}
+    }).subscribe(s=>{if(s==='SUBSCRIBED')resync();});
     cloudStatus();syncAcademia();
-  }catch(e){console.warn(e);setSync(navigator.onLine?'error':'offline',navigator.onLine?(e&&e.code==='permission-denied'?'Revisa las reglas de Firebase':'Error al sincronizar'):undefined);}
+  }catch(e){console.warn(e);setSync(navigator.onLine?'error':'offline',navigator.onLine?'Error al sincronizar':undefined);}
 }
-function stopSync(){if(S.unsub)S.unsub();S.unsub=null;S.user=null;pending.clear();setSync('local');}
-function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
-const FB='https://www.gstatic.com/firebasejs/10.12.2/';
-async function initFirebase(){
-  const cfg=window.FIREBASE_CONFIG;
-  if(!cfg||!cfg.apiKey||/PEGA|xxx/i.test(cfg.apiKey)){S.cloudOn=false;return;}
-  try{await loadScript(FB+'firebase-app-compat.js');await Promise.all([loadScript(FB+'firebase-auth-compat.js'),loadScript(FB+'firebase-firestore-compat.js')]);}
-  catch(e){S.cloudOn='noload';setSync(navigator.onLine?'error':'offline',navigator.onLine?'No cargó Firebase':undefined);rerenderSafe();return;}
+let resyncT=null;
+function resync(){clearTimeout(resyncT);resyncT=setTimeout(async()=>{try{await pullAll();await pushAll();syncAcademia();}catch(e){console.warn(e);}},300);}
+function stopSync(){if(S.chan&&S.sb)S.sb.removeChannel(S.chan);S.chan=null;S.user=null;lastErr=null;setSync('local');}
+async function initCloud(){
+  const cfg=window.SUPABASE_CONFIG;
+  if(!cfg||!cfg.url||!cfg.key||/PEGA/i.test(cfg.url+cfg.key)||!window.supabase){S.cloudOn=false;return;}
   try{
-    if(!firebase.apps.length)firebase.initializeApp(cfg);
-    S.fs=firebase.firestore();
-    try{await S.fs.enablePersistence({synchronizeTabs:true});}catch(e){}
+    S.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'migalpon.auth'}});
     S.cloudOn=true;
-    try{await firebase.auth().getRedirectResult();}catch(e){authError(e);}
-    firebase.auth().onAuthStateChanged(u=>{if(u)startSync(u);else stopSync();rerenderSafe();});
-  }catch(e){console.warn(e);S.cloudOn='bad';setSync('error','Configuración de Firebase inválida');rerenderSafe();}
+    S.sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;setTimeout(()=>{if(u)startSync(u);else if(S.user)stopSync();rerenderSafe();},0);});
+    const {data}=await S.sb.auth.getSession();
+    if(data&&data.session)startSync(data.session.user);
+    if(location.hash&&/access_token|error_description/.test(location.hash)){const m=/error_description=([^&]+)/.exec(location.hash);if(m)toast(decodeURIComponent(m[1].replace(/\+/g,' ')));else toast('Correo confirmado');history.replaceState(null,'',location.pathname);}
+  }catch(e){console.warn(e);S.cloudOn='bad';setSync('error','No se pudo conectar con la nube');}
+  rerenderSafe();
 }
-function authError(e){const c=e&&e.code||'';const m={'auth/unauthorized-domain':'Falta agregar tu dirección en Firebase → Authentication → Configuración → Dominios autorizados.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.','auth/user-not-found':'No existe una cuenta con ese correo. Usa "Crear cuenta".','auth/email-already-in-use':'Ese correo ya tiene cuenta. Usa "Entrar".','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/network-request-failed':'Sin conexión. Inténtalo cuando tengas señal.','auth/operation-not-allowed':'Activa ese método en Firebase → Authentication → Método de acceso.','auth/popup-closed-by-user':''}[c];if(m==='')return;toast(m||('No se pudo entrar ('+c+')'));}
-async function loginGoogle(){
-  const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-  try{await firebase.auth().signInWithPopup(prov);}
-  catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await firebase.auth().signInWithRedirect(prov);}catch(e2){authError(e2);}}else authError(e);}
-}
+function authError(e){const msg=(e&&(e.message||e.error_description))||'';const c=(e&&e.code)||'';
+  const t=/invalid login credentials/i.test(msg)||c==='invalid_credentials'?'Correo o contraseña incorrectos. Si aún no tienes cuenta, usa "Crear cuenta".':
+    /email not confirmed/i.test(msg)||c==='email_not_confirmed'?'Primero confirma tu correo: abre el enlace que te enviamos y luego pulsa "Entrar".':
+    /already registered|already exists/i.test(msg)||c==='user_already_exists'?'Ese correo ya tiene cuenta. Usa "Entrar".':
+    /password should be at least|weak/i.test(msg)||c==='weak_password'?'La contraseña debe tener al menos 6 caracteres.':
+    /invalid.*email|email.*invalid/i.test(msg)||c==='email_address_invalid'?'El correo no es válido.':
+    /rate limit|too many/i.test(msg)||/rate_limit/.test(c)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
+    /fetch|network/i.test(msg)?'Sin conexión. Inténtalo cuando tengas señal.':('No se pudo entrar'+(msg?' ('+msg+')':''));
+  toast(t);}
 async function loginEmail(create){
-  const em=($('#acc-email')||{}).value||'',pw=($('#acc-pass')||{}).value||'';
+  const em=(($('#acc-email')||{}).value||'').trim(),pw=($('#acc-pass')||{}).value||'';
   if(!em||!pw){toast('Escribe tu correo y contraseña');return;}
-  try{if(create)await firebase.auth().createUserWithEmailAndPassword(em.trim(),pw);else await firebase.auth().signInWithEmailAndPassword(em.trim(),pw);}catch(e){authError(e);}
+  if(!S.sb)return;
+  try{
+    if(create){
+      const {data,error}=await S.sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){toast('Ese correo ya tiene cuenta. Usa "Entrar".');return;}
+      if(!data.session){S.awaitConfirm=em;rerenderSafe();toast('Revisa tu correo para confirmar la cuenta');}
+    }else{
+      const {error}=await S.sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;S.awaitConfirm=null;
+    }
+  }catch(e){authError(e);}
+}
+async function resetPass(){
+  const em=(($('#acc-email')||{}).value||'').trim();if(!em){toast('Escribe tu correo arriba');return;}
+  try{const {error}=await S.sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;toast('Te enviamos un correo para cambiar la contraseña');}catch(e){authError(e);}
 }
 function accountCard(){
-  if(!S.cloudOn)return '<div class="card flat stack" style="gap:6px"><h3>Guardado en la nube: no activado</h3><p class="small muted">Tus proyectos se guardan solo en este celular. Para guardarlos en línea y verlos desde cualquier equipo, activa Firebase siguiendo el archivo LEEME.md.</p></div>';
-  if(S.cloudOn!==true)return '<div class="alert r"><div><b>No se pudo conectar con Firebase.</b> '+(navigator.onLine?'Revisa los datos de firebase-config.js.':'No hay señal; tus datos siguen guardados en este celular.')+'</div></div>';
-  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||S.user.displayName||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
-  return '<div class="card stack" style="gap:10px"><div><h2>Guarda tus datos en línea</h2><p class="small muted">Entra con tu cuenta y tus proyectos se guardan en la nube. Los que ya tienes en este celular se suben solos.</p></div><button class="btn primary" data-act="login-google">Entrar con Google</button><div class="sep"></div><div class="grid2"><label class="f">Correo<input type="text" inputmode="email" autocomplete="email" id="acc-email"></label><label class="f">Contraseña<input type="password" autocomplete="current-password" id="acc-pass"></label></div><div class="row"><button class="btn" data-act="login-email">Entrar</button><button class="btn ghost" data-act="signup-email">Crear cuenta</button></div></div>';
+  if(!S.cloudOn)return '<div class="card flat stack" style="gap:6px"><h3>Guardado en la nube: no activado</h3><p class="small muted">Tus proyectos se guardan solo en este celular. Para guardarlos en línea, completa supabase-config.js siguiendo el archivo LEEME.md.</p></div>';
+  if(S.cloudOn!==true)return '<div class="alert r"><div><b>No se pudo conectar con la nube.</b> '+(navigator.onLine?'Revisa los datos de supabase-config.js.':'No hay señal; tus datos siguen guardados en este celular.')+'</div></div>';
+  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
+  return '<div class="card stack" style="gap:10px"><div><h2>Guarda tus datos en línea</h2><p class="small muted">Entra con tu correo y tus proyectos se guardan en la nube y se ven en todos tus equipos. Los que ya tienes en este celular se suben solos.</p></div>'+
+  (S.awaitConfirm?'<div class="alert y"><div><b>Confirma tu correo.</b> Te enviamos un enlace a '+esc(S.awaitConfirm)+'. Ábrelo y luego vuelve aquí y pulsa "Entrar". Revisa también la carpeta de spam.</div></div>':'')+
+  '<div class="grid2"><label class="f">Correo<input type="text" inputmode="email" autocomplete="email" id="acc-email"'+(S.awaitConfirm?' value="'+esc(S.awaitConfirm)+'"':'')+'></label><label class="f">Contraseña<input type="password" autocomplete="current-password" id="acc-pass"></label></div><div class="row"><button class="btn primary" data-act="login-email">Entrar</button><button class="btn ghost" data-act="signup-email">Crear cuenta</button><button class="btn ghost sm" data-act="reset-pass">Olvidé mi contraseña</button></div></div>';
 }
 let needRender=false;
 function rerenderSafe(){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){needRender=true;return;}render();}
@@ -814,10 +847,11 @@ function mergeCourse(a,b){
   o.calc=b.calc||a.calc||null;return o;
 }
 async function syncAcademia(){
-  if(!S.user||!S.fs)return;
+  if(!S.user||!S.sb||!navigator.onLine)return;
   try{
-    const ref=S.fs.collection('users').doc(S.user.uid).collection('meta').doc('academia');
-    const snap=await ref.get();const cloud=snap.exists?snap.data():{};const out={};let changed=false;
+    const {data:row,error}=await S.sb.from('user_meta').select('data').eq('key','academia').maybeSingle();
+    if(error)throw error;
+    const cloud=(row&&row.data)||{};const out={};let changed=false;
     for(const [k,c] of Object.entries(COURSES)){
       let local=null;try{local=localStorage.getItem(c.key);}catch(e){}
       const cl=cloud[k]||null;const merged=mergeCourse(cl?JSON.parse(cl):null,local?JSON.parse(local):null);
@@ -825,7 +859,7 @@ async function syncAcademia(){
       if(ms!==local){try{localStorage.setItem(c.key,ms);}catch(e){}}
       out[k]=ms;if(ms!==cl)changed=true;
     }
-    if(changed){out.updatedAt=Date.now();ref.set(out,{merge:true}).catch(e=>console.warn(e));}
+    if(changed){const {error:e2}=await S.sb.from('user_meta').upsert({key:'academia',data:Object.assign({},cloud,out),updated_at:Date.now()},{onConflict:'user_id,key'});if(e2)console.warn(e2);}
     rerenderSafe();
   }catch(e){console.warn(e);}
 }
@@ -1309,10 +1343,10 @@ document.addEventListener('click',e=>{
     case'sacos':{const kg=$('#b-kg');kg.value=+v*p.sacoKg;calcBuy();return;}
     case'csv':exportCSV(p);return;
     case'backup':doBackup();break;
-    case'login-google':loginGoogle();return;
-    case'login-email':loginEmail(false);return;
+        case'login-email':loginEmail(false);return;
     case'signup-email':loginEmail(true);return;
-    case'logout':firebase.auth().signOut().then(()=>toast('Sesión cerrada'));return;
+    case'reset-pass':resetPass();return;
+    case'logout':S.sb.auth.signOut().then(()=>{stopSync();render();toast('Sesión cerrada');});return;
     case'pdf':exportPDF(p);return;
     default:return;
   }
@@ -1379,8 +1413,9 @@ document.addEventListener('submit',e=>{
 });
 
 /* ================= inicio ================= */
-cacheLoad();render();setSync('local');initFirebase();
-window.addEventListener('online',()=>{cloudStatus();rerenderSafe();syncAcademia();});
+cacheLoad();render();setSync('local');initCloud();
+window.addEventListener('online',()=>{cloudStatus();rerenderSafe();resync();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.user)resync();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncAcademia();if(st.view==='home')rerenderSafe();}});
 if(location.hash==='#academia')setTimeout(()=>{const a=document.getElementById('academia');if(a)a.scrollIntoView();},60);window.addEventListener('offline',()=>{cloudStatus();rerenderSafe();});
 /* instalación y modo sin conexión */
