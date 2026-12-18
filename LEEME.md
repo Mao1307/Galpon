@@ -56,8 +56,11 @@ Sin señal dirá **"Sin señal · se sube luego"**: sigue registrando, todo se s
 También puedes pasar los datos con **Descargar respaldo** y **Restaurar respaldo**.
 
 ### Cuentas y administración
+- **Hay que iniciar sesión para usar la app.** Sin sesión solo se ve la pantalla de ingreso; los cursos y tips tampoco se abren.
+  Si ya entraste antes en ese celular, la app abre aunque no haya señal.
+- Al **cerrar sesión** se borran los datos guardados en ese equipo (siguen en la nube). Si hay cambios sin subir, la app pide conectarse primero.
 - Cualquiera puede crear su cuenta, pero queda **en revisión** hasta que el administrador la apruebe.
-  Mientras tanto usa la app normalmente: sus proyectos se guardan en su celular y se suben solos al ser aprobada.
+  Mientras tanto solo ve el aviso de revisión; al ser aprobada entra a la app.
 - El administrador ve en Proyectos la tarjeta **Cuentas de Mi Galpón**: lista de cuentas con fecha de registro,
   último ingreso y número de lotes, y botones para **Aprobar**, **Suspender**, **Reactivar** y **Eliminar**.
 - **Suspender** bloquea el ingreso y deja de guardar en la nube; los datos se conservan. **Eliminar** borra la cuenta
@@ -91,13 +94,13 @@ También puedes pasar los datos con **Descargar respaldo** y **Restaurar respald
 
 ---
 
-## 5. Respaldo
-Aunque uses la nube, puedes descargar un **respaldo** (archivo `.json`) desde Proyectos.
-Incluye tus proyectos y el avance de los cursos. Se recupera con **Restaurar respaldo**.
+## 5. Copia de tus datos
+Aunque todo está en la nube, puedes descargar una **copia** (archivo `.json`) con **Descargar copia** en la tarjeta de tu cuenta.
+Incluye tus proyectos y el avance de los cursos. Se recupera con **Restaurar copia**.
 
 ## 6. Próximas actualizaciones
-Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v8'`
-a `v9`, `v10`, etc. **No reemplaces `supabase-config.js`**.
+Antes de subir una versión nueva, cambia en `sw.js` la línea `const VERSION = 'mi-galpon-v9'`
+a `v10`, `v11`, etc. **No reemplaces `supabase-config.js`**.
 
 ---
 Los valores de crecimiento, alimento, postura, vacunas y precios son referenciales (guías de Aviagen,

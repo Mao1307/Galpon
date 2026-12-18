@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* Sin sesión activa en Mi Galpón no se abre el curso */(function(){try{var a=localStorage.getItem("migalpon.auth"),p=JSON.parse(localStorage.getItem("migalpon.profile")||"null");if(!a||!p||p.status!=="active")location.replace("../index.html");}catch(e){location.replace("../index.html");}})();</script>
 <meta name="theme-color" content="#2E6A4C">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">

@@ -81,7 +81,7 @@ header.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap
 .btn:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--yolk);outline-offset:2px}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:.84rem;font-weight:600;color:var(--muted);min-width:0}
-input[type=text],input[type=number],input[type=date],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;min-height:44px;font-size:1rem;color:var(--ink)}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;min-height:44px;font-size:1rem;color:var(--ink)}
 textarea{min-height:70px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--green);outline:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -644,8 +644,8 @@ const S={projects:{},deleted:{},user:null,profile:null,admin:{list:null,loading:
 const isActive=()=>!!(S.profile&&S.profile.status==='active');
 const isAdmin=()=>isActive()&&S.profile.role==='admin';
 const CACHE='migalpon.v1',PENDING='migalpon.pending';
-function cacheLoad(){try{const r=localStorage.getItem(CACHE);if(r){const o=JSON.parse(r);S.projects=o.projects||{};S.deleted=o.deleted||{};}}catch(e){}}
-function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({projects:S.projects,deleted:S.deleted,savedAt:Date.now()}));if(!S.user)setSync('local');}catch(e){setSync('error','Memoria llena: descarga un respaldo');}}
+function cacheLoad(){try{const r=localStorage.getItem(CACHE);if(r){const o=JSON.parse(r);S.projects=o.projects||{};S.deleted=o.deleted||{};S.owner=o.owner||null;}}catch(e){}}
+function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({projects:S.projects,deleted:S.deleted,owner:S.user?S.user.id:(S.owner||null),savedAt:Date.now()}));if(!S.user)setSync('local');}catch(e){setSync('error','Memoria llena: descarga un respaldo');}}
 function setSync(k,msg){const el=$('#sync');el.hidden=(k==='local');el.className='sync '+k;el.querySelector('span').textContent=msg||({cloud:'Guardado en la nube',saving:'Guardando…',offline:'Sin señal · se sube luego',local:'Guardado en este celular',error:'No se pudo guardar'})[k];}
 // Cambios que faltan subir: se guardan en el celular para no perderlos si cierras la app sin señal.
 const pending=new Set((()=>{try{return JSON.parse(localStorage.getItem(PENDING)||'[]');}catch(e){return [];}})());
@@ -694,14 +694,18 @@ async function loadProfile(){
   const {data,error}=await S.sb.from('profiles').select('status,role,email').eq('id',S.user.id).maybeSingle();
   if(error)throw error;
   S.profile=data||{status:'pending',role:'user'};
+  saveProfileCache();
   return S.profile;
 }
 async function startSync(user){
   if(S.user&&S.user.id===user.id){S.user=user;return;}
   S.user=user;S.profile=null;setSync('saving','Sincronizando…');
   try{
-    await loadProfile();
+    try{await loadProfile();}catch(e){const c=cachedProfile(user.id);if(!c)throw e;S.profile={status:c.status,role:c.role};}
     if(!isActive()){cloudStatus();rerenderSafe();return;}
+    // si en este equipo había datos de otra cuenta, no se mezclan
+    if(S.owner&&S.owner!==user.id){clearLocalData();saveProfileCache();}
+    S.owner=user.id;cacheSave();rerenderSafe();
     S.sb.rpc('touch_last_seen').then(()=>{},()=>{});
     if(isAdmin())loadAdminList();
     await pullAll();await pushAll();
@@ -710,7 +714,7 @@ async function startSync(user){
       if(pl.eventType==='DELETE')return;const d=rowToDoc(pl.new);if(d&&mergeCloudDoc(d)){cacheSave();rerenderSafe();}
     }).subscribe(s=>{if(s==='SUBSCRIBED')resync();});
     cloudStatus();syncAcademia();
-  }catch(e){console.warn(e);setSync(navigator.onLine?'error':'offline',navigator.onLine?'Error al sincronizar':undefined);}
+  }catch(e){console.warn(e);setSync(navigator.onLine?'error':'offline',navigator.onLine?'Error al sincronizar':undefined);rerenderSafe();}
 }
 let resyncT=null;
 function resync(){clearTimeout(resyncT);resyncT=setTimeout(async()=>{try{
@@ -719,16 +723,18 @@ function resync(){clearTimeout(resyncT);resyncT=setTimeout(async()=>{try{
 function stopSync(){if(S.chan&&S.sb)S.sb.removeChannel(S.chan);S.chan=null;S.user=null;S.profile=null;S.admin.list=null;lastErr=null;setSync('local');}
 async function initCloud(){
   const cfg=window.SUPABASE_CONFIG;
-  if(!cfg||!cfg.url||!cfg.key||/PEGA/i.test(cfg.url+cfg.key)||!window.supabase){S.cloudOn=false;return;}
+  if(!cfg||!cfg.url||!cfg.key||/PEGA/i.test(cfg.url+cfg.key)){S.cloudOn=false;return;}
+  if(!window.supabase){S.cloudOn='noload';rerenderSafe();return;}
   try{
     S.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'migalpon.auth'}});
     S.cloudOn=true;
     S.sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;setTimeout(()=>{if(u)startSync(u);else if(S.user)stopSync();rerenderSafe();},0);});
     const {data}=await S.sb.auth.getSession();
+    S.authReady=true;
     if(data&&data.session)startSync(data.session.user);
     if(location.hash&&/access_token|error_description/.test(location.hash)){const m=/error_description=([^&]+)/.exec(location.hash);if(m)toast(decodeURIComponent(m[1].replace(/\+/g,' ')));else toast('Correo confirmado');history.replaceState(null,'',location.pathname);}
   }catch(e){console.warn(e);S.cloudOn='bad';setSync('error','No se pudo conectar con la nube');}
-  rerenderSafe();
+  S.authReady=true;rerenderSafe();
 }
 function authError(e){const msg=(e&&(e.message||e.error_description))||'';const c=(e&&e.code)||'';
   const t=/invalid login credentials/i.test(msg)||c==='invalid_credentials'?'Correo o contraseña incorrectos. Si aún no tienes cuenta, usa "Crear cuenta".':
@@ -764,10 +770,45 @@ function accountCard(){
   if(S.user&&!S.profile)return '<div class="card stack" style="gap:8px"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'')+'</b><p class="small muted">Revisando tu cuenta…</p></div>';
   if(S.user&&S.profile.status==='pending')return '<div class="card stack" style="gap:10px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube</div><b>'+esc(S.user.email||'')+'</b></div><span class="pill y">En revisión</span></div><div class="alert y"><div><b>Tu cuenta está esperando aprobación.</b> Mientras tanto puedes usar la app normalmente: tus proyectos se guardan en este celular y se suben solos cuando el administrador apruebe tu cuenta.</div></div><div class="row"><button class="btn sm" data-act="recheck">Revisar de nuevo</button><button class="btn ghost sm" data-act="logout">Cerrar sesión</button></div></div>';
   if(S.user&&S.profile.status==='suspended')return '<div class="card stack" style="gap:10px"><div class="eyebrow">Cuenta en la nube</div><div class="alert r"><div><b>Tu cuenta está suspendida.</b> Tus proyectos de este celular siguen aquí, pero no se guardan en la nube. Habla con el administrador.</div></div><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
-  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube'+(isAdmin()?' · Administrador':'')+'</div><b>'+esc(S.user.email||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><button class="btn ghost sm" data-act="logout" style="align-self:flex-start">Cerrar sesión</button></div>';
+  if(S.user)return '<div class="card stack" style="gap:8px"><div class="row"><div class="grow"><div class="eyebrow">Cuenta en la nube'+(isAdmin()?' · Administrador':'')+'</div><b>'+esc(S.user.email||'Conectada')+'</b></div><span class="pill g">Sincronizando</span></div><p class="small muted">Todo lo que registres se sube solo. Sin señal se guarda en el celular y se sube cuando vuelva la conexión. Entra con la misma cuenta en otro equipo para ver tus proyectos.</p><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn ghost sm" data-act="logout">Cerrar sesión</button><button class="btn ghost sm" data-act="backup">Descargar copia</button><label class="btn ghost sm" for="restoreFile" style="cursor:pointer">Restaurar copia</label><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>';
   return '<div class="card stack" style="gap:10px"><div><h2>Guarda tus datos en línea</h2><p class="small muted">Entra con tu correo y tus proyectos se guardan en la nube y se ven en todos tus equipos. Los que ya tienes en este celular se suben solos. Las cuentas nuevas se activan cuando el administrador las aprueba.</p></div>'+
   (S.awaitConfirm?'<div class="alert y"><div><b>Confirma tu correo.</b> Te enviamos un enlace a '+esc(S.awaitConfirm)+'. Ábrelo y luego vuelve aquí y pulsa "Entrar". Revisa también la carpeta de spam. Después, el administrador aprobará tu cuenta.</div></div>':'')+
   '<div class="grid2"><label class="f">Correo<input type="text" inputmode="email" autocomplete="email" id="acc-email"'+(S.awaitConfirm?' value="'+esc(S.awaitConfirm)+'"':'')+'></label><label class="f">Contraseña<input type="password" autocomplete="current-password" id="acc-pass"></label></div><div class="row"><button class="btn primary" data-act="login-email">Entrar</button><button class="btn ghost" data-act="signup-email">Crear cuenta</button><button class="btn ghost sm" data-act="reset-pass">Olvidé mi contraseña</button></div></div>';
+}
+/* ================= acceso: primero se inicia sesión ================= */
+const PROFILE_KEY='migalpon.profile';
+const COURSE_KEYS=()=>Object.values(COURSES).map(c=>c.key);
+const cloudConfigured=()=>{const c=window.SUPABASE_CONFIG;return !!(c&&c.url&&c.key&&!/PEGA/i.test(c.url+c.key));};
+function saveProfileCache(){try{if(S.user&&S.profile)localStorage.setItem(PROFILE_KEY,JSON.stringify({id:S.user.id,status:S.profile.status,role:S.profile.role}));}catch(e){}}
+function cachedProfile(uid){try{const o=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return o&&o.id===uid?o:null;}catch(e){return null;}}
+// Borra los datos de este equipo (al cerrar sesión o si entra otra cuenta). Lo de la nube no se toca.
+function clearLocalData(){
+  S.projects={};S.deleted={};pending.clear();S.owner=null;
+  try{[CACHE,PENDING,PROFILE_KEY,'migalpon.lastBackup',...COURSE_KEYS()].forEach(k=>localStorage.removeItem(k));}catch(e){}
+}
+async function doLogout(){
+  if(pending.size&&navigator.onLine){await pushAll();}
+  if(pending.size){toast('Tienes cambios sin subir. Conéctate a internet antes de cerrar sesión.');return;}
+  try{await S.sb.auth.signOut();}catch(e){}
+  stopSync();clearLocalData();st.view='home';st.confirm=null;render();toast('Sesión cerrada');
+}
+function gateView(){
+  if(!cloudConfigured())return null;                 // sin nube configurada: modo local
+  if(S.cloudOn==='bad'||S.cloudOn==='noload')return gateShell('<h2>No se pudo conectar</h2><p class="muted">'+(navigator.onLine?'Hubo un problema al cargar la app. Ciérrala y vuelve a abrirla.':'No hay señal. Conéctate a internet para iniciar sesión.')+'</p>');
+  if(!S.authReady)return gateShell('<p class="muted">Cargando…</p>');
+  if(!S.user)return viewLogin();
+  if(!S.profile)return gateShell('<h2>Revisando tu cuenta…</h2><p class="muted">'+(navigator.onLine?'Un momento.':'No hay señal. Conéctate a internet una vez para terminar de entrar.')+'</p><button class="btn ghost sm" data-act="logout">Cerrar sesión</button>');
+  if(S.profile.status==='pending')return gateShell('<span class="pill y" style="align-self:flex-start">En revisión</span><h2>Tu cuenta está esperando aprobación</h2><p class="muted">Entraste como <b>'+esc(S.user.email||'')+'</b>. Cuando el administrador apruebe tu cuenta podrás usar Mi Galpón y sus cursos.</p><div class="row"><button class="btn primary" data-act="recheck">Revisar de nuevo</button><button class="btn ghost" data-act="logout">Cerrar sesión</button></div>');
+  if(S.profile.status==='suspended')return gateShell('<span class="pill r" style="align-self:flex-start">Suspendida</span><h2>Tu cuenta está suspendida</h2><p class="muted">Habla con el administrador de Mi Galpón.</p><button class="btn ghost" data-act="logout" style="align-self:flex-start">Cerrar sesión</button>');
+  return null;
+}
+function gateShell(inner){return '<div class="stack" style="padding-top:8vh;max-width:440px;margin:0 auto"><div class="card stack" style="gap:12px;padding:24px 20px">'+inner+'</div></div>';}
+function viewLogin(){
+  return gateShell('<div><div class="eyebrow">Bienvenido</div><h1 style="margin-top:4px">Mi Galpón</h1><p class="muted" style="margin-top:6px">Planifica y lleva día a día tus pollos de engorde y gallinas, con tus cursos de la Academia avícola. Entra con tu cuenta para ver tus proyectos en todos tus equipos.</p></div>'+
+  (S.awaitConfirm?'<div class="alert y"><div><b>Confirma tu correo.</b> Te enviamos un enlace a '+esc(S.awaitConfirm)+'. Ábrelo, vuelve aquí y pulsa "Entrar". Revisa también la carpeta de spam.</div></div>':'')+
+  '<label class="f">Correo<input type="text" inputmode="email" autocomplete="email" id="acc-email"'+(S.awaitConfirm?' value="'+esc(S.awaitConfirm)+'"':'')+'></label><label class="f">Contraseña<input type="password" autocomplete="current-password" id="acc-pass"></label>'+
+  '<button class="btn primary block" data-act="login-email">Entrar</button><div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-act="signup-email">Crear cuenta</button><button class="btn ghost sm" data-act="reset-pass">Olvidé mi contraseña</button></div>'+
+  '<p class="tiny muted">Las cuentas nuevas se activan cuando el administrador las aprueba.</p>');
 }
 /* ================= administración de cuentas ================= */
 async function loadAdminList(){
@@ -847,6 +888,7 @@ const TABS=[['hoy','Hoy'],['plan','Plan'],['registro','Registro'],['compras','Co
 /* ================= render ================= */
 function render(){
   const app=$('#app'),tabs=$('#tabs');
+  const g=gateView();if(g!==null){app.innerHTML=g;tabs.hidden=true;return;}
   if(st.view==='project'&&!cur()){st.view='home';}
   if(st.view==='home'){app.innerHTML=viewHome();tabs.hidden=true;}
   else if(st.view==='wizard'){app.innerHTML=viewWizard();tabs.hidden=true;}
@@ -889,7 +931,6 @@ function viewHome(){
   h+=adminCard();
   h+=academiaSection();
   h+=accountCard();
-  h+=backupCard();
   h+='<p class="note">Los valores de crecimiento, alimento y postura son referenciales, tomados de las guías de cada línea genética y ajustados a manejo común en Lima. Cambian con la genética, el alimento y la sanidad de tu zona. Consulta a un médico veterinario o zootecnista antes de decidir.</p></div>';
   return h;
 }
@@ -1438,7 +1479,7 @@ document.addEventListener('click',e=>{
         case'login-email':loginEmail(false);return;
     case'signup-email':loginEmail(true);return;
     case'reset-pass':resetPass();return;
-    case'logout':S.sb.auth.signOut().then(()=>{stopSync();st.view='home';render();toast('Sesión cerrada');});return;
+    case'logout':doLogout();return;
     case'pdf':exportPDF(p);return;
     default:return;
   }
